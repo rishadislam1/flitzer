@@ -88,15 +88,16 @@ Modules: Identity, Workspaces, Sync, Realtime, Monitoring, Mocks. REST is versio
 
 Leaving or being removed from a cloud workspace stops sync. The user is asked whether to delete the local replica; data already copied or exported cannot be recalled.
 
-## 7. Sync model (Phase 21)
+## 7. Sync model (built in the owner's Phase 10)
 
-- Local entities carry a UUIDv7 id, `version` and `deleted_at` from Phase 4, so sync needs no schema rewrite.
-- Local edits to a cloud workspace are written with an outbox row in one transaction.
-- Push sends operations with a base version and an operation id (idempotent). A stale base version is rejected, never overwritten.
-- Pull reads changes after the last server sequence number for the workspace.
-- Conflicts are shown to the user: keep mine, keep theirs, or keep both.
-- SignalR only announces that new changes exist and carries presence; the REST pull is the source of truth, so missed messages are harmless.
-- No CRDT or keystroke-level co-editing in this design (D-08).
+- The server keeps one change sequence per workspace and a table of shared items (collections, folders, requests, environments) with earlier versions.
+- Each device keeps, for every shared item, the version and content it last agreed with the server. An offline change is found by comparing local data with that copy, so there is no outbox to lose and editing needs no account.
+- Push sends a change with its base version. A stale base is reported as a conflict, never overwritten; sending the same change twice is harmless.
+- Pull reads changes after the last sequence number the device has seen.
+- Conflicts are put to the user: keep mine or use theirs.
+- SignalR only says that something changed. A pull is the source of truth, and it also runs after local edits, every 20 seconds and on reconnection, so a missed message only delays.
+- A removed member stops receiving changes; the copy on their computer stays as ordinary local data (there is no prompt to delete it).
+- No presence, CRDT or keystroke-level co-editing (D-08).
 
 ## 8. Folder structure
 

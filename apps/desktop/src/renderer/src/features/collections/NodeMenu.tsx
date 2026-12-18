@@ -10,10 +10,12 @@ import {
   FilePlus,
   FolderInput,
   FolderPlus,
+  History,
   Pencil,
   Play,
   Server,
   Trash2,
+  Users,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -22,9 +24,11 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { shareWithTeam, showHistory } from '@/features/team/open'
 import { editCollectionVariables } from '@/features/variables/editors'
+import { useCloud } from '@/store/cloud'
 import { openDialog } from '@/store/dialogs'
-import { useLibrary } from '@/store/library'
+import { pathTo, useLibrary } from '@/store/library'
 import { useRunner } from '@/store/runner'
 import { useViews } from '@/store/views'
 import {
@@ -44,6 +48,8 @@ export function NodeMenu({ node }: { node: TreeNodeRecord }) {
   const siblings = childrenOf(nodes, node.parentId)
   const index = siblings.findIndex((item) => item.id === node.id)
   const container = node.kind !== 'request'
+  const signedIn = useCloud((state) => state.account !== null)
+  const sharedWith = useCloud((state) => state.shared[pathTo(nodes, node.id)[0]?.id ?? ''])
 
   return (
     <DropdownMenu>
@@ -124,6 +130,18 @@ export function NodeMenu({ node }: { node: TreeNodeRecord }) {
               Export
             </DropdownMenuItem>
           </>
+        )}
+        {signedIn && node.kind === 'collection' && !sharedWith && (
+          <DropdownMenuItem onSelect={() => shareWithTeam('collection', node.id, node.name)}>
+            <Users />
+            Share with team
+          </DropdownMenuItem>
+        )}
+        {signedIn && sharedWith && (
+          <DropdownMenuItem onSelect={() => showHistory(sharedWith, node.id, node.name)}>
+            <History />
+            Version history
+          </DropdownMenuItem>
         )}
         <DropdownMenuItem className="text-danger" onSelect={() => void deleteNode(node)}>
           <Trash2 />

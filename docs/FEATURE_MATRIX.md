@@ -44,13 +44,13 @@ Requirement text is in [PROJECT_SPECIFICATION.md](PROJECT_SPECIFICATION.md); pha
 | PROTO-03 | Server-Sent Events | engine | D | No | 15 | Done |
 | PROTO-04 | Socket.IO | engine | D | No | 15 | Done |
 | PROTO-05 | gRPC | engine | D | No | 16 | Done |
-| CLD-01 | Accounts and sessions | backend Identity | D+C | Yes | 19 | Backend done; no password reset or desktop UI |
-| CLD-02 | Team workspaces, invitations, max 5 | backend Workspaces | D+C | Yes | 20 | Backend done; no email or desktop UI |
-| CLD-03 | Roles and permissions | backend Workspaces | D+C | Yes | 20 | Backend done; no desktop UI |
-| CLD-04 | Cloud sync | sync, backend Sync | D+C | Yes | 21 | Planned |
-| CLD-05 | Shared collections | backend Sync | D+C | Yes | 21 | Planned |
-| CLD-06 | Shared environments | backend Sync | D+C | Yes | 21 | Planned |
-| CLD-07 | Real-time collaboration | SignalR | D+C | Yes | 22 | Planned |
+| CLD-01 | Accounts and sessions | backend Identity | D+C | Yes | 19 | Done, except password reset |
+| CLD-02 | Team workspaces, invitations, max 5 | backend Workspaces | D+C | Yes | 20 | Done; invitation codes are passed on by hand (no email) |
+| CLD-03 | Roles and permissions | backend Workspaces | D+C | Yes | 20 | Done |
+| CLD-04 | Cloud sync | sync, backend Sync | D+C | Yes | 21 | Done; secrets and uploaded files stay local |
+| CLD-05 | Shared collections | backend Sync | D+C | Yes | 21 | Done |
+| CLD-06 | Shared environments | backend Sync | D+C | Yes | 21 | Done; secret values are not shared |
+| CLD-07 | Real-time collaboration | SignalR | D+C | Yes | 22 | Live changes done; no presence |
 | CLD-08 | Scheduled tests | Hangfire, cloud runner | C | Yes | 23 | Planned |
 | CLD-09 | Cloud monitoring and alerts | backend Monitoring | C | Yes | 23 | Planned |
 | MOCK-02 | Cloud mock server | backend Mocks | C | Yes | 23 | Planned |

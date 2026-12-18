@@ -6,10 +6,21 @@ import { openStorage, type ServerCopy, type Storage } from '@flitzer/storage'
 import type { RequestDefinition } from '@flitzer/contracts'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { CloudClient, type Session } from './api'
-import { pending, resolve, restore, share, syncWorkspace, type Change, type SyncApi } from './engine'
+import {
+  pending,
+  resolve,
+  restore,
+  share,
+  syncWorkspace,
+  type Change,
+  type SyncApi,
+} from './engine'
 import { sharedContent } from './shared'
 
-const cipher = { encrypt: (t: string) => Buffer.from(t), decrypt: (d: Uint8Array) => String(Buffer.from(d)) }
+const cipher = {
+  encrypt: (t: string) => Buffer.from(t),
+  decrypt: (d: Uint8Array) => String(Buffer.from(d)),
+}
 
 /** The server's rules, as tested in the backend. */
 function fakeServer() {
@@ -34,7 +45,10 @@ function fakeServer() {
       return {
         results: changes.map(({ baseVersion, ...change }) => {
           const current = items.get(change.id)
-          const answer = (status: 'applied' | 'conflict' | 'rejected', code: string | null = null) => ({
+          const answer = (
+            status: 'applied' | 'conflict' | 'rejected',
+            code: string | null = null,
+          ) => ({
             id: change.id,
             status,
             code,
@@ -80,7 +94,15 @@ const definition = (url: string, extra: Partial<RequestDefinition> = {}): Reques
   url,
   params: [],
   headers: [],
-  auth: { type: 'none', token: '', username: '', password: '', keyName: '', keyValue: '', keyIn: 'header' },
+  auth: {
+    type: 'none',
+    token: '',
+    username: '',
+    password: '',
+    keyName: '',
+    keyValue: '',
+    keyIn: 'header',
+  },
   body: { type: 'none', text: '', fields: [], parts: [] },
   scripts: { preRequest: '', postResponse: '' },
   settings: { timeoutMs: 30_000, followRedirects: true, verifyTls: true },
@@ -96,7 +118,14 @@ interface World {
 function device(api: SyncApi, workspace: string) {
   const store = openStorage(':memory:', cipher)
   store.sync.saveWorkspaces([
-    { id: workspace, name: 'W', role: 'editor', canEditCollections: true, canEditEnvironments: true, seatsUsed: 2 },
+    {
+      id: workspace,
+      name: 'W',
+      role: 'editor',
+      canEditCollections: true,
+      canEditEnvironments: true,
+      seatsUsed: 2,
+    },
   ])
   return { store, api }
 }
@@ -125,10 +154,14 @@ async function realWorld(url: string): Promise<World> {
   const owner = await person()
   const other = await person()
   const { id } = await owner.client.request<{ id: string }>('POST', '/workspaces', { name: 'Sync' })
-  const invited = await owner.client.request<{ token: string }>('POST', `/workspaces/${id}/invitations`, {
-    email: other.email,
-    role: 'editor',
-  })
+  const invited = await owner.client.request<{ token: string }>(
+    'POST',
+    `/workspaces/${id}/invitations`,
+    {
+      email: other.email,
+      role: 'editor',
+    },
+  )
   await other.client.request('POST', '/invitations/accept', { token: invited.token })
   return { workspace: id, ada: device(owner.api, id), ben: device(other.api, id) }
 }
@@ -148,11 +181,16 @@ describe.each(worlds)('synchronization with the %s', (_name, make) => {
   const sync = (who: 'ada' | 'ben') =>
     syncWorkspace(world[who].store, world[who].api, world.workspace)
   const nodes = (who: 'ada' | 'ben') => world[who].store.nodes
-  const names = (who: 'ada' | 'ben') => nodes(who).list().map((n) => n.name).sort()
+  const names = (who: 'ada' | 'ben') =>
+    nodes(who)
+      .list()
+      .map((n) => n.name)
+      .sort()
   const links = (who: 'ada' | 'ben') => world[who].store.sync.links()
   const conflicts = (who: 'ada' | 'ben') => links(who).filter((l) => l.conflict)
   const url = (who: 'ada' | 'ben') => nodes(who).definition(request).url
-  const edit = (who: 'ada' | 'ben', to: string) => nodes(who).saveDefinition(request, definition(to))
+  const edit = (who: 'ada' | 'ben', to: string) =>
+    nodes(who).saveDefinition(request, definition(to))
 
   beforeEach(async () => {
     world = await make()
@@ -290,7 +328,15 @@ describe.each(worlds)('synchronization with the %s', (_name, make) => {
         { id: '2', enabled: true, key: 'X-Trace', value: 'visible' },
         { id: '3', enabled: true, key: 'Cookie', value: '{{cookie}}' },
       ],
-      auth: { type: 'bearer', token: 'tok-secret', username: '', password: '', keyName: '', keyValue: '', keyIn: 'header' },
+      auth: {
+        type: 'bearer',
+        token: 'tok-secret',
+        username: '',
+        password: '',
+        keyName: '',
+        keyValue: '',
+        keyIn: 'header',
+      },
       settings: { timeoutMs: 1, followRedirects: true, verifyTls: false },
     })
     nodes('ada').saveDefinition(request, secret)
@@ -301,7 +347,10 @@ describe.each(worlds)('synchronization with the %s', (_name, make) => {
     await sync('ada')
     await sync('ben')
 
-    const sent = JSON.stringify([nodes('ben').definition(request), nodes('ben').content(collection)])
+    const sent = JSON.stringify([
+      nodes('ben').definition(request),
+      nodes('ben').content(collection),
+    ])
     for (const value of ['pw@', 'k-123', 'ghp_real', 'tok-secret', 'very-hidden']) {
       expect(sent).not.toContain(value)
     }

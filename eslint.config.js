@@ -16,6 +16,8 @@ export default defineConfig([
     files: ['**/*.{js,ts,tsx}'],
     extends: [js.configs.recommended, tseslint.configs.recommended],
     languageOptions: { globals: globals.node },
+    // Taking a field out by naming it and keeping the rest is deliberate.
+    rules: { '@typescript-eslint/no-unused-vars': ['error', { ignoreRestSiblings: true }] },
   },
   {
     files: ['apps/desktop/src/renderer/**/*.{ts,tsx}'],

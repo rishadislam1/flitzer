@@ -106,6 +106,8 @@ Authorization code with PKCE in the **system browser**, redirect to a random loo
 - Server secrets come from environment or a secret manager, never from committed `appsettings` files.
 - Two-factor authentication: Identity supports TOTP; scheduling is D-13.
 
+Phase 10, desktop side: the server address must be `https` unless it is this computer; redirects are refused; the refresh token is stored encrypted and the renderer cannot read it; the password is not stored. Before upload, passwords, tokens, API keys, sensitive header and parameter values and secret variable values are blanked (values written as `{{variable}}` are kept), and each device keeps its own. This is best effort: a secret typed into a body, script, URL path or description is uploaded as written. Scripts that arrive from a teammate do not run until the user trusts the collection. TLS verification cannot be switched off for a teammate by a shared request.
+
 Implemented in Phase 9: ES256 access tokens checked against the session on every request, single-use refresh tokens, lockout after 5 failures, rate limits, 1 MB request limit. Not yet: email verification, password reset, two-factor sign-in (D-13), and forwarded-header setup for a proxy.
 
 ## 9. Team collaboration model

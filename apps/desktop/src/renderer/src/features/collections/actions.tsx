@@ -1,6 +1,7 @@
 /** What the user can do with saved items. Failures are shown, never swallowed. */
 import type { NodeKind, TreeNodeRecord } from '@flitzer/contracts'
 import { confirm, notify, askName } from '@/features/dialogs/prompts'
+import { useCloud } from '@/store/cloud'
 import { openDialog } from '@/store/dialogs'
 import { data, pathTo, unwrap, useLibrary } from '@/store/library'
 import {
@@ -22,6 +23,14 @@ export async function attempt(action: () => Promise<void>): Promise<void> {
   } catch (error) {
     notify('That did not work', error instanceof Error ? error.message : String(error))
   }
+}
+
+/** Deleting something shared deletes it for everyone who shares it. */
+function teamWarning(node: TreeNodeRecord): string {
+  const top = pathTo(useLibrary.getState().nodes, node.id)[0]?.id ?? ''
+  return useCloud.getState().shared[top]
+    ? ' It is shared: it will be deleted for the whole team too.'
+    : ''
 }
 
 const setNodes = (nodes: TreeNodeRecord[]) => useLibrary.setState({ nodes })
@@ -78,7 +87,7 @@ export function deleteNode(node: TreeNodeRecord) {
     const inside = node.kind === 'request' ? '' : ' and everything inside it'
     const yes = await confirm({
       title: `Delete ${node.kind}?`,
-      message: `“${node.name}”${inside} will be deleted.`,
+      message: `“${node.name}”${inside} will be deleted.` + teamWarning(node),
       confirmLabel: 'Delete',
     })
     if (!yes) return

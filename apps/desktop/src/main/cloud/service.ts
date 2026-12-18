@@ -259,6 +259,8 @@ export function createCloudService(options: {
         `${workspacePath(workspaceId)}/invitations`,
         { email, role },
       )
+      // The invitation took a seat.
+      schedule(0)
       return { token: made.token, expiresAt: made.invitation.expiresAt }
     },
     accept: ({ token }) =>
@@ -300,6 +302,7 @@ export function createCloudService(options: {
       }),
     revokeInvitation: async ({ workspaceId, invitationId }) => {
       await client.request('DELETE', `${workspacePath(workspaceId)}/invitations/${invitationId}`)
+      schedule(0)
       return undefined
     },
     share: ({ workspaceId, kind, id }) =>
