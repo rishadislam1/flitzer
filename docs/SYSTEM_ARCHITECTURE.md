@@ -95,7 +95,7 @@ Leaving or being removed from a cloud workspace stops sync. The user is asked wh
 
 ## 8. Folder structure
 
-Target layout. It keeps the two existing folders as two repositories. Created phase by phase, not now.
+Target layout. It keeps the two existing folders as two repositories. Created phase by phase: so far `apps/desktop` (main, preload, renderer) and `packages/contracts` exist.
 
 ```
 Flitzer (Postman)/

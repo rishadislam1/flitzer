@@ -9,7 +9,7 @@ Each phase starts only when the project owner asks for it. Listing a phase does 
 | # | Phase | Depends on | Delivers | Exit check |
 |---|---|---|---|---|
 | 0 | Foundation documentation | — | These six documents | Cross-references consistent |
-| 1 | Repository and secure desktop shell | 0; D-01, D-15 | npm workspaces, Electron around existing Vite app, hardening, typed IPC skeleton, Vitest, Playwright, CI | Window opens; security tests pass |
+| 1 | Repository and secure desktop shell | 0; D-01, D-15 | npm workspaces, Electron around existing Vite app, hardening, typed IPC skeleton, Vitest, Playwright, CI | Window opens; security tests pass (**done**) |
 | 2 | Design system and layout | 1 | Tailwind, shadcn/ui, Redux Toolkit, themes, panels, tabs, shortcuts, UI states | Layout works by keyboard in both themes |
 | 3 | Local persistence | 1 | SQLite, migrations, repositories, settings | Migration and CRUD tests |
 | 4 | Execution engine core | 1 | Engine package, engine host, HTTP, cancel, local test server | Integration tests over HTTP and HTTPS |
@@ -77,7 +77,7 @@ Rules: no tests depend on public internet services; every bug fix adds a test; t
 
 | ID | Decision | Status | Proposal | Needed by |
 |---|---|---|---|---|
-| D-01 | Name: APIForge vs `flitzer`, `flitzerAPI`, `PostManAPI` | Open | Product "APIForge"; rename code from `PostManAPI` to `APIForge.*` | 1 |
+| D-01 | Name: APIForge vs `flitzer`, `flitzerAPI`, `PostManAPI` | Partly decided | Product and packages are "APIForge" (`com.apiforge.desktop`); repository and .NET names unchanged, rename `PostManAPI` at Phase 19 | 18 (app id), 19 |
 | D-02 | Do pending invitations count toward 5? | Proposed | Yes | 20 |
 | D-03 | Script sandbox | Proposed | QuickJS WebAssembly | 10 |
 | D-04 | SQLite access | Proposed | `better-sqlite3`, plain SQL | 3 |

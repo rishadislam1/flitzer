@@ -2,25 +2,62 @@
 
 A local-first desktop app for building, testing, debugging and documenting APIs, with optional collaboration for teams of up to 5. All features are free.
 
-> **Status: Phase 0 (documentation) is complete. No product features exist yet.** The code is the unmodified Vite + React + TypeScript starter.
+> **Status: Phase 1 (desktop application setup) is complete.** The app opens a secure window showing version information. No API client features exist yet.
 
 Backend: [flitzerAPI](https://github.com/rishadislam1/flitzerAPI)
 
-## Planned stack
+## Stack
 
-Electron, React, TypeScript, Vite, Tailwind CSS, shadcn/ui, Redux, Monaco Editor, SQLite, Electron Builder. Today only React 19, TypeScript and Vite (with the React Compiler) are installed.
+In use: Electron, React (with the React Compiler), TypeScript, Vite via electron-vite, Zod, Electron Builder, Vitest, React Testing Library, Playwright, ESLint, Prettier. Planned: Tailwind CSS, shadcn/ui, Redux, Monaco Editor, SQLite.
 
 ## Getting started
 
-Requires Node.js 22.12 or newer.
+Requires Node.js 22.12 or newer. `npm install` also downloads the Electron runtime.
 
 ```bash
 npm install
-npm run dev       # development server
-npm run build     # type check and production build
-npm run lint
-npm run preview   # serve the production build
+npm run dev           # app with hot reload
+npm run build         # type check and production build into apps/desktop/out
+npm start             # run the production build
+npm run package:win   # Windows installer in apps/desktop/release
+npm run package:dir   # unpacked app only
 ```
+
+## Checks
+
+```bash
+npm test              # unit and component tests
+npm run test:e2e      # launches the built app; run `npm run build` first
+npm run typecheck
+npm run lint
+npm run format:check  # `npm run format` to fix
+```
+
+CI runs all of these on Windows.
+
+## Layout
+
+```
+apps/desktop/src/main       window, hardening, app:// protocol, IPC, logging, config
+apps/desktop/src/preload    the window.forge bridge
+apps/desktop/src/renderer   React UI
+apps/desktop/e2e            Playwright tests
+packages/contracts          IPC channels, schemas and types
+```
+
+## Adding an IPC operation
+
+1. Add the channel to `packages/contracts/src/channels.ts` and its request and response schemas to `ipc.ts`, and extend `ForgeApi`.
+2. Add the handler in `apps/desktop/src/main/ipc/handlers.ts`.
+3. Add one function in `apps/desktop/src/preload/index.ts`.
+
+The type checker fails if a handler or bridge function is missing.
+
+## Configuration and logs
+
+Copy `apps/desktop/.env.example` to `apps/desktop/.env.local` to set the log level. Values are compiled into the app, so never put secrets there. Logs are written to `main.log` in Electron's logs folder (`%APPDATA%\APIForge\logs` on Windows).
+
+Installers are unsigned, so Windows SmartScreen will warn.
 
 ## Documentation
 

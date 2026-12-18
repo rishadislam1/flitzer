@@ -1,0 +1,33 @@
+{
+  "name": "@apiforge/desktop",
+  "productName": "APIForge",
+  "description": "Local-first API development and testing client",
+  "author": "APIForge",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "main": "out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "start": "electron-vite preview",
+    "package:dir": "electron-builder --dir",
+    "package:win": "electron-builder --win"
+  },
+  "devDependencies": {
+    "@apiforge/contracts": "*",
+    "@babel/core": "^7.29.19",
+    "@rolldown/plugin-babel": "^0.3.2",
+    "@types/babel__core": "^7.20.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "babel-plugin-react-compiler": "^1.0.0",
+    "electron": "45.8.2",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vite": "^8.4.4"
+  }
+}
