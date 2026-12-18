@@ -106,7 +106,6 @@ Target layout. It keeps the two existing folders as two repositories. Created ph
 ```
 Flitzer (Postman)/
 ├── flitzer/                        # desktop repository (npm workspaces)
-│   ├── CLAUDE.md
 │   ├── docs/
 │   ├── package.json
 │   ├── apps/

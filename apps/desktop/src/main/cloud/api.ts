@@ -266,7 +266,8 @@ export class CloudClient {
         body: body === undefined ? undefined : JSON.stringify(body),
         // A redirect could carry the password or token somewhere else.
         redirect: 'error',
-        signal: AbortSignal.timeout(20_000),
+        // A free hosted server sleeps when idle and takes about a minute to wake.
+        signal: AbortSignal.timeout(90_000),
       })
     } catch {
       throw new CloudError('The server cannot be reached.')

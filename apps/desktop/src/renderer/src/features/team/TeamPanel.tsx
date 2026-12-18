@@ -14,7 +14,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { askName, notify } from '@/features/dialogs/prompts'
 import { cn } from '@/lib/utils'
-import { applyCloudState, cloud, useCloud } from '@/store/cloud'
+import { applyCloudState, cloud, DEFAULT_SERVER, useCloud } from '@/store/cloud'
 import { GoogleButton } from './GoogleButton'
 import { unwrap } from '@/store/library'
 import { showActivity, showConflicts, showMembers, showMonitors } from './open'
@@ -34,7 +34,7 @@ function SignIn() {
   const message = useCloud((state) => state.message)
   const [creating, setCreating] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [serverUrl, setServerUrl] = useState('http://localhost:5002')
+  const [serverUrl, setServerUrl] = useState(DEFAULT_SERVER)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [displayName, setDisplayName] = useState('')
@@ -56,7 +56,7 @@ function SignIn() {
     >
       <p className="text-xs leading-5 text-muted">
         Optional. An account lets up to 5 people share collections and environments. Requests are
-        always sent from your own computer.
+        always sent from your own computer. A sleeping server can take a minute to answer.
       </p>
       <Input
         required

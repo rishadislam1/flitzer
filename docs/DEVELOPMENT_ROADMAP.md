@@ -105,5 +105,5 @@ Rules: no tests depend on public internet services; every bug fix adds a test; t
 | D-16 | Backend hosting, database hosting, email provider | Open | Decide at Phase 19 | 19 |
 | D-17 | Product licence (open or closed source) | Open | Owner's choice | 18 |
 | D-18 | Repository visibility: both are currently public | Open | Confirm this is intended | Now |
-| D-19 | UI state library | Decided | Zustand (owner, Phase 2); replaces Redux named in `CLAUDE.md` | — |
+| D-19 | UI state library | Decided | Zustand (owner, Phase 2); replaces Redux named in the original requirements | — |
 | D-20 | Where the engine runs | Decided | The engine stays in the main process; each script runs in its own worker thread | — |

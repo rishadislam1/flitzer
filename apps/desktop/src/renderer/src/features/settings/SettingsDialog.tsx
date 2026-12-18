@@ -10,7 +10,7 @@ import { formatShortcut } from '@/features/commands/shortcuts'
 import { AiSettings } from '@/features/developer/AiDialogs'
 import { useAppInfo } from '@/features/layout/useAppInfo'
 import { GoogleButton } from '@/features/team/GoogleButton'
-import { applyCloudState, cloud, useCloud } from '@/store/cloud'
+import { applyCloudState, cloud, DEFAULT_SERVER, useCloud } from '@/store/cloud'
 import { unwrap } from '@/store/library'
 import { useUiStore, type ThemePreference } from '@/store/ui'
 
@@ -206,7 +206,7 @@ function Proxy() {
 
 function Account() {
   const account = useCloud((state) => state.account)
-  const [serverUrl, setServerUrl] = useState('http://localhost:5002')
+  const [serverUrl, setServerUrl] = useState(DEFAULT_SERVER)
   const [status, setStatus] = useState('')
 
   if (!account) {

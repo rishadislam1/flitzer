@@ -41,7 +41,7 @@ By default Flitzer uses the proxy configured in Windows, including automatic con
 
 ## Work as a team
 
-Open **Team** in the sidebar, enter your server's address, and sign in, create an account, or **Sign in with Google**.
+Open **Team** in the sidebar, keep the hosted server address or enter your own, and sign in, create an account, or **Sign in with Google**.
 
 - Create a workspace. **Invite** in the header creates an invitation; send the code to your teammate, who chooses **Join**. A workspace has at most 5 members, the owner included.
 - Share collections and environments from their menus. Passwords, tokens and secret values are not uploaded.

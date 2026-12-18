@@ -4,6 +4,9 @@ import { create } from 'zustand'
 import { data, loadLibrary, unwrap } from './library'
 import { definitionOf, isDirty, snapshot, useWorkspaceStore, type RequestDraft } from './workspace'
 
+/** The hosted Flitzer server. Anyone running their own types its address instead. */
+export const DEFAULT_SERVER = 'https://flitzerapi.onrender.com'
+
 export const useCloud = create<CloudState>()(() => ({
   account: null,
   status: 'signedOut',

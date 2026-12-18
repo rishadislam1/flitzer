@@ -58,7 +58,7 @@ packages/interchange        OpenAPI, Swagger, Postman and documentation converte
 packages/mock               the local mock server
 packages/protocols          WebSocket, Socket.IO, SSE and gRPC clients, independent of Electron
 packages/versioning         collection changes, version numbers, line and response comparison
-packages/ai                 the Claude client, redaction and prompts
+packages/ai                 the AI client, redaction and prompts
 apps/runner                 the cloud monitoring worker
 apps/cli                    the flitzer command for terminals and CI
 ```
@@ -191,7 +191,7 @@ The type checker fails if a handler or bridge function is missing.
 
 ## Team work (optional)
 
-Everything above works without an account. To share, open **Team** in the sidebar, enter the address of a Flitzer server ([flitzerAPI](https://github.com/rishadislam1/flitzerAPI); `http://localhost:5002` when run locally) and sign in or create an account.
+Everything above works without an account. To share, open **Team** in the sidebar, keep the hosted server address or enter your own ([flitzerAPI](https://github.com/rishadislam1/flitzerAPI)) and sign in or create an account.
 
 - Create a workspace and invite people by email address. No email is sent: pass on the code shown, and they choose **Join**. A workspace has at most 5 members, owner included.
 - Share a collection from its menu, or an environment from the Environments view. Owners and editors change shared items; viewers only receive them.
@@ -245,7 +245,7 @@ A GitHub Actions step for a repository that holds a collection and a copy of tha
 
 ## AI assistance (optional)
 
-Off until you turn it on under **AI settings** (Ctrl+K) with your own Anthropic API key, which is encrypted on your computer. It drafts a request from a description, tests for a response and documentation for a collection. Every time, you first see the exact text that would go to `api.anthropic.com` and nothing leaves until you press Send. Known secrets and credential-shaped values are removed, but check the preview. Drafts are never sent or run by themselves. Requests use Anthropic's server-side fallback, so a declined request on Opus or Sonnet may be answered by another Claude model. Anthropic bills your account.
+Off until you turn it on under **AI settings** (Ctrl+K) with your own Anthropic API key, which is encrypted on your computer. It drafts a request from a description, tests for a response and documentation for a collection. Every time, you first see the exact text that would go to `api.anthropic.com` and nothing leaves until you press Send. Known secrets and credential-shaped values are removed, but check the preview. Drafts are never sent or run by themselves. A declined request may be answered by another of Anthropic's models. Anthropic bills your account.
 
 ## Configuration and logs
 
@@ -273,5 +273,3 @@ Development screenshots are kept in [screenshot/](screenshot).
 | [Security architecture](docs/SECURITY_ARCHITECTURE.md) | Electron, IPC, credentials, authentication |
 | [Development roadmap](docs/DEVELOPMENT_ROADMAP.md) | Phases, testing, risks, decisions |
 | [Feature matrix](docs/FEATURE_MATRIX.md) | Feature to phase mapping |
-
-[CLAUDE.md](CLAUDE.md) holds the project instructions. Development is phase by phase.

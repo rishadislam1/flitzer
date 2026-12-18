@@ -4,7 +4,6 @@ Status: the shell, interface, execution engine, request builder, response viewer
 
 Related: [Architecture](SYSTEM_ARCHITECTURE.md) · [Database](DATABASE_DESIGN.md) · [Security](SECURITY_ARCHITECTURE.md) · [Roadmap](DEVELOPMENT_ROADMAP.md) · [Feature matrix](FEATURE_MATRIX.md)
 
-The master instructions (`CLAUDE.md`) win over this document if they disagree.
 
 ## 1. Product
 
