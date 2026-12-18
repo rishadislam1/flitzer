@@ -21,10 +21,12 @@ const changed = () => useLibrary.setState((state) => ({ historyVersion: state.hi
 /** Opens a copy, so editing it never changes a saved request. */
 function open(id: string) {
   return attempt(async () => {
-    const { definition } = await unwrap(data().getHistory({ id }))
-    useWorkspaceStore
-      .getState()
-      .openDraft({ ...createDraft(definition), saved: snapshot(definition) })
+    const { definition, nodeId } = await unwrap(data().getHistory({ id }))
+    useWorkspaceStore.getState().openDraft({
+      ...createDraft(definition),
+      saved: snapshot(definition),
+      sourceId: nodeId ?? undefined,
+    })
   })
 }
 

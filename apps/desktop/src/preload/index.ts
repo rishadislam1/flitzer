@@ -34,6 +34,13 @@ const api: FlitzerApi = {
   files: {
     pick: () => ipcRenderer.invoke(IPC_CHANNELS.pickFile),
   },
+  scripts: {
+    run: (run) => ipcRenderer.invoke(IPC_CHANNELS.runScript, run),
+    cancel: (executionId) => ipcRenderer.invoke(IPC_CHANNELS.cancelScript, { executionId }),
+  },
+  reports: {
+    save: (report) => ipcRenderer.invoke(IPC_CHANNELS.saveReport, report),
+  },
   data,
   cookies: {
     list: () => ipcRenderer.invoke(IPC_CHANNELS.listCookies),

@@ -2,8 +2,10 @@ import { app } from 'electron'
 import { IPC_CHANNELS, type Progress } from '@flitzer/contracts'
 import type { HttpEngine } from '@flitzer/engine'
 import type { Storage } from '@flitzer/storage'
+import { writeFile } from 'node:fs/promises'
 import type { AppConfig } from '../config'
 import type { FileDialogs } from '../dialogs'
+import type { ScriptHost } from '../scripts/host'
 import type { Logger } from '../logger'
 import { createDataHandlers } from './data'
 import type { IpcHandlers } from './handle'
@@ -15,8 +17,9 @@ export function createHandlers(options: {
   sendProgress: (progress: Progress) => void
   storage: Storage
   dialogs: FileDialogs
+  scripts: ScriptHost
 }): IpcHandlers {
-  const { config, logger, engine, sendProgress, storage, dialogs } = options
+  const { config, logger, engine, sendProgress, storage, dialogs, scripts } = options
 
   return {
     ...createDataHandlers(storage, dialogs),
@@ -58,6 +61,19 @@ export function createHandlers(options: {
     [IPC_CHANNELS.pickFile]: async () => {
       const filePath = await dialogs.open()
       return filePath ? engine.registerFile(filePath) : null
+    },
+    [IPC_CHANNELS.runScript]: (run) => scripts.run(run),
+    [IPC_CHANNELS.cancelScript]: ({ executionId }) => {
+      scripts.cancel(executionId)
+      return undefined
+    },
+    [IPC_CHANNELS.saveReport]: async ({ format, name, content }) => {
+      const file = await dialogs.saveAs(name, format, [
+        { name: format.toUpperCase(), extensions: [format] },
+      ])
+      if (!file) return false
+      await writeFile(file, content, 'utf8')
+      return true
     },
     [IPC_CHANNELS.listCookies]: () => engine.listCookies(),
     [IPC_CHANNELS.clearCookies]: async () => {

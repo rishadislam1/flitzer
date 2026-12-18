@@ -20,6 +20,8 @@ interface Row {
 export interface NodeContent {
   definition?: RequestDefinition
   variables?: Variable[]
+  /** Set on a collection imported with scripts, until the user trusts them. */
+  untrusted?: boolean
 }
 
 export interface NewNode extends NodeContent {
@@ -124,17 +126,27 @@ export class Nodes {
     if (this.row(id).kind !== 'collection') {
       throw new StorageError('Only collections have variables.')
     }
-    this.touch(id, 'content = ?', this.vault.seal({ variables }))
+    const content: NodeContent = { ...this.content(id), variables }
+    this.touch(id, 'content = ?', this.vault.seal(content))
+  }
+
+  /** The user has read an imported collection's scripts and allows them to run. */
+  trust(id: string): void {
+    const content: NodeContent = { ...this.content(id) }
+    delete content.untrusted
+    this.touch(id, 'content = ?', this.vault.seal(content))
   }
 
   /** Call inside a transaction. */
-  insert({ parentId, kind, name, definition, variables }: NewNode): string {
+  insert({ parentId, kind, name, definition, variables, untrusted }: NewNode): string {
     this.checkPlacement(kind, parentId)
     if (kind === 'request' && !definition) throw new StorageError('A request needs content.')
     const id = newId()
     const now = timestamp()
     const content =
-      definition || variables ? this.vault.seal({ definition, variables } as NodeContent) : null
+      definition || variables || untrusted
+        ? this.vault.seal({ definition, variables, untrusted } satisfies NodeContent)
+        : null
     this.db
       .prepare(
         `INSERT INTO nodes (id, parent_id, kind, name, method, position, content, created_at, updated_at)

@@ -18,8 +18,8 @@ Each phase starts only when the project owner asks for it. Listing a phase does 
 | 7 | Environments, variables, secrets | 6 | Scopes, substitution, `safeStorage` | No plaintext secret on disk (**done**, except current-versus-initial values and reveal) |
 | 8 | Advanced HTTP and debugging | 7 | Client certificates, cookie and proxy settings UI, HTTP/2, console | Protocol test matrix |
 | 9 | Request authentication | 7, 8 | OAuth 2.0 and JWT (Bearer, Basic and API key arrived in Phase 5) | Tests against a mock identity provider |
-| 10 | Scripting and assertions | 7 | QuickJS sandbox, script editors, `flitzer.*` and `pm.*` | Escape and limit tests |
-| 11 | Runner, data-driven, reports, comparison | 6, 10 | Runner, CSV/JSON data, reports, response diff | Deterministic run results |
+| 10 | Scripting and assertions | 7 | QuickJS sandbox, script editors, `flitzer.*` and `pm.*` | Escape and limit tests (**done**, except `sendRequest`) |
+| 11 | Runner, data-driven, reports, comparison | 6, 10 | Runner, CSV/JSON data, reports, response diff | Deterministic run results (**done**, except response comparison) |
 | 12 | Import and export | 9, 10 | OpenAPI, Swagger, Postman v2.1 | Round-trip fixtures |
 | 13 | Documentation and versioning | 6, 12 | Generated docs, snapshots, diffs | Restore test |
 | 14 | Local mock servers | 6 | Loopback mocks from examples | Integration tests |
@@ -79,7 +79,7 @@ Rules: no tests depend on public internet services; every bug fix adds a test; t
 |---|---|---|---|---|
 | D-01 | Product name and logo | Decided | "Flitzer", with the logo in `assets/` (`com.flitzer.desktop`, packages `@flitzer/*`); rename `PostManAPI` to `Flitzer.*` at Phase 19 | 19 |
 | D-02 | Do pending invitations count toward 5? | Proposed | Yes | 20 |
-| D-03 | Script sandbox | Proposed | QuickJS WebAssembly | 10 |
+| D-03 | Script sandbox | Decided | QuickJS WebAssembly, in a worker thread | 10 |
 | D-04 | SQLite access | Decided | Node's built-in `node:sqlite` with plain SQL: no native module to rebuild | — |
 | D-05 | HTTP transport | Decided | Node `http`/`https`, own CONNECT tunnel, `tough-cookie` for cookie rules; HTTP/1.1 only so far | — |
 | D-06 | Sharing secret values with a team | Open | Do not sync; end-to-end encryption later if required | 21 |
@@ -96,4 +96,4 @@ Rules: no tests depend on public internet services; every bug fix adds a test; t
 | D-17 | Product licence (open or closed source) | Open | Owner's choice | 18 |
 | D-18 | Repository visibility: both are currently public | Open | Confirm this is intended | Now |
 | D-19 | UI state library | Decided | Zustand (owner, Phase 2); replaces Redux named in `CLAUDE.md` | — |
-| D-20 | Where the engine runs | Decided | A standalone package hosted in the main process; move to a utility process with the script sandbox (Phase 10) | 10 |
+| D-20 | Where the engine runs | Decided | The engine stays in the main process; each script runs in its own worker thread | — |

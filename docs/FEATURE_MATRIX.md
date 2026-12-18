@@ -26,12 +26,12 @@ Requirement text is in [PROJECT_SPECIFICATION.md](PROJECT_SPECIFICATION.md); pha
 | AUTH-01 | Bearer, Basic, API Key | engine | D | No | 9 | Done |
 | AUTH-02 | OAuth 2.0 | engine, main | D | No | 9 | Planned |
 | AUTH-03 | JWT | engine | D | No | 9 | Planned |
-| TEST-01 | Pre-request scripts | sandbox | D | No | 10 | Planned |
-| TEST-02 | Post-response scripts | sandbox | D | No | 10 | Planned |
-| TEST-03 | Automated assertions | sandbox | D | No | 10 | Planned |
-| TEST-04 | Collection runner | runner | D | No | 11 | Planned |
-| TEST-05 | Data-driven testing | runner | D | No | 11 | Planned |
-| TEST-06 | Professional reporting | runner | D | No | 11 | Planned |
+| TEST-01 | Pre-request scripts | sandbox | D | No | 10 | Done |
+| TEST-02 | Post-response scripts | sandbox | D | No | 10 | Done |
+| TEST-03 | Automated assertions | sandbox | D | No | 10 | Partial |
+| TEST-04 | Collection runner | runner | D | No | 11 | Done |
+| TEST-05 | Data-driven testing | runner | D | No | 11 | Done |
+| TEST-06 | Professional reporting | runner | D | No | 11 | Done |
 | IO-01 | OpenAPI/Swagger import and export | interchange | D | No | 12 | Planned |
 | IO-02 | Postman compatibility | interchange | D | No | 12 | Planned |
 | IO-03 | API documentation | interchange | D | No | 13 | Planned |
@@ -58,7 +58,7 @@ Requirement text is in [PROJECT_SPECIFICATION.md](PROJECT_SPECIFICATION.md); pha
 | AI-02 | AI test writing | ai | D | No* | 24 | Planned |
 | UI-01 | Dark and light themes | renderer | D | No | 2 | Done |
 | UI-02 | Layout: sidebar, tabs, panels | renderer | D | No | 2 | Done |
-| UI-03 | Request editor tabs, Monaco | renderer | D | No | 5 | Shell |
+| UI-03 | Request editor tabs, Monaco | renderer | D | No | 5 | Done |
 | UI-04 | Keyboard shortcuts, command palette | renderer | D | No | 2 | Done |
 | UI-05 | Empty, loading, success, error states | renderer | D | No | 2 | Done |
 | UI-06 | Motion and pointer effects | renderer | D | No | 25 | Planned |

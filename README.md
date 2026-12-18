@@ -4,13 +4,13 @@
 
 A local-first desktop app for building, testing, debugging and documenting APIs, with optional collaboration for teams of up to 5. All features are free.
 
-> **Status: local persistence and API organization are complete.** Requests, collections, environments, variables, history and settings are saved on this computer. No account is needed.
+> **Status: the testing and automation engine is complete.** You can script requests, assert on responses and run whole collections, on top of local saving, environments and history. No account is needed.
 
 Backend: [flitzerAPI](https://github.com/rishadislam1/flitzerAPI)
 
 ## Stack
 
-In use: Electron, React (with the React Compiler), TypeScript, Vite via electron-vite, Tailwind CSS, shadcn/ui-style components on Radix, Zustand, react-resizable-panels, Zod, Electron Builder, Vitest, React Testing Library, Playwright, ESLint, Prettier. Also Monaco Editor and SQLite (Node's built-in `node:sqlite`).
+In use: Electron, React (with the React Compiler), TypeScript, Vite via electron-vite, Tailwind CSS, shadcn/ui-style components on Radix, Zustand, react-resizable-panels, Zod, Electron Builder, Vitest, React Testing Library, Playwright, ESLint, Prettier. Also Monaco Editor and SQLite (Node's built-in `node:sqlite`), and QuickJS compiled to WebAssembly for scripts.
 
 ## Getting started
 
@@ -45,13 +45,14 @@ apps/desktop/src/preload    the window.flitzer bridge
 apps/desktop/src/renderer   React UI
   components/ui             reusable components
   features/<name>           layout, request, response, collections, environments,
-                            variables, history, dialogs, commands, theme
+                            variables, history, testing, runner, dialogs, commands, theme
   store                     Zustand stores
   index.css                 design tokens
 apps/desktop/e2e            Playwright tests
 packages/contracts          IPC channels, schemas and types
 packages/engine             HTTP execution, independent of Electron
 packages/storage            SQLite migrations and repositories, independent of Electron
+packages/sandbox            runs user scripts in QuickJS
 ```
 
 ## Keyboard shortcuts
@@ -94,6 +95,26 @@ Use the color tokens from `index.css`, not raw colors. The packaged CSP forbids 
 Data lives in `flitzer.db` in Electron's user data folder (`%APPDATA%\Flitzer` on Windows). Everything you type into it is encrypted with the operating system's key store; names and HTTP methods stay readable. A copied database cannot be opened by another user or computer, so use Export to move collections.
 
 Uploads are limited to 100 MB, and the response view shows the first 1 MB of larger bodies.
+
+## Scripts and tests
+
+Each request has a pre-request and a post-response script, in the **Scripts** tab. The API follows Postman's; `pm` and `flitzer` are the same object.
+
+```js
+pm.test('returns the user', () => {
+  pm.response.to.have.status(200)
+  pm.expect(pm.response.responseTime).to.be.below(500)
+  pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json')
+  pm.expect(pm.response.json()).to.have.property('id', 1)
+})
+pm.environment.set('token', pm.response.json().token)
+```
+
+Available: `pm.test` (and `.skip`), `pm.expect` (a subset of Chai), `pm.response`, `pm.request.headers`, `pm.environment`, `pm.globals`, `pm.collectionVariables`, `pm.variables`, `pm.iterationData`, `pm.info`, `console`, `btoa` and `atob`. Not supported: `pm.sendRequest`, `require`, timers, JSON schema, cookies and Postman's bundled libraries.
+
+**Collection runner:** "⋯" → Run on a collection or folder. Choose requests, iterations, delay and stop-on-failure, optionally with a CSV or JSON data file (one row per iteration). **Stop** finishes the current request; **Cancel** aborts it. A request fails if it cannot be sent, a script errors or a test fails; a 4xx or 5xx status alone does not. Reports export as HTML, JSON or JUnit XML, with secret variable values masked.
+
+**Safety:** a script runs in its own thread inside a QuickJS interpreter with no file system, network, process or Electron access. It is limited to 5 seconds, 64 MB and 5 MB of response body. Scripts in an imported collection do not run until you trust them. A script you run can read your variables and change the request, so read scripts you did not write.
 
 ## HTTP engine
 

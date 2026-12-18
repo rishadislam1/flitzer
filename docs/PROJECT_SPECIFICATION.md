@@ -1,6 +1,6 @@
 # Flitzer — Project Specification
 
-Status: the shell, interface, execution engine, request builder, response viewer, local persistence, collections, history, environments and variables are complete (the project owner's Phases 01–05). See the roadmap for what remains.
+Status: the shell, interface, execution engine, request builder, response viewer, local persistence, collections, history, variables, scripting, assertions and collection runner are complete (the project owner's Phases 01–06). See the roadmap for what remains.
 
 Related: [Architecture](SYSTEM_ARCHITECTURE.md) · [Database](DATABASE_DESIGN.md) · [Security](SECURITY_ARCHITECTURE.md) · [Roadmap](DEVELOPMENT_ROADMAP.md) · [Feature matrix](FEATURE_MATRIX.md)
 

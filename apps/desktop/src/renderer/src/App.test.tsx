@@ -23,7 +23,8 @@ function stubFlitzer(getInfo: FlitzerApi['app']['getInfo']) {
     execute: () => new Promise(() => {}),
     cancel: async () => ({ ok: true, data: { cancelled: true } }),
   }
-  window.flitzer = { app: { getInfo, reportError }, http } as unknown as FlitzerApi
+  const scripts = { cancel: async () => ({ ok: true, data: undefined }) }
+  window.flitzer = { app: { getInfo, reportError }, http, scripts } as unknown as FlitzerApi
   return reportError
 }
 

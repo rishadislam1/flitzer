@@ -71,6 +71,9 @@ export function createDataHandlers(storage: Storage, dialogs: FileDialogs) {
       const id = storage.importCollection(await readFile(file, 'utf8'))
       return { ...tree(), id }
     },
+
+    isTrusted: ({ id }) => !nodes.content(id).untrusted,
+    trustScripts: ({ id }) => void nodes.trust(id),
   }
 
   return Object.fromEntries(

@@ -171,6 +171,10 @@ export const dataContract = {
     response: z.strictObject({ removedSecrets: z.int() }).nullable(),
   },
   importCollection: { request: nothing, response: treeWithId.nullable() },
+
+  // Scripts that arrived in an imported collection do not run until the user allows them.
+  isTrusted: { request: byId, response: z.boolean() },
+  trustScripts: { request: byId, response: nothing },
 } satisfies Record<DataOperation, { request: z.ZodType; response: z.ZodType }>
 
 export type DataContract = typeof dataContract

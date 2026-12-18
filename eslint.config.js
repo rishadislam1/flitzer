@@ -48,5 +48,26 @@ export default defineConfig([
       'Storage takes its cipher from the caller and knows nothing about the app.',
     ),
   },
+  {
+    // Runs inside the QuickJS sandbox, not in Node.
+    files: ['packages/sandbox/src/prelude.js'],
+    languageOptions: { sourceType: 'script' },
+    rules: { '@typescript-eslint/no-unused-expressions': 'off' },
+  },
+  {
+    files: ['packages/sandbox/src/**/*.ts'],
+    rules: restrict(
+      [
+        'electron',
+        'react',
+        'node:*',
+        '**/apps/**',
+        '@flitzer/desktop*',
+        '@flitzer/engine*',
+        '@flitzer/storage*',
+      ],
+      'The sandbox turns data into data and touches nothing else.',
+    ),
+  },
   prettier,
 ])

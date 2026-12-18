@@ -8,6 +8,9 @@ export const IPC_CHANNELS = {
   pickFile: 'files:pick',
   listCookies: 'cookies:list',
   clearCookies: 'cookies:clear',
+  runScript: 'script:run',
+  cancelScript: 'script:cancel',
+  saveReport: 'report:save',
 } as const
 
 /** Local storage operations, each exposed on its own channel. A fixed list, never open-ended. */
@@ -33,6 +36,8 @@ export const DATA_OPERATIONS = [
   'deleteHistory',
   'exportCollection',
   'importCollection',
+  'isTrusted',
+  'trustScripts',
 ] as const
 export type DataOperation = (typeof DATA_OPERATIONS)[number]
 export const dataChannel = <K extends DataOperation>(operation: K) => `data:${operation}` as const

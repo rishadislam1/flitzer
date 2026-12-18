@@ -15,11 +15,18 @@ export function fileDialogs(getWindow: () => BrowserWindow | undefined) {
     openJson() {
       return this.open(json)
     },
-    async saveJson(name: string): Promise<string | undefined> {
+    saveJson(name: string): Promise<string | undefined> {
+      return this.saveAs(name, 'flitzer.json', json)
+    },
+    async saveAs(
+      name: string,
+      extension: string,
+      filters: typeof json,
+    ): Promise<string | undefined> {
       const window = getWindow()
       // A collection name is free text; keep only what is safe in a file name.
       const safe = name.replace(/[<>:"/\\|?*\p{Cc}]/gu, '_').slice(0, 100)
-      const options = { defaultPath: `${safe}.flitzer.json`, filters: json }
+      const options = { defaultPath: `${safe}.${extension}`, filters }
       const result = window
         ? await dialog.showSaveDialog(window, options)
         : await dialog.showSaveDialog(options)

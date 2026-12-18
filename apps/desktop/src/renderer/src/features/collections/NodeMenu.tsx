@@ -10,6 +10,7 @@ import {
   FolderInput,
   FolderPlus,
   Pencil,
+  Play,
   Trash2,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -22,6 +23,7 @@ import {
 import { editCollectionVariables } from '@/features/variables/editors'
 import { openDialog } from '@/store/dialogs'
 import { useLibrary } from '@/store/library'
+import { useRunner } from '@/store/runner'
 import {
   createNode,
   createRequest,
@@ -56,6 +58,10 @@ export function NodeMenu({ node }: { node: TreeNodeRecord }) {
       <DropdownMenuContent onCloseAutoFocus={(event) => event.preventDefault()}>
         {container && (
           <>
+            <DropdownMenuItem onSelect={() => useRunner.getState().open(node.id)}>
+              <Play />
+              Run
+            </DropdownMenuItem>
             <DropdownMenuItem onSelect={() => void createRequest(node.id)}>
               <FilePlus />
               New request
