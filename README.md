@@ -77,6 +77,8 @@ Add an action in `features/commands/commands.ts`; it gets the shortcut and a pal
 
 ## UI rules
 
+The interface uses **Exo 2** (SIL Open Font License, shipped in `licenses/`), bundled so it works offline. Code, JSON and addresses stay monospaced.
+
 Use the color tokens from `index.css`, not raw colors. The packaged CSP forbids injected `<style>` tags, so keep Radix menus non-modal and use the native `<dialog>` for modals.
 
 ## Using the app
