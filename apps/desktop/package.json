@@ -22,6 +22,7 @@
     "@flitzer/mock": "*",
     "@flitzer/sandbox": "*",
     "@flitzer/storage": "*",
+    "@fontsource-variable/exo-2": "^5.3.1",
     "@rolldown/plugin-babel": "^0.3.2",
     "@tailwindcss/vite": "^4.3.5",
     "@types/babel__core": "^7.20.5",
