@@ -16,6 +16,7 @@
   },
   "devDependencies": {
     "@apiforge/contracts": "*",
+    "@apiforge/engine": "*",
     "@babel/core": "^7.29.19",
     "@rolldown/plugin-babel": "^0.3.2",
     "@tailwindcss/vite": "^4.3.5",

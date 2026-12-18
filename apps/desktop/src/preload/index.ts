@@ -1,12 +1,31 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import type { ForgeApi } from '@apiforge/contracts'
-import { IPC_CHANNELS } from '@apiforge/contracts/channels'
+import { IPC_CHANNELS, IPC_EVENTS } from '@apiforge/contracts/channels'
 
 // A fixed list of functions. Never expose ipcRenderer or a generic "send any channel" helper.
 const api: ForgeApi = {
   app: {
     getInfo: () => ipcRenderer.invoke(IPC_CHANNELS.getAppInfo),
     reportError: (error) => ipcRenderer.invoke(IPC_CHANNELS.reportRendererError, error),
+  },
+  http: {
+    execute: (request) => ipcRenderer.invoke(IPC_CHANNELS.executeRequest, request),
+    cancel: (executionId) => ipcRenderer.invoke(IPC_CHANNELS.cancelRequest, { executionId }),
+    readBody: (bodyId, offset, length) =>
+      ipcRenderer.invoke(IPC_CHANNELS.readResponseBody, { bodyId, offset, length }),
+    onProgress: (listener) => {
+      // The page receives the data only, never the Electron event object.
+      const forward = (_event: unknown, progress: Parameters<typeof listener>[0]) =>
+        listener(progress)
+      ipcRenderer.on(IPC_EVENTS.requestProgress, forward)
+      return () => {
+        ipcRenderer.removeListener(IPC_EVENTS.requestProgress, forward)
+      }
+    },
+  },
+  cookies: {
+    list: () => ipcRenderer.invoke(IPC_CHANNELS.listCookies),
+    clear: () => ipcRenderer.invoke(IPC_CHANNELS.clearCookies),
   },
 }
 

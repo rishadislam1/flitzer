@@ -1,0 +1,16 @@
+{
+  "name": "@apiforge/engine",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@apiforge/contracts": "*",
+    "tough-cookie": "^6.1.1"
+  },
+  "devDependencies": {
+    "selfsigned": "^5.5.0"
+  }
+}

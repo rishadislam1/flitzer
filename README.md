@@ -2,7 +2,7 @@
 
 A local-first desktop app for building, testing, debugging and documenting APIs, with optional collaboration for teams of up to 5. All features are free.
 
-> **Status: Phase 2 (desktop UI shell) is complete.** You can draft requests in tabs, but nothing is sent or saved yet.
+> **Status: Phase 3 (HTTP engine) is complete.** The app can execute requests over IPC, but the Send button is not connected to it yet.
 
 Backend: [flitzerAPI](https://github.com/rishadislam1/flitzerAPI)
 
@@ -47,6 +47,7 @@ apps/desktop/src/renderer   React UI
   index.css                 design tokens
 apps/desktop/e2e            Playwright tests
 packages/contracts          IPC channels, schemas and types
+packages/engine             HTTP execution, independent of Electron
 ```
 
 ## Keyboard shortcuts
@@ -69,6 +70,27 @@ Add an action in `features/commands/commands.ts`; it gets the shortcut and a pal
 ## UI rules
 
 Use the color tokens from `index.css`, not raw colors. The packaged CSP forbids injected `<style>` tags, so keep Radix menus non-modal and use the native `<dialog>` for modals.
+
+## HTTP engine
+
+```ts
+const result = await window.forge.http.execute({
+  executionId: crypto.randomUUID(),
+  method: 'GET',
+  url: 'https://localhost:7071/weatherforecast',
+  query: [],
+  headers: [],
+  body: { type: 'none' },
+  settings: {
+    timeoutMs: 30_000, followRedirects: true, maxRedirects: 10,
+    verifyTls: true, useCookies: true, proxyUrl: null,
+  },
+})
+```
+
+`result.data` is either `{ status: 'completed', response }` or `{ status: 'failed', error }`. A 4xx or 5xx is a completed response with `httpError` set. Also available: `http.cancel`, `http.readBody`, `http.onProgress`, `cookies.list` and `cookies.clear`.
+
+Not supported yet: HTTP/2, multipart and file uploads, client certificates, SOCKS proxies and automatic system proxy detection.
 
 ## Adding an IPC operation
 

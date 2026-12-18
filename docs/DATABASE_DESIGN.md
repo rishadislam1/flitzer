@@ -14,10 +14,10 @@ Logical design. Exact DDL and migrations are written in the phase that first nee
 
 | Table | Key columns | Phase |
 |---|---|---|
-| `workspaces` S | id, name, kind (`local`/`cloud`), role, last_pulled_seq | 3 |
-| `collections` S | id, workspace_id, name, description, auth_json, pre_script, post_script, sort_key | 3 |
-| `folders` S | id, collection_id, parent_folder_id, name, auth_json, pre_script, post_script, sort_key | 3 |
-| `requests` S | id, collection_id, folder_id, name, protocol, method, url, definition_json, schema_version, sort_key | 3 |
+| `workspaces` S | id, name, kind (`local`/`cloud`), role, last_pulled_seq | 4 |
+| `collections` S | id, workspace_id, name, description, auth_json, pre_script, post_script, sort_key | 4 |
+| `folders` S | id, collection_id, parent_folder_id, name, auth_json, pre_script, post_script, sort_key | 4 |
+| `requests` S | id, collection_id, folder_id, name, protocol, method, url, definition_json, schema_version, sort_key | 4 |
 | `examples` S | id, request_id, name, status, headers_json, body | 6 |
 | `drafts` | tab_id, request_id?, definition_json, is_dirty, position | 6 |
 | `history` | id, workspace_id, request_id?, executed_at, method, url_redacted, status, duration_ms, size_bytes, snapshot_json, body_ref | 6 |
@@ -35,7 +35,7 @@ Logical design. Exact DDL and migrations are written in the phase that first nee
 | `git_links` | collection_id, repo_path, relative_path | 17 |
 | `sync_outbox` | op_id, workspace_id, entity_type, entity_id, op, base_version, payload_json, attempts | 21 |
 | `sync_conflicts` | id, entity_type, entity_id, local_json, remote_json, detected_at | 21 |
-| `settings` | key, value_json | 3 |
+| `settings` | key, value_json | 4 |
 
 Indexes: tree lookups `(collection_id, parent/folder, sort_key)`, `history(workspace_id, executed_at DESC)`, unique `cookies(workspace_id, domain, path, name)`, unique `variables(scope, owner_id, key)` among non-deleted rows. History search uses FTS5.
 

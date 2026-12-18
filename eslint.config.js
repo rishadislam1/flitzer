@@ -34,5 +34,12 @@ export default defineConfig([
       'Contracts must stay independent of any runtime or app.',
     ),
   },
+  {
+    files: ['packages/engine/src/**/*.ts'],
+    rules: restrict(
+      ['electron', 'react', '**/apps/**', '@apiforge/desktop*'],
+      'The engine must run the same in the desktop, a CLI and a server.',
+    ),
+  },
   prettier,
 ])

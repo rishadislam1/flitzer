@@ -11,12 +11,12 @@ Each phase starts only when the project owner asks for it. Listing a phase does 
 | 0 | Foundation documentation | — | These six documents | Cross-references consistent |
 | 1 | Repository and secure desktop shell | 0; D-01, D-15 | npm workspaces, Electron around existing Vite app, hardening, typed IPC skeleton, Vitest, Playwright, CI | Window opens; security tests pass (**done**) |
 | 2 | Design system and layout | 1 | Tailwind, shadcn/ui, Zustand, themes, panels, tabs, shortcuts, UI states | Layout works by keyboard in both themes (**done**) |
-| 3 | Local persistence | 1 | SQLite, migrations, repositories, settings | Migration and CRUD tests |
-| 4 | Execution engine core | 1 | Engine package, engine host, HTTP, cancel, local test server | Integration tests over HTTP and HTTPS |
-| 5 | Request builder and response viewer | 2, 4 | First usable client, Monaco, params, headers, text bodies | End-to-end: send and read a response |
-| 6 | Collections and history | 3, 5 | Tree, save, drafts, examples, history | Data survives restart |
+| 3 | Execution engine core | 1 | Engine package, typed IPC, HTTP and HTTPS, cancel, timeouts, redirects, proxy, cookie jar, timings, local test servers | Integration tests over HTTP and HTTPS (**done**) |
+| 4 | Local persistence | 1 | SQLite, migrations, repositories, settings | Migration and CRUD tests |
+| 5 | Request builder and response viewer | 2, 3 | First usable client, Monaco, params, headers, text bodies | End-to-end: send and read a response |
+| 6 | Collections and history | 4, 5 | Tree, save, drafts, examples, history | Data survives restart |
 | 7 | Environments, variables, secrets | 6 | Scopes, substitution, `safeStorage` | No plaintext secret on disk |
-| 8 | Advanced HTTP and debugging | 7 | Multipart, binary, cookies, proxy, TLS, certificates, timings, console | Protocol test matrix |
+| 8 | Advanced HTTP and debugging | 7 | Multipart and file uploads, client certificates, cookie and proxy settings UI, HTTP/2, console | Protocol test matrix |
 | 9 | Request authentication | 7, 8 | Bearer, Basic, API Key, OAuth 2.0, JWT | Tests against a mock identity provider |
 | 10 | Scripting and assertions | 7 | QuickJS sandbox, script editors, `forge.*` and `pm.*` | Escape and limit tests |
 | 11 | Runner, data-driven, reports, comparison | 6, 10 | Runner, CSV/JSON data, reports, response diff | Deterministic run results |
@@ -61,7 +61,7 @@ Rules: no tests depend on public internet services; every bug fix adds a test; t
 | R-01 | Scope is very large for the team | Never ships | Usable client at Phase 5; early release option |
 | R-02 | Script sandbox escape | Code execution on user machine | QuickJS, minimal API, trust prompt, tests |
 | R-03 | Native modules break on Electron upgrades or per platform | Build failures | Keep to `better-sqlite3`; rebuild in CI; repository interface |
-| R-04 | Node cannot expose all timing or HTTP details | Weaker debugging | Phase 4 spike before committing |
+| R-04 | Node cannot expose all timing or HTTP details | Weaker debugging | Confirmed in Phase 3 for HTTP/1.1; HTTP/2 to be checked in Phase 8 |
 | R-05 | Postman script compatibility is open-ended | Imports behave differently | Publish supported subset; report unsupported calls |
 | R-06 | Sync conflicts and data loss | Lost team work | Version checks, keep-both, soft delete, two-client tests |
 | R-07 | Free cloud features have real running cost | Unsustainable service | Limits on abuse, retention, BYO-key AI; decide before Phase 23 |
@@ -80,8 +80,8 @@ Rules: no tests depend on public internet services; every bug fix adds a test; t
 | D-01 | Name: APIForge vs `flitzer`, `flitzerAPI`, `PostManAPI` | Partly decided | Product and packages are "APIForge" (`com.apiforge.desktop`); repository and .NET names unchanged, rename `PostManAPI` at Phase 19 | 18 (app id), 19 |
 | D-02 | Do pending invitations count toward 5? | Proposed | Yes | 20 |
 | D-03 | Script sandbox | Proposed | QuickJS WebAssembly | 10 |
-| D-04 | SQLite access | Proposed | `better-sqlite3`, plain SQL | 3 |
-| D-05 | HTTP transport | Proposed | Node core modules, spike first | 4 |
+| D-04 | SQLite access | Proposed | `better-sqlite3`, plain SQL | 4 |
+| D-05 | HTTP transport | Decided | Node `http`/`https`, own CONNECT tunnel, `tough-cookie` for cookie rules; HTTP/1.1 only so far | — |
 | D-06 | Sharing secret values with a team | Open | Do not sync; end-to-end encryption later if required | 21 |
 | D-07 | Who pays for and hosts AI | Open | Bring your own key, plus local models | 24 |
 | D-08 | Meaning of "real-time collaboration" | Proposed | Presence and live updates, not co-typing | 22 |
@@ -96,3 +96,4 @@ Rules: no tests depend on public internet services; every bug fix adds a test; t
 | D-17 | Product licence (open or closed source) | Open | Owner's choice | 18 |
 | D-18 | Repository visibility: both are currently public | Open | Confirm this is intended | Now |
 | D-19 | UI state library | Decided | Zustand (owner, Phase 2); replaces Redux named in `CLAUDE.md` | — |
+| D-20 | Where the engine runs | Decided | A standalone package hosted in the main process; move to a utility process with the script sandbox (Phase 10) | 10 |

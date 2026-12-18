@@ -4,20 +4,20 @@ Requirement text is in [PROJECT_SPECIFICATION.md](PROJECT_SPECIFICATION.md); pha
 
 - **Where:** D = desktop only, C = needs the cloud backend, D+C = both.
 - **Account:** whether sign-in is required.
-- **Status:** Done, Shell (interface exists, feature not functional) or Planned.
+- **Status:** Done, Engine (works through the engine and IPC, no interface yet), Partial, Shell (interface exists, feature not functional) or Planned.
 
 | ID | Feature | Module | Where | Account | Phase | Status |
 |---|---|---|---|---|---|---|
-| REQ-01 | HTTP/HTTPS, all methods | engine | D | No | 4 | Planned |
-| REQ-02 | Headers, query and path params | engine, renderer | D | No | 5 | Planned |
-| REQ-03 | JSON, XML, raw, URL-encoded bodies | engine, renderer | D | No | 5 | Planned |
+| REQ-01 | HTTP/HTTPS, all methods | engine | D | No | 3 | Engine |
+| REQ-02 | Headers, query and path params | engine, renderer | D | No | 5 | Engine |
+| REQ-03 | JSON, XML, raw, URL-encoded bodies | engine, renderer | D | No | 5 | Engine |
 | REQ-04 | Form-data, binary, file uploads | engine | D | No | 8 | Planned |
-| REQ-05 | Timeout, redirect, TLS, proxy, certificates | engine | D | No | 8 | Planned |
-| REQ-06 | Cancel request | engine | D | No | 4 | Planned |
+| REQ-05 | Timeout, redirect, TLS, proxy, certificates | engine | D | No | 8 | Partial |
+| REQ-06 | Cancel request | engine | D | No | 3 | Engine |
 | REQ-07 | Response viewer, status/time/size | renderer | D | No | 5 | Planned |
-| REQ-08 | Cookies | engine, persistence | D | No | 8 | Planned |
+| REQ-08 | Cookies | engine, persistence | D | No | 8 | Partial |
 | REQ-09 | Request history | persistence | D | No | 6 | Planned |
-| REQ-10 | Request debugging and timings | engine, renderer | D | No | 8 | Planned |
+| REQ-10 | Request debugging and timings | engine, renderer | D | No | 8 | Partial |
 | REQ-11 | Response comparison | renderer | D | No | 11 | Planned |
 | ORG-01 | Collections and folders | persistence, renderer | D | No | 6 | Planned |
 | ORG-02 | Local environments | persistence, renderer | D | No | 7 | Planned |

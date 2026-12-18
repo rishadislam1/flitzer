@@ -1,3 +1,5 @@
+import { IPC_EVENTS } from '@apiforge/contracts'
+import { HttpEngine } from '@apiforge/engine'
 import { app, dialog, type BrowserWindow } from 'electron'
 import path from 'node:path'
 import { loadConfig } from './config'
@@ -56,9 +58,31 @@ function start(): void {
     .then(() => {
       hardenSession(config)
       installMenu()
+      // Response bodies are temporary: clear leftovers now and again on exit.
+      const engine = new HttpEngine({
+        bodyDirectory: path.join(app.getPath('userData'), 'response-bodies'),
+        userAgent: `APIForge/${app.getVersion()}`,
+      })
+      void engine.dispose()
+      let disposed = false
+      app.on('will-quit', (event) => {
+        if (disposed) return
+        event.preventDefault()
+        disposed = true
+        engine
+          .dispose()
+          .catch((error) => logger.error('Could not remove response bodies', error))
+          .finally(() => app.quit())
+      })
       if (!config.devServerUrl) serveRenderer(path.join(import.meta.dirname, '../renderer'))
       registerIpc({
-        handlers: createHandlers(config, logger),
+        handlers: createHandlers({
+          config,
+          logger,
+          engine,
+          sendProgress: (progress) =>
+            mainWindow?.webContents.send(IPC_EVENTS.requestProgress, progress),
+        }),
         getWindow: () => mainWindow,
         config,
         logger,
