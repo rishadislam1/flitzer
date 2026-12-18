@@ -57,6 +57,8 @@ Flitzer is allowed to call localhost and private addresses from the desktop: tha
 
 ## 5. Credential storage
 
+**Implemented (Phase 05):** all user content in the database is encrypted with `safeStorage`, not only fields marked secret; the app refuses to start without a real key store. Two points differ from the design below, until a later phase: the renderer receives secret values (it substitutes variables and edits them in masked fields), and history stores requests as typed rather than redacted, encrypted like everything else. Exports remove secret variables and values under credential-like names.
+
 - Electron `safeStorage` (DPAPI on Windows, Keychain on macOS, libsecret/KWallet on Linux) encrypts each secret before it is stored in SQLite.
 - On Linux, if the backend is `basic_text`, Flitzer warns and keeps secrets in memory only until the user accepts the risk.
 - DPAPI protects against other users and offline copies, not other programs run by the same user. State this in user documentation.

@@ -4,6 +4,7 @@ import logo from '@/assets/logo.png'
 import { Button } from '@/components/ui/button'
 import { CommandPalette } from '@/features/commands/CommandPalette'
 import { useShortcuts } from '@/features/commands/useShortcuts'
+import { DialogHost } from '@/features/dialogs/DialogHost'
 import { EnvironmentSelector } from '@/features/environments/EnvironmentSelector'
 import { ThemeSwitcher } from '@/features/theme/ThemeSwitcher'
 import { useTheme } from '@/features/theme/useTheme'
@@ -64,6 +65,7 @@ export function AppShell() {
       </div>
       <StatusBar />
       <CommandPalette />
+      <DialogHost />
     </div>
   )
 }

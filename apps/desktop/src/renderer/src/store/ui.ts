@@ -1,6 +1,7 @@
-/** Interface preferences. Persisted locally; transient flags are left out. */
+/** Interface preferences. Saved in the database; transient flags are left out. */
 import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
+import { createJSONStorage, persist } from 'zustand/middleware'
+import { settingsStorage } from './settingsStorage'
 
 export type ThemePreference = 'system' | 'light' | 'dark'
 export type SidebarView = 'collections' | 'environments' | 'history'
@@ -12,6 +13,9 @@ interface UiState {
   sidebarOpen: boolean
   orientation: Orientation
   paletteOpen: boolean
+  /** Ids of the open collections and folders. */
+  expanded: string[]
+  toggleExpanded: (id: string) => void
   setTheme: (theme: ThemePreference) => void
   showSidebar: (view: SidebarView) => void
   toggleSidebar: () => void
@@ -27,6 +31,13 @@ export const useUiStore = create<UiState>()(
       sidebarOpen: true,
       orientation: 'vertical',
       paletteOpen: false,
+      expanded: [],
+      toggleExpanded: (id) =>
+        set((state) => ({
+          expanded: state.expanded.includes(id)
+            ? state.expanded.filter((other) => other !== id)
+            : [...state.expanded, id],
+        })),
       setTheme: (theme) => set({ theme }),
       // Choosing the view that is already showing hides the sidebar.
       showSidebar: (view) =>
@@ -43,8 +54,12 @@ export const useUiStore = create<UiState>()(
     }),
     {
       name: 'flitzer.ui',
+      storage: createJSONStorage(() => settingsStorage),
+      // `bootstrap` loads them before the first paint.
+      skipHydration: true,
       version: 1,
-      partialize: ({ theme, sidebarView, sidebarOpen, orientation }) => ({
+      partialize: ({ theme, sidebarView, sidebarOpen, orientation, expanded }) => ({
+        expanded,
         theme,
         sidebarView,
         sidebarOpen,

@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { IPC_CHANNELS } from './channels'
+import { DATA_OPERATIONS, dataChannel, IPC_CHANNELS } from './channels'
 import { ipcContract, rendererErrorSchema } from './ipc'
 
 describe('IPC contract', () => {
   it('defines a schema pair for every channel', () => {
-    expect(Object.keys(ipcContract).sort()).toEqual(Object.values(IPC_CHANNELS).sort())
+    expect(Object.keys(ipcContract).sort()).toEqual(
+      [...Object.values(IPC_CHANNELS), ...DATA_OPERATIONS.map(dataChannel)].sort(),
+    )
   })
 
   it('rejects unknown fields and oversized messages', () => {

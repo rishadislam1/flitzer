@@ -30,15 +30,30 @@ export interface UploadFile {
   data: Buffer
 }
 
+/** Where chosen files are remembered. The app keeps them in its database. */
+export interface FileStore {
+  add(file: { path: string; ref: FileRef }): void
+  get(id: string): { path: string; ref: FileRef } | undefined
+}
+
+function memoryStore(): FileStore {
+  const files = new Map<string, { path: string; ref: FileRef }>()
+  return { add: (file) => void files.set(file.ref.id, file), get: (id) => files.get(id) }
+}
+
 export class FileRegistry {
-  private readonly files = new Map<string, { path: string; ref: FileRef }>()
+  private readonly files: FileStore
+
+  constructor(files: FileStore = memoryStore()) {
+    this.files = files
+  }
 
   async register(filePath: string): Promise<FileRef> {
     const { size } = await stat(filePath)
     const name = path.basename(filePath)
     const contentType = TYPES[path.extname(name).toLowerCase()] ?? 'application/octet-stream'
     const ref = { id: randomUUID(), name, sizeBytes: size, contentType }
-    this.files.set(ref.id, { path: filePath, ref })
+    this.files.add({ path: filePath, ref })
     return ref
   }
 

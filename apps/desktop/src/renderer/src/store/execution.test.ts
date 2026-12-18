@@ -9,6 +9,7 @@ type Reply = IpcResult<ExecutionResult>
 let answer: (reply: Reply) => void
 const execute = vi.fn(() => new Promise<Reply>((resolve) => (answer = resolve)))
 const cancel = vi.fn()
+const addHistory = vi.fn(async () => ({ ok: true, data: undefined }))
 
 const store = () => useExecutionStore.getState()
 const completed: Reply = { ok: true, data: { status: 'completed', response: response() } }
@@ -25,7 +26,7 @@ beforeEach(() => {
   useExecutionStore.setState({ byTab: {} })
   useWorkspaceStore.setState({ tabs: [], activeTabId: undefined })
   vi.stubGlobal('window', {
-    flitzer: { http: { execute, cancel } } as unknown as FlitzerApi,
+    flitzer: { http: { execute, cancel }, data: { addHistory } } as unknown as FlitzerApi,
   })
 })
 
@@ -35,10 +36,11 @@ describe('execution store', () => {
     const sending = store().send(draft)
     void store().send(draft)
     expect(store().byTab[draft.id]?.status).toBe('loading')
-    expect(execute).toHaveBeenCalledOnce()
+    await vi.waitFor(() => expect(execute).toHaveBeenCalledOnce())
     answer(completed)
     await sending
     expect(store().byTab[draft.id]).toMatchObject({ status: 'done' })
+    expect(addHistory).toHaveBeenCalledWith(expect.objectContaining({ status: 200 }))
   })
 
   it('attaches progress to the request it belongs to', () => {
@@ -54,6 +56,7 @@ describe('execution store', () => {
     const draft = openTab()
     store().cancel(draft.id)
     const sending = store().send(draft)
+    await vi.waitFor(() => expect(execute).toHaveBeenCalled())
     store().cancel(draft.id)
     expect(cancel).toHaveBeenCalledOnce()
     answer(completed)
@@ -63,6 +66,7 @@ describe('execution store', () => {
   it('cancels and forgets the request of a closed tab', async () => {
     const draft = openTab()
     const sending = store().send(draft)
+    await vi.waitFor(() => expect(execute).toHaveBeenCalled())
     useWorkspaceStore.getState().closeTab(draft.id)
     expect(cancel).toHaveBeenCalledOnce()
     answer(completed)
@@ -78,6 +82,7 @@ describe('execution store', () => {
 
     const draft = openTab()
     const sending = store().send(draft)
+    await vi.waitFor(() => expect(execute).toHaveBeenCalled())
     answer({ ok: false, error: { code: 'INVALID_REQUEST', message: 'Too large' } })
     await sending
     expect(store().byTab[draft.id]).toMatchObject({ status: 'invalid', message: 'Too large' })

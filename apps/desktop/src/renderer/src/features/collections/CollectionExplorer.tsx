@@ -1,43 +1,122 @@
-import { FolderTree, Plus } from 'lucide-react'
+import type { TreeNodeRecord } from '@flitzer/contracts'
+import { ChevronRight, Folder, FolderPlus, FolderTree, Upload } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/states'
+import { METHOD_COLOR } from '@/features/request/method'
+import { cn } from '@/lib/utils'
+import { loadLibrary, useLibrary } from '@/store/library'
+import { useUiStore } from '@/store/ui'
 import { useWorkspaceStore } from '@/store/workspace'
-import { TreeView, type TreeNode } from './TreeView'
+import { createNode, importCollection, openRequest } from './actions'
+import { NodeMenu } from './NodeMenu'
+import { childrenOf } from './tree'
 
-/** Where collections come from is decided by the persistence phase; this only displays them. */
-export type CollectionsState =
-  | { status: 'loading' }
-  | { status: 'error'; message: string }
-  | { status: 'ready'; items: TreeNode[] }
+export function CollectionExplorer() {
+  const { status, message, nodes } = useLibrary()
 
-export function CollectionExplorer({
-  state = { status: 'ready', items: [] },
-  onRetry,
-}: {
-  state?: CollectionsState
-  onRetry?: () => void
-}) {
-  const newTab = useWorkspaceStore((store) => store.newTab)
-
-  if (state.status === 'loading') return <LoadingState label="Loading collections…" />
-  if (state.status === 'error') {
+  if (status === 'loading') return <LoadingState label="Loading collections…" />
+  if (status === 'error') {
     return (
-      <ErrorState title="Could not load collections" message={state.message} onRetry={onRetry} />
+      <ErrorState
+        title="Could not load collections"
+        message={message}
+        onRetry={() => void loadLibrary()}
+      />
     )
   }
-  if (state.items.length === 0) {
+  const roots = childrenOf(nodes, null)
+  if (roots.length === 0) {
     return (
       <EmptyState
         icon={FolderTree}
         title="No collections yet"
-        description="Saving requests into collections is coming. You can draft requests in tabs now."
+        description="Save a request with Ctrl+S, or start a collection here."
       >
-        <Button onClick={newTab}>
-          <Plus />
-          New request
+        <Button onClick={() => void createNode('collection', null)}>
+          <FolderPlus />
+          New collection
+        </Button>
+        <Button variant="ghost" onClick={() => void importCollection()}>
+          <Upload />
+          Import
         </Button>
       </EmptyState>
     )
   }
-  return <TreeView label="Collections" nodes={state.items} />
+  return (
+    <div className="p-1.5">
+      <div className="flex gap-1 pb-1">
+        <Button variant="ghost" onClick={() => void createNode('collection', null)}>
+          <FolderPlus />
+          New collection
+        </Button>
+        <Button variant="ghost" onClick={() => void importCollection()}>
+          <Upload />
+          Import
+        </Button>
+      </div>
+      <ul aria-label="Collections">
+        {roots.map((node) => (
+          <TreeItem key={node.id} node={node} />
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+function TreeItem({ node }: { node: TreeNodeRecord }) {
+  const nodes = useLibrary((state) => state.nodes)
+  const open = useUiStore((state) => state.expanded.includes(node.id))
+  const toggle = useUiStore((state) => state.toggleExpanded)
+  const selected = useWorkspaceStore((state) =>
+    state.tabs.some((tab) => tab.id === state.activeTabId && tab.savedId === node.id),
+  )
+  const request = node.kind === 'request'
+
+  return (
+    <li>
+      <div
+        className={cn(
+          'group flex items-center rounded-md pr-0.5 hover:bg-elevated',
+          selected && 'bg-accent/15',
+        )}
+      >
+        <button
+          type="button"
+          aria-expanded={request ? undefined : open}
+          aria-current={selected || undefined}
+          className={cn(
+            'flex min-w-0 flex-1 items-center gap-1.5 px-2 py-1 text-left text-xs',
+            request && 'pl-6',
+          )}
+          onClick={() => (request ? void openRequest(node.id) : toggle(node.id))}
+        >
+          {request ? (
+            <span className={cn('font-mono text-[10px] font-bold', METHOD_COLOR[node.method!])}>
+              {node.method}
+            </span>
+          ) : (
+            <>
+              <ChevronRight className={cn('size-3.5 transition-transform', open && 'rotate-90')} />
+              <Folder
+                className={cn(
+                  'size-3.5',
+                  node.kind === 'collection' ? 'text-accent' : 'text-muted',
+                )}
+              />
+            </>
+          )}
+          <span className="truncate">{node.name}</span>
+        </button>
+        <NodeMenu node={node} />
+      </div>
+      {!request && open && (
+        <ul className="ml-3 border-l pl-1">
+          {childrenOf(nodes, node.id).map((child) => (
+            <TreeItem key={child.id} node={child} />
+          ))}
+        </ul>
+      )}
+    </li>
+  )
 }

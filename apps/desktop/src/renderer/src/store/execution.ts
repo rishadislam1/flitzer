@@ -2,7 +2,8 @@
 import type { ExecutionResult, Progress } from '@flitzer/contracts'
 import { create } from 'zustand'
 import { buildRequest } from '@/features/request/buildRequest'
-import { useWorkspaceStore, type RequestDraft } from './workspace'
+import { activeEnvironment, data, pathTo, unwrap, useLibrary } from './library'
+import { definitionOf, useWorkspaceStore, type RequestDraft } from './workspace'
 
 export type Execution =
   | { status: 'loading'; executionId: string; progress?: Progress }
@@ -15,6 +16,33 @@ interface ExecutionState {
   send: (draft: RequestDraft) => Promise<void>
   cancel: (tabId: string) => void
   progress: (progress: Progress) => void
+}
+
+/** Globals, then the collection the request is saved in, then the active environment. */
+async function variableScopes(draft: RequestDraft) {
+  const library = useLibrary.getState()
+  const collection = pathTo(library.nodes, draft.savedId)[0]
+  return [
+    library.globals,
+    collection ? await unwrap(data().getVariables({ id: collection.id })) : [],
+    activeEnvironment(library)?.variables ?? [],
+  ]
+}
+
+/** The draft is recorded as typed, so variables stay variables. */
+async function record(draft: RequestDraft, result: ExecutionResult) {
+  const response = result.status === 'completed' ? result.response : undefined
+  await unwrap(
+    data().addHistory({
+      nodeId: draft.savedId ?? null,
+      definition: definitionOf(draft),
+      status: response?.status ?? null,
+      errorCode: result.status === 'failed' ? result.error.code : null,
+      durationMs: response?.timings.totalMs ?? null,
+      sizeBytes: response?.body.sizeBytes ?? null,
+    }),
+  )
+  useLibrary.setState((state) => ({ historyVersion: state.historyVersion + 1 }))
 }
 
 const isOpen = (tabId: string) => useWorkspaceStore.getState().tabs.some((tab) => tab.id === tabId)
@@ -30,12 +58,15 @@ export const useExecutionStore = create<ExecutionState>()((set, get) => {
     send: async (draft) => {
       if (get().byTab[draft.id]?.status === 'loading') return
       const executionId = crypto.randomUUID()
+      // Set at once, so a second press cannot send twice while variables load.
+      put(draft.id, { status: 'loading', executionId })
       try {
-        const request = buildRequest(draft, executionId)
-        put(draft.id, { status: 'loading', executionId })
+        const request = buildRequest(draft, executionId, ...(await variableScopes(draft)))
         const reply = await window.flitzer.http.execute(request)
         if (!reply.ok) throw new Error(reply.error.message)
         put(draft.id, { status: 'done', executionId, result: reply.data })
+        // A history that cannot be written must not hide the response.
+        await record(draft, reply.data).catch((error) => console.warn('History not saved', error))
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error)
         put(draft.id, { status: 'invalid', executionId, message })
