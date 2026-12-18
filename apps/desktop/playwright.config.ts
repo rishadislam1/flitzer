@@ -5,5 +5,6 @@ export default defineConfig({
   outputDir: './test-results',
   timeout: 30_000,
   workers: 1,
-  reporter: 'list',
+  // On GitHub, failures also become annotations, readable without opening the job log.
+  reporter: process.env.CI ? [['list'], ['github']] : 'list',
 })
