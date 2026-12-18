@@ -165,6 +165,12 @@ const trim = (result: RequestReport): RequestReport => ({
     .map((log) => ({ ...log, message: log.message.slice(0, MAX_LOG_LENGTH) })),
 })
 
+/** The server takes reports of a limited size; details go before results do. */
+function fit(results: RequestReport[]): RequestReport[] {
+  if (JSON.stringify(results).length <= 1_500_000) return results
+  return results.map((r) => ({ ...r, logs: [], responseExcerpt: null }))
+}
+
 export async function executeJob(job: Job, settings: RunnerSettings): Promise<JobResult> {
   const started = Date.now()
   const results: RequestReport[] = []
@@ -179,7 +185,7 @@ export async function executeJob(job: Job, settings: RunnerSettings): Promise<Jo
       total: results.length,
       failed: failed.length,
       error: error ?? failed[0]?.error ?? failed[0]?.tests.find((t) => t.error)?.error ?? null,
-      report: { requests: results },
+      report: { requests: fit(results) },
     }
   }
 

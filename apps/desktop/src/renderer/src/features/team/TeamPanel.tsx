@@ -1,5 +1,14 @@
 import type { CloudResponse, IpcResult } from '@flitzer/contracts'
-import { Activity, AlertTriangle, LogOut, Plus, RefreshCw, Ticket, Users } from 'lucide-react'
+import {
+  Activity,
+  AlertTriangle,
+  HeartPulse,
+  LogOut,
+  Plus,
+  RefreshCw,
+  Ticket,
+  Users,
+} from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -7,7 +16,7 @@ import { askName, notify } from '@/features/dialogs/prompts'
 import { cn } from '@/lib/utils'
 import { applyCloudState, cloud, useCloud } from '@/store/cloud'
 import { unwrap } from '@/store/library'
-import { showActivity, showConflicts, showMembers } from './open'
+import { showActivity, showConflicts, showMembers, showMonitors } from './open'
 
 /** Runs an action that answers with the new state, and reports why it failed. */
 async function run(action: () => Promise<IpcResult<CloudResponse<'state'>>>): Promise<boolean> {
@@ -180,6 +189,14 @@ export function TeamPanel() {
               onClick={() => showMembers(workspace)}
             >
               <Users />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={`Monitors of ${workspace.name}`}
+              onClick={() => showMonitors(workspace)}
+            >
+              <HeartPulse />
             </Button>
             <Button
               variant="ghost"

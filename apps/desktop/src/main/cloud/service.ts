@@ -121,7 +121,10 @@ export function createCloudService(options: {
       lastSyncAt,
       live,
       workspaces: account
-        ? sync.workspaces().map(({ cursor: _cursor, ...workspace }) => workspace)
+        ? sync.workspaces().map(({ cursor: _cursor, ...workspace }) => ({
+            ...workspace,
+            canManageMonitors: workspace.canManageMonitors ?? false,
+          }))
         : [],
       shared: Object.fromEntries(
         links
@@ -145,6 +148,7 @@ export function createCloudService(options: {
         seatsUsed: w.seatsUsed,
         canEditCollections: w.permissions.includes('manageCollections'),
         canEditEnvironments: w.permissions.includes('manageEnvironments'),
+        canManageMonitors: w.permissions.includes('manageMonitors'),
       })),
     )
   }
@@ -225,6 +229,8 @@ export function createCloudService(options: {
   }
 
   const workspacePath = (id: string) => `/workspaces/${id}`
+  const monitorPath = (workspaceId: string, monitorId?: string) =>
+    `${workspacePath(workspaceId)}/monitors${monitorId ? `/${monitorId}` : ''}`
   const synced = async () => {
     await syncNow()
     return state()
@@ -315,6 +321,37 @@ export function createCloudService(options: {
         resolve(storage, workspaceId, itemId, choice)
         revision++
         return synced()
+      }),
+    monitorLimits: () => client.request('GET', '/monitoring/limits'),
+    monitors: ({ workspaceId }) => client.request('GET', monitorPath(workspaceId)),
+    saveMonitor: ({ workspaceId, monitorId, monitor }) =>
+      monitorId
+        ? client.request('PUT', monitorPath(workspaceId, monitorId), monitor)
+        : client.request('POST', monitorPath(workspaceId), monitor),
+    deleteMonitor: async ({ workspaceId, monitorId }) => {
+      await client.request('DELETE', monitorPath(workspaceId, monitorId))
+      return undefined
+    },
+    pauseMonitor: ({ workspaceId, monitorId, paused }) =>
+      client.request(
+        'POST',
+        `${monitorPath(workspaceId, monitorId)}/${paused ? 'pause' : 'resume'}`,
+        {},
+      ),
+    runMonitor: ({ workspaceId, monitorId }) =>
+      client.request('POST', `${monitorPath(workspaceId, monitorId)}/runs`, {}),
+    monitorRuns: ({ workspaceId, monitorId }) =>
+      client.request('GET', `${monitorPath(workspaceId, monitorId)}/runs`),
+    monitorRun: ({ workspaceId, monitorId, runId }) =>
+      client.request('GET', `${monitorPath(workspaceId, monitorId)}/runs/${runId}`),
+    monitorStats: ({ workspaceId, monitorId, days }) =>
+      client.request('GET', `${monitorPath(workspaceId, monitorId)}/stats?days=${days}`),
+    sharedItems: async ({ workspaceId }) =>
+      sync.links().flatMap((link) => {
+        if (link.workspaceId !== workspaceId) return []
+        if (link.kind !== 'collection' && link.kind !== 'environment') return []
+        const name = sync.get(link.itemId, link.kind)?.name
+        return name ? [{ id: link.itemId, kind: link.kind, name }] : []
       }),
     versions: async ({ workspaceId, itemId }) => {
       const list = await client.request<

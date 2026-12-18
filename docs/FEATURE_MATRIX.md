@@ -51,8 +51,8 @@ Requirement text is in [PROJECT_SPECIFICATION.md](PROJECT_SPECIFICATION.md); pha
 | CLD-05 | Shared collections | backend Sync | D+C | Yes | 21 | Done |
 | CLD-06 | Shared environments | backend Sync | D+C | Yes | 21 | Done; secret values are not shared |
 | CLD-07 | Real-time collaboration | SignalR | D+C | Yes | 22 | Live changes done; no presence |
-| CLD-08 | Scheduled tests | Hangfire, cloud runner | C | Yes | 23 | Planned |
-| CLD-09 | Cloud monitoring and alerts | backend Monitoring | C | Yes | 23 | Planned |
+| CLD-08 | Scheduled tests | backend queue, cloud runner | C | Yes | 23 | Done |
+| CLD-09 | Cloud monitoring and alerts | backend Monitoring | C | Yes | 23 | Done; email alerts only |
 | MOCK-02 | Cloud mock server | backend Mocks | C | Yes | 23 | Planned |
 | AI-01 | AI request generation | ai | D | No* | 24 | Planned |
 | AI-02 | AI test writing | ai | D | No* | 24 | Planned |

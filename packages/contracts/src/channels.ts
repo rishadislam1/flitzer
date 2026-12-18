@@ -77,6 +77,16 @@ export const CLOUD_OPERATIONS = [
   'versions',
   'restore',
   'activity',
+  'monitorLimits',
+  'monitors',
+  'saveMonitor',
+  'deleteMonitor',
+  'pauseMonitor',
+  'runMonitor',
+  'monitorRuns',
+  'monitorRun',
+  'monitorStats',
+  'sharedItems',
 ] as const
 export const cloudChannel = <K extends (typeof CLOUD_OPERATIONS)[number]>(operation: K) =>
   `cloud:${operation}` as const

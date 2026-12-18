@@ -1,5 +1,6 @@
 /** Everything the page can ask of the optional cloud account. Tokens never cross this line. */
 import { z } from 'zod'
+import { monitoringContract } from './monitoring'
 
 const id = z.uuid()
 const role = z.enum(['viewer', 'editor', 'owner'])
@@ -17,6 +18,7 @@ const workspace = z.strictObject({
   seatsUsed: z.int(),
   canEditCollections: z.boolean(),
   canEditEnvironments: z.boolean(),
+  canManageMonitors: z.boolean(),
 })
 
 /** Something two people changed, or that the server would not take. */
@@ -57,6 +59,7 @@ const call = <Q extends z.ZodType, S extends z.ZodType>(request: Q, response: S)
 })
 
 export const cloudContract = {
+  ...monitoringContract,
   state: call(nothing, state),
   signIn: call(z.strictObject({ serverUrl, email, password }), state),
   register: call(

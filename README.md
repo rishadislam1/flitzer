@@ -197,6 +197,14 @@ Not shared: global variables, history, cookies, uploaded files, mock settings an
 
 The two-person end-to-end test needs a running server: set `FLITZER_CLOUD_URL` and run `npm run test:e2e`.
 
+## Cloud monitoring (optional)
+
+A workspace can have the server check an API on a schedule: **Team**, then the heart icon next to a workspace. A monitor sends one request or runs a shared collection with its tests, records history and reports, and emails members when it goes down or recovers. Checks run on the server's workers (`apps/runner`), never on your computer; sending requests and the collection runner do not depend on them. Workers reach public addresses only. Deployment is described in the [flitzerAPI](https://github.com/rishadislam1/flitzerAPI) README.
+
+Monitor secrets are a deliberate upload: stored encrypted, never shown again, and sent only to the hosts listed on the monitor. Scripts in a monitored collection run in the worker's sandbox. A collection monitor uses the shared collection's requests and variables and one shared environment; global variables, cookies from earlier runs and uploaded files are not available.
+
+The end-to-end test needs a server with a runner key: set `FLITZER_CLOUD_URL` and `FLITZER_RUNNER_KEY`, build the worker, and run `npm run test:e2e`.
+
 ## Configuration and logs
 
 Copy `apps/desktop/.env.example` to `apps/desktop/.env.local` to set the log level. Values are compiled into the app, so never put secrets there. Logs are written to `main.log` in Electron's logs folder (`%APPDATA%\Flitzer\logs` on Windows).

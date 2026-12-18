@@ -1,4 +1,5 @@
 /** Asks the server for work, does it, and reports back. The server is never asked to push. */
+import os from 'node:os'
 import { Worker } from 'node:worker_threads'
 import { jobSchema, type Job, type JobResult, type RunnerSettings } from './job'
 
@@ -26,10 +27,12 @@ const failure = (error: string): JobResult => ({
 export function runInThread(workerUrl: URL, settings: RunnerSettings) {
   return (job: Job) =>
     new Promise<JobResult>((resolve) => {
-      // Nothing from this process's environment, the runner key included, reaches the run.
+      // Nothing from this process's environment, the runner key included, reaches the run:
+      // only where temporary files go.
+      const temporary = os.tmpdir()
       const worker = new Worker(workerUrl, {
         workerData: { job, settings },
-        env: {},
+        env: { TMPDIR: temporary, TEMP: temporary, TMP: temporary },
         resourceLimits: { maxOldGenerationSizeMb: 256 },
       })
       let settled = false

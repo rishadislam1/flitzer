@@ -1,6 +1,6 @@
 # Flitzer — Project Specification
 
-Status: the shell, interface, execution engine, request builder, response viewer, local persistence, collections, history, variables, scripting, assertions, collection runner, specification import and export, documentation, local mock servers and the GraphQL, WebSocket, Socket.IO, Server-Sent Events and gRPC clients are complete (the project owner's Phases 01–08), as is the cloud backend foundation in `flitzerAPI` (Phase 09: accounts, workspaces, invitations, roles), and team collaboration with cloud synchronization (Phase 10). See the roadmap for what remains.
+Status: the shell, interface, execution engine, request builder, response viewer, local persistence, collections, history, variables, scripting, assertions, collection runner, specification import and export, documentation, local mock servers and the GraphQL, WebSocket, Socket.IO, Server-Sent Events and gRPC clients are complete (the project owner's Phases 01–08), as is the cloud backend foundation in `flitzerAPI` (Phase 09: accounts, workspaces, invitations, roles), and team collaboration with cloud synchronization (Phase 10) and cloud monitoring with scheduled runs (Phase 11). See the roadmap for what remains.
 
 Related: [Architecture](SYSTEM_ARCHITECTURE.md) · [Database](DATABASE_DESIGN.md) · [Security](SECURITY_ARCHITECTURE.md) · [Roadmap](DEVELOPMENT_ROADMAP.md) · [Feature matrix](FEATURE_MATRIX.md)
 

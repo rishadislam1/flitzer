@@ -20,7 +20,7 @@ Decision numbers (D-xx) refer to the register in [DEVELOPMENT_ROADMAP.md](DEVELO
       Target APIs                       ASP.NET Core API + SignalR
            ▲                                  │            │
            │                             PostgreSQL     Hangfire
-           └──────────── Cloud runner (Node, same engine) ◄┘   (Phase 23)
+           └──────────── Cloud runner (Node, same engine) ──┘   (apps/runner)
 ```
 
 The user's interactive requests never pass through the Flitzer backend.
@@ -117,6 +117,7 @@ Flitzer (Postman)/
 │   │   │       ├── preload/
 │   │   │       ├── engine-host/    # utilityProcess entry
 │   │   │       └── renderer/       # app/ features/<feature>/ components/ui/ store/ styles/
+│   │   ├── runner/                 # cloud worker (@flitzer/cloud-runner)
 │   │   └── cli/                    # Phase 17
 │   ├── packages/
 │   │   ├── contracts/              # IPC schemas, domain types, generated API types
@@ -134,7 +135,6 @@ Flitzer (Postman)/
     │   ├── Flitzer.Application/
     │   ├── Flitzer.Domain/
     │   └── Flitzer.Infrastructure/
-    ├── runner/                     # Node cloud runner, Phase 23 (D-12)
     └── tests/
         ├── Flitzer.UnitTests/
         └── Flitzer.IntegrationTests/

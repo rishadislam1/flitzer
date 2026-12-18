@@ -47,6 +47,7 @@ export interface SharedWorkspace {
   role: 'viewer' | 'editor' | 'owner'
   canEditCollections: boolean
   canEditEnvironments: boolean
+  canManageMonitors?: boolean
   seatsUsed: number
 }
 
