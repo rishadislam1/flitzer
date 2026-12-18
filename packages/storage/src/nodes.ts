@@ -1,6 +1,12 @@
 /** The collection tree: collections at the root, folders and requests nested below. */
 import type { DatabaseSync } from 'node:sqlite'
-import type { NodeKind, RequestDefinition, TreeNodeRecord, Variable } from '@flitzer/contracts'
+import type {
+  MockConfig,
+  NodeKind,
+  RequestDefinition,
+  TreeNodeRecord,
+  Variable,
+} from '@flitzer/contracts'
 import { transaction } from './database'
 import { StorageError } from './errors'
 import { newId, timestamp } from './ids'
@@ -16,12 +22,16 @@ interface Row {
   content: Uint8Array | null
 }
 
-/** A request's definition, or a collection's variables. */
+/** A request's definition, or what a collection or folder carries. */
 export interface NodeContent {
   definition?: RequestDefinition
   variables?: Variable[]
   /** Set on a collection imported with scripts, until the user trusts them. */
   untrusted?: boolean
+  /** Of a collection or folder; a request keeps its own in the definition. */
+  description?: string
+  meta?: Record<string, unknown>
+  mock?: MockConfig
 }
 
 export interface NewNode extends NodeContent {
@@ -130,6 +140,22 @@ export class Nodes {
     this.touch(id, 'content = ?', this.vault.seal(content))
   }
 
+  saveDescription(id: string, description: string): void {
+    if (this.row(id).kind === 'request') {
+      throw new StorageError('A request is described in its own editor.')
+    }
+    const content: NodeContent = { ...this.content(id), description }
+    this.touch(id, 'content = ?', this.vault.seal(content))
+  }
+
+  saveMockConfig(id: string, mock: MockConfig): void {
+    if (this.row(id).kind !== 'collection') {
+      throw new StorageError('Only collections have a mock server.')
+    }
+    const content: NodeContent = { ...this.content(id), mock }
+    this.touch(id, 'content = ?', this.vault.seal(content))
+  }
+
   /** The user has read an imported collection's scripts and allows them to run. */
   trust(id: string): void {
     const content: NodeContent = { ...this.content(id) }
@@ -138,15 +164,15 @@ export class Nodes {
   }
 
   /** Call inside a transaction. */
-  insert({ parentId, kind, name, definition, variables, untrusted }: NewNode): string {
+  insert({ parentId, kind, name, ...data }: NewNode): string {
+    const { definition } = data
     this.checkPlacement(kind, parentId)
     if (kind === 'request' && !definition) throw new StorageError('A request needs content.')
     const id = newId()
     const now = timestamp()
-    const content =
-      definition || variables || untrusted
-        ? this.vault.seal({ definition, variables, untrusted } satisfies NodeContent)
-        : null
+    const content = Object.values(data).some(Boolean)
+      ? this.vault.seal(data satisfies NodeContent)
+      : null
     this.db
       .prepare(
         `INSERT INTO nodes (id, parent_id, kind, name, method, position, content, created_at, updated_at)

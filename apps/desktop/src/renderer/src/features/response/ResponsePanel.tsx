@@ -1,5 +1,5 @@
 import type { HttpError, HttpResponse, Progress } from '@flitzer/contracts'
-import { Ban, Send } from 'lucide-react'
+import { Ban, BookmarkPlus, Send } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/states'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -30,10 +30,12 @@ export function ResponsePanel({
   execution,
   onCancel,
   onRetry,
+  onSaveExample,
 }: {
   execution: Execution | undefined
   onCancel: () => void
   onRetry: () => void
+  onSaveExample?: (response: HttpResponse) => void
 }) {
   const result = execution?.status === 'done' ? execution.result : undefined
   const response = result?.status === 'completed' ? result.response : undefined
@@ -44,7 +46,17 @@ export function ResponsePanel({
     <section aria-label="Response" className="flex h-full flex-col">
       <header className="flex h-9 shrink-0 items-center justify-between gap-3 border-b px-3 text-xs">
         <h2 className="font-medium">Response</h2>
-        {response && <Summary response={response} />}
+        {response && (
+          <div className="flex min-w-0 items-center gap-3">
+            {onSaveExample && (
+              <Button variant="ghost" onClick={() => onSaveExample(response)}>
+                <BookmarkPlus />
+                Save as example
+              </Button>
+            )}
+            <Summary response={response} />
+          </div>
+        )}
       </header>
       <div className="min-h-0 flex-1 overflow-auto">
         {!execution && (

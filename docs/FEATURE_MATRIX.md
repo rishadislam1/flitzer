@@ -32,13 +32,13 @@ Requirement text is in [PROJECT_SPECIFICATION.md](PROJECT_SPECIFICATION.md); pha
 | TEST-04 | Collection runner | runner | D | No | 11 | Done |
 | TEST-05 | Data-driven testing | runner | D | No | 11 | Done |
 | TEST-06 | Professional reporting | runner | D | No | 11 | Done |
-| IO-01 | OpenAPI/Swagger import and export | interchange | D | No | 12 | Planned |
-| IO-02 | Postman compatibility | interchange | D | No | 12 | Planned |
-| IO-03 | API documentation | interchange | D | No | 13 | Planned |
+| IO-01 | OpenAPI/Swagger import and export | interchange | D | No | 12 | Done |
+| IO-02 | Postman compatibility | interchange | D | No | 12 | Partial |
+| IO-03 | API documentation | interchange | D | No | 13 | Done |
 | IO-04 | API versioning | persistence | D | No | 13 | Planned |
 | IO-05 | Git integration | main, interchange | D | No | 17 | Planned |
 | IO-06 | CI/CD CLI | cli | D | No | 17 | Planned |
-| MOCK-01 | Local mock server | mock | D | No | 14 | Planned |
+| MOCK-01 | Local mock server | mock | D | No | 14 | Done |
 | PROTO-01 | GraphQL | engine | D | No | 15 | Planned |
 | PROTO-02 | WebSocket | engine | D | No | 15 | Planned |
 | PROTO-03 | Server-Sent Events | engine | D | No | 15 | Planned |

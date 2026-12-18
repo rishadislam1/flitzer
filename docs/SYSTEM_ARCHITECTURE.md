@@ -53,6 +53,8 @@ Pipeline: load variables → pre-request script → substitute → apply auth �
 - **Sandbox:** QuickJS compiled to WebAssembly, with CPU, memory and time limits and an explicit API (`flitzer.*`, plus a documented `pm.*` subset). Node's `vm` module is not a security boundary and is not used (D-03).
 - **Large bodies:** streamed to temporary files; the renderer receives a bounded preview and pages the rest.
 
+- **Converters and mocks:** `packages/interchange` turns other formats into a collection tree and back and builds the documentation; it has no Node or Electron access, so the renderer uses it for the documentation view. `packages/mock` is a small `node:http` server that the main process gives routes read from storage.
+
 ## 4. Persistence
 
 SQLite through `node:sqlite` (`packages/storage`), plain SQL in repositories, numbered migrations tracked with `PRAGMA user_version` (D-04). WAL mode, foreign keys on. Large response bodies are files referenced from rows. Access runs in the main process; if profiling shows input lag, move the package to its own utility process (its interface stays the same). See [DATABASE_DESIGN.md](DATABASE_DESIGN.md).

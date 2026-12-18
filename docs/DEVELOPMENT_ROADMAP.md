@@ -38,6 +38,8 @@ Each phase starts only when the project owner asks for it. Listing a phase does 
 
 Phase 18 can be pulled forward to release a smaller 1.0 once Phase 7 or later is complete. Phase 19 onwards only needs the desktop phases listed, so backend work can start earlier if wanted.
 
+The project owner's Phase 07 delivered row 12, the documentation half of row 13 and row 14. Versioning (IO-04) and Postman environment files were not part of it.
+
 ## 2. Testing strategy
 
 | Level | Tool | Covers |

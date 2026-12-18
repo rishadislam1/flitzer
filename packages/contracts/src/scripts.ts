@@ -79,7 +79,7 @@ export const scriptResultSchema = z.strictObject({
 
 export const scriptCancelSchema = z.strictObject({ executionId: z.uuid() })
 
-export const REPORT_FORMATS = ['html', 'json', 'xml'] as const
+export const REPORT_FORMATS = ['html', 'json', 'xml', 'md'] as const
 export const reportSchema = z.strictObject({
   format: z.enum(REPORT_FORMATS),
   name: z.string().max(200),

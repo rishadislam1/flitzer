@@ -4,7 +4,7 @@
 
 A local-first desktop app for building, testing, debugging and documenting APIs, with optional collaboration for teams of up to 5. All features are free.
 
-> **Status: the testing and automation engine is complete.** You can script requests, assert on responses and run whole collections, on top of local saving, environments and history. No account is needed.
+> **Status: specifications, documentation and local mock servers are complete.** You can import OpenAPI, Swagger and Postman files, export them again, document a collection and serve it from a mock server on your own computer. No account is needed.
 
 Backend: [flitzerAPI](https://github.com/rishadislam1/flitzerAPI)
 
@@ -53,6 +53,8 @@ packages/contracts          IPC channels, schemas and types
 packages/engine             HTTP execution, independent of Electron
 packages/storage            SQLite migrations and repositories, independent of Electron
 packages/sandbox            runs user scripts in QuickJS
+packages/interchange        OpenAPI, Swagger, Postman and documentation converters
+packages/mock               the local mock server
 ```
 
 ## Keyboard shortcuts
@@ -115,6 +117,22 @@ Available: `pm.test` (and `.skip`), `pm.expect` (a subset of Chai), `pm.response
 **Collection runner:** "⋯" → Run on a collection or folder. Choose requests, iterations, delay and stop-on-failure, optionally with a CSV or JSON data file (one row per iteration). **Stop** finishes the current request; **Cancel** aborts it. A request fails if it cannot be sent, a script errors or a test fails; a 4xx or 5xx status alone does not. Reports export as HTML, JSON or JUnit XML, with secret variable values masked.
 
 **Safety:** a script runs in its own thread inside a QuickJS interpreter with no file system, network, process or Electron access. It is limited to 5 seconds, 64 MB and 5 MB of response body. Scripts in an imported collection do not run until you trust them. A script you run can read your variables and change the request, so read scripts you did not write.
+
+## Specifications, documentation and mocks
+
+**Import** (one button, the format is recognised): Flitzer, Postman Collection v2.0/v2.1, OpenAPI 3.x and Swagger 2.0, as JSON or YAML, up to 20 MB. After importing another tool's file, a report lists what is not supported. References to other files or addresses are never fetched.
+
+**Export** (collection menu): Flitzer, Postman v2.1, or OpenAPI as JSON or YAML. Credentials are left out, including sensitive values in example headers and JSON bodies. Request body text is written as typed.
+
+What a round trip keeps:
+
+- Postman: folders, requests, variables, scripts, examples, descriptions, and (for export only) authorization types Flitzer cannot send yet and collection or folder scripts.
+- OpenAPI 3: components, `$ref` schemas, servers, tags and unknown operation fields. Nested folders become one tag each.
+- Swagger 2.0 is converted; it is exported as OpenAPI 3.
+
+**Examples and descriptions:** the request's **Docs** tab, or **Save as example** on a response. The collection or folder menu's **Documentation** shows the generated pages and saves them as HTML or Markdown.
+
+**Mock server** (collection menu): answers from the saved examples. `{id}` segments match any value and fill `{{id}}` in the body. Send `x-mock-response-name` or `x-mock-response-code` to choose an example; otherwise the example whose query matches wins, then the first successful one. An example's own delay replaces the server's. It binds to `127.0.0.1` only, checks the `Host` header, keeps CORS off unless you turn it on, can require an `x-mock-key` header, runs no scripts and stops when Flitzer closes.
 
 ## HTTP engine
 

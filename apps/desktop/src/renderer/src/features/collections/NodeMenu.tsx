@@ -2,6 +2,7 @@ import type { TreeNodeRecord } from '@flitzer/contracts'
 import {
   ArrowDown,
   ArrowUp,
+  BookOpen,
   Braces,
   Copy,
   Download,
@@ -11,6 +12,7 @@ import {
   FolderPlus,
   Pencil,
   Play,
+  Server,
   Trash2,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -24,6 +26,7 @@ import { editCollectionVariables } from '@/features/variables/editors'
 import { openDialog } from '@/store/dialogs'
 import { useLibrary } from '@/store/library'
 import { useRunner } from '@/store/runner'
+import { useViews } from '@/store/views'
 import {
   createNode,
   createRequest,
@@ -61,6 +64,10 @@ export function NodeMenu({ node }: { node: TreeNodeRecord }) {
             <DropdownMenuItem onSelect={() => useRunner.getState().open(node.id)}>
               <Play />
               Run
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => useViews.getState().open('docs', node.id)}>
+              <BookOpen />
+              Documentation
             </DropdownMenuItem>
             <DropdownMenuItem onSelect={() => void createRequest(node.id)}>
               <FilePlus />
@@ -108,7 +115,11 @@ export function NodeMenu({ node }: { node: TreeNodeRecord }) {
               <Braces />
               Variables
             </DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => void exportCollection(node.id)}>
+            <DropdownMenuItem onSelect={() => useViews.getState().open('mock', node.id)}>
+              <Server />
+              Mock server
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => exportCollection(node)}>
               <Download />
               Export
             </DropdownMenuItem>

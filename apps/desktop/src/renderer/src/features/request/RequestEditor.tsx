@@ -7,6 +7,7 @@ import {
 } from '@/store/workspace'
 import { AuthPanel } from './AuthPanel'
 import { BodyPanel } from './BodyPanel'
+import { DocsPanel } from './DocsPanel'
 import { KeyValueEditor } from './KeyValueEditor'
 import { ScriptsPanel } from './ScriptsPanel'
 import { SettingsPanel } from './SettingsPanel'
@@ -18,6 +19,7 @@ const LABELS: Record<RequestSection, string> = {
   body: 'Body',
   scripts: 'Scripts',
   settings: 'Settings',
+  docs: 'Docs',
 }
 
 export function RequestEditor({ draft }: { draft: RequestDraft }) {
@@ -25,6 +27,7 @@ export function RequestEditor({ draft }: { draft: RequestDraft }) {
   const counts: Partial<Record<RequestSection, number>> = {
     params: draft.params.filter((row) => row.enabled && row.key).length,
     headers: draft.headers.filter((row) => row.enabled && row.key).length,
+    docs: draft.examples?.length,
   }
 
   return (
@@ -70,6 +73,9 @@ export function RequestEditor({ draft }: { draft: RequestDraft }) {
       </TabsContent>
       <TabsContent value="settings">
         <SettingsPanel draft={draft} />
+      </TabsContent>
+      <TabsContent value="docs">
+        <DocsPanel draft={draft} />
       </TabsContent>
     </Tabs>
   )

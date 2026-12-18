@@ -320,6 +320,62 @@ describe('import and export', () => {
     expect(storage.nodes.content(copy)).toEqual({ variables: [variable('a', 'b')] })
   })
 
+  it('keeps descriptions, examples and imported details, without their credentials', () => {
+    const shop = collection()
+    storage.nodes.saveDescription(shop, 'A shop')
+    storage.nodes.saveMockConfig(shop, { port: 0, delayMs: 0, cors: false, accessKey: 'm1' })
+    request(shop, 'Login', {
+      description: 'Signs in',
+      examples: [
+        {
+          id: 'e1',
+          name: 'ok',
+          status: 200,
+          delayMs: 0,
+          requestQuery: 'api_key=s1&page=2',
+          requestBody: '{"password":"s2"}',
+          headers: [row('Set-Cookie', 's3'), row('X-Ok', 'fine')],
+          body: '{"data":[{"accessToken":"s4","name":"n"}]}',
+        },
+      ],
+      meta: {
+        postmanAuth: {
+          type: 'oauth2',
+          oauth2: [
+            { key: 'clientSecret', value: 's5' },
+            { key: 'grant_type', value: 'code' },
+          ],
+        },
+      },
+    })
+    const out = storage.exportCollection(shop)
+    expect(out.removedSecrets).toBe(5)
+    expect(out.text).not.toMatch(/s[1-5]|m1/)
+    expect(out.text).toContain('page=2')
+
+    const copy = storage.importCollection(out.text)
+    const tree = storage.readTree(copy)
+    expect(tree.description).toBe('A shop')
+    expect(tree.children![0]!.definition!.description).toBe('Signs in')
+    expect(tree.children![0]!.definition!.examples![0]!.headers[1]!.value).toBe('fine')
+    expect(storage.nodes.content(copy).mock).toBeUndefined()
+  })
+
+  it('leaves examples out of the history', () => {
+    const revision = storage.revision()
+    storage.history.add({
+      nodeId: null,
+      definition: definition({ examples: [], meta: { a: 1 }, description: 'd' }),
+      status: 200,
+      errorCode: null,
+      durationMs: 1,
+      sizeBytes: 1,
+    })
+    expect(storage.revision()).toBeGreaterThan(revision)
+    const [entry] = storage.history.list({ search: '', method: null, outcome: 'all' })
+    expect(Object.keys(storage.history.get(entry!.id).definition)).not.toContain('examples')
+  })
+
   it('imports all of a file or none of it', () => {
     const bad = {
       format: 'flitzer.collection',

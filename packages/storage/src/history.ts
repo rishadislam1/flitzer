@@ -20,6 +20,10 @@ export class History {
   }
 
   add(entry: DataRequest<'addHistory'>): void {
+    // History is about what was sent: saved responses and imported details stay with the request.
+    const definition = { ...entry.definition }
+    delete definition.examples
+    delete definition.meta
     this.db
       .prepare(
         `INSERT INTO history (id, executed_at, node_id, method, status, error_code, duration_ms, size_bytes, content)
@@ -34,7 +38,7 @@ export class History {
         entry.errorCode,
         entry.durationMs,
         entry.sizeBytes,
-        this.vault.seal({ definition: entry.definition }),
+        this.vault.seal({ definition }),
       )
     this.db
       .prepare(

@@ -30,6 +30,8 @@ File `flitzer.db` in the user data folder, opened through `node:sqlite` in the m
 - History search decrypts in memory, so there is no FTS index; with 1,000 entries this is fast enough.
 - The database is checked on open. Before a migration it is copied to `flitzer.db.backup-vN`. A damaged file, or one from a newer version, is left untouched and the app says so.
 
+Phase 7 added no migration: descriptions, examples, imported details and mock settings are optional fields inside the encrypted `content` of a node. History entries store the request without its examples.
+
 ### Planned
 
 | Table | Purpose | Phase |

@@ -5,6 +5,7 @@ import type { Storage } from '@flitzer/storage'
 import { writeFile } from 'node:fs/promises'
 import type { AppConfig } from '../config'
 import type { FileDialogs } from '../dialogs'
+import type { MockHost } from '../mocks'
 import type { ScriptHost } from '../scripts/host'
 import type { Logger } from '../logger'
 import { createDataHandlers } from './data'
@@ -18,11 +19,18 @@ export function createHandlers(options: {
   storage: Storage
   dialogs: FileDialogs
   scripts: ScriptHost
+  mocks: MockHost
 }): IpcHandlers {
-  const { config, logger, engine, sendProgress, storage, dialogs, scripts } = options
+  const { config, logger, engine, sendProgress, storage, dialogs, scripts, mocks } = options
 
   return {
-    ...createDataHandlers(storage, dialogs),
+    ...createDataHandlers(storage, dialogs, mocks),
+    [IPC_CHANNELS.startMock]: ({ collectionId, config }) => mocks.start(collectionId, config),
+    [IPC_CHANNELS.stopMock]: async ({ collectionId }) => {
+      await mocks.stop(collectionId)
+      return undefined
+    },
+    [IPC_CHANNELS.listMocks]: () => mocks.list(),
     [IPC_CHANNELS.getAppInfo]: () => ({
       name: app.getName(),
       version: app.getVersion(),

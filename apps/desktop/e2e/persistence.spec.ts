@@ -174,6 +174,7 @@ test('lists, searches, filters and reopens history', async () => {
 test('exports without credentials and imports as a new collection', async () => {
   await showView('Collections')
   await menu('Shop', 'Export')
+  await dialog('Export “Shop”').getByRole('button', { name: 'Export' }).click()
   await expect
     .poll(() => statSync(exportFile(), { throwIfNoEntry: false })?.size)
     .toBeGreaterThan(0)

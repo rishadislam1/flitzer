@@ -18,6 +18,8 @@
     "@babel/core": "^7.29.19",
     "@flitzer/contracts": "*",
     "@flitzer/engine": "*",
+    "@flitzer/interchange": "*",
+    "@flitzer/mock": "*",
     "@flitzer/sandbox": "*",
     "@flitzer/storage": "*",
     "@rolldown/plugin-babel": "^0.3.2",

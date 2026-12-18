@@ -9,12 +9,16 @@ import { RequestBar } from '@/features/request/RequestBar'
 import { RequestEditor } from '@/features/request/RequestEditor'
 import { TabStrip } from '@/features/request/TabStrip'
 import { ResponsePanel } from '@/features/response/ResponsePanel'
+import { DocsView } from '@/features/docs/DocsView'
+import { addExample } from '@/features/docs/examples'
+import { MockView } from '@/features/mock/MockView'
 import { useExecutionStore } from '@/store/execution'
 import { useUiStore } from '@/store/ui'
 import { useWorkspaceStore } from '@/store/workspace'
 import { ResizeHandle } from './ResizeHandle'
 import { RunnerView } from '@/features/runner/RunnerView'
 import { useRunner } from '@/store/runner'
+import { useViews } from '@/store/views'
 
 export function Workspace() {
   const draft = useWorkspaceStore((state) => state.tabs.find((tab) => tab.id === state.activeTabId))
@@ -27,10 +31,21 @@ export function Workspace() {
 
   useEffect(() => window.flitzer.http.onProgress(progress), [progress])
 
+  const view = useViews((state) => state.view)
+
   if (runnerTarget) {
     return (
       <main className="flex h-full min-w-0 flex-col">
         <RunnerView key={runnerTarget} targetId={runnerTarget} />
+      </main>
+    )
+  }
+
+  if (view) {
+    const Page = view.kind === 'docs' ? DocsView : MockView
+    return (
+      <main className="flex h-full min-w-0 flex-col">
+        <Page key={view.id} id={view.id} />
       </main>
     )
   }
@@ -57,6 +72,7 @@ export function Workspace() {
                 execution={execution}
                 onCancel={() => cancel(draft.id)}
                 onRetry={() => void send(draft)}
+                onSaveExample={(response) => addExample(draft, response)}
               />
             </Panel>
           </Group>

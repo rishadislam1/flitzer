@@ -1,10 +1,12 @@
 import type { TreeNodeRecord } from '@flitzer/contracts'
 import { ChevronRight, Folder, FolderPlus, FolderTree, Upload } from 'lucide-react'
+import { useEffect } from 'react'
 import { Button } from '@/components/ui/button'
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/states'
 import { METHOD_COLOR } from '@/features/request/method'
 import { cn } from '@/lib/utils'
 import { loadLibrary, useLibrary } from '@/store/library'
+import { refreshMocks, useMocks } from '@/store/mocks'
 import { useUiStore } from '@/store/ui'
 import { useWorkspaceStore } from '@/store/workspace'
 import { createNode, importCollection, openRequest } from './actions'
@@ -13,6 +15,11 @@ import { childrenOf } from './tree'
 
 export function CollectionExplorer() {
   const { status, message, nodes } = useLibrary()
+
+  // Servers outlive a reload of the window: show the ones already running.
+  useEffect(() => {
+    if (status === 'ready') void refreshMocks().catch(() => {})
+  }, [status])
 
   if (status === 'loading') return <LoadingState label="Loading collections…" />
   if (status === 'error') {
@@ -72,6 +79,7 @@ function TreeItem({ node }: { node: TreeNodeRecord }) {
     state.tabs.some((tab) => tab.id === state.activeTabId && tab.savedId === node.id),
   )
   const request = node.kind === 'request'
+  const mock = useMocks((state) => state.running[node.id])
 
   return (
     <li>
@@ -107,6 +115,14 @@ function TreeItem({ node }: { node: TreeNodeRecord }) {
             </>
           )}
           <span className="truncate">{node.name}</span>
+          {mock && (
+            <span
+              title={`Mock server running at ${mock.url}`}
+              className="ml-auto rounded border border-success/40 px-1 text-[9px] text-success"
+            >
+              MOCK
+            </span>
+          )}
         </button>
         <NodeMenu node={node} />
       </div>
