@@ -10,8 +10,10 @@ export function createHandlers(options: {
   logger: Logger
   engine: HttpEngine
   sendProgress: (progress: Progress) => void
+  /** Shows the file dialog and returns the chosen path. */
+  chooseFile: () => Promise<string | undefined>
 }): IpcHandlers {
-  const { config, logger, engine, sendProgress } = options
+  const { config, logger, engine, sendProgress, chooseFile } = options
 
   return {
     [IPC_CHANNELS.getAppInfo]: () => ({
@@ -48,6 +50,10 @@ export function createHandlers(options: {
     [IPC_CHANNELS.readResponseBody]: async ({ bodyId, offset, length }) => {
       const { data, totalBytes } = await engine.readBody(bodyId, offset, length)
       return { base64: data.toString('base64'), totalBytes }
+    },
+    [IPC_CHANNELS.pickFile]: async () => {
+      const filePath = await chooseFile()
+      return filePath ? engine.registerFile(filePath) : null
     },
     [IPC_CHANNELS.listCookies]: () => engine.listCookies(),
     [IPC_CHANNELS.clearCookies]: async () => {

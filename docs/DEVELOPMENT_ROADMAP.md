@@ -13,11 +13,11 @@ Each phase starts only when the project owner asks for it. Listing a phase does 
 | 2 | Design system and layout | 1 | Tailwind, shadcn/ui, Zustand, themes, panels, tabs, shortcuts, UI states | Layout works by keyboard in both themes (**done**) |
 | 3 | Execution engine core | 1 | Engine package, typed IPC, HTTP and HTTPS, cancel, timeouts, redirects, proxy, cookie jar, timings, local test servers | Integration tests over HTTP and HTTPS (**done**) |
 | 4 | Local persistence | 1 | SQLite, migrations, repositories, settings | Migration and CRUD tests |
-| 5 | Request builder and response viewer | 2, 3 | First usable client, Monaco, params, headers, text bodies | End-to-end: send and read a response |
+| 5 | Request builder and response viewer | 2, 3 | First usable client, Monaco, params, headers, text bodies | End-to-end: send and read a response (**done**, with form-data, file uploads and Bearer, Basic and API key auth) |
 | 6 | Collections and history | 4, 5 | Tree, save, drafts, examples, history | Data survives restart |
 | 7 | Environments, variables, secrets | 6 | Scopes, substitution, `safeStorage` | No plaintext secret on disk |
-| 8 | Advanced HTTP and debugging | 7 | Multipart and file uploads, client certificates, cookie and proxy settings UI, HTTP/2, console | Protocol test matrix |
-| 9 | Request authentication | 7, 8 | Bearer, Basic, API Key, OAuth 2.0, JWT | Tests against a mock identity provider |
+| 8 | Advanced HTTP and debugging | 7 | Client certificates, cookie and proxy settings UI, HTTP/2, console | Protocol test matrix |
+| 9 | Request authentication | 7, 8 | OAuth 2.0 and JWT (Bearer, Basic and API key arrived in Phase 5) | Tests against a mock identity provider |
 | 10 | Scripting and assertions | 7 | QuickJS sandbox, script editors, `flitzer.*` and `pm.*` | Escape and limit tests |
 | 11 | Runner, data-driven, reports, comparison | 6, 10 | Runner, CSV/JSON data, reports, response diff | Deterministic run results |
 | 12 | Import and export | 9, 10 | OpenAPI, Swagger, Postman v2.1 | Round-trip fixtures |

@@ -1,6 +1,6 @@
 # Flitzer — Project Specification
 
-Status: Phases 1 to 3 are complete (shell, interface, execution engine). The feature matrix shows what each requirement can do today.
+Status: Phases 1, 2, 3 and 5 of the roadmap are complete (shell, interface, execution engine, request builder and response viewer). Nothing is saved yet: local persistence is roadmap Phase 4. The feature matrix shows what each requirement can do today.
 
 Related: [Architecture](SYSTEM_ARCHITECTURE.md) · [Database](DATABASE_DESIGN.md) · [Security](SECURITY_ARCHITECTURE.md) · [Roadmap](DEVELOPMENT_ROADMAP.md) · [Feature matrix](FEATURE_MATRIX.md)
 
@@ -27,7 +27,7 @@ Operational protections (rate limiting, maximum payload size, retention windows 
 
 | Folder | Contents | Git |
 |---|---|---|
-| `flitzer/` | npm workspaces: hardened Electron shell (`apps/desktop`), IPC contracts (`packages/contracts`), tests and Windows packaging. Tailwind UI shell with Zustand state, and an HTTP engine (`packages/engine`) reachable over IPC but not yet connected to the Send button. No Monaco or SQLite yet. Holds these documents in `docs/`. | `github.com/rishadislam1/flitzer` (public) |
+| `flitzer/` | npm workspaces: hardened Electron shell (`apps/desktop`), IPC contracts (`packages/contracts`), tests and Windows packaging. Tailwind UI shell with Zustand state, and an HTTP engine (`packages/engine`) connected to a request builder and response viewer with Monaco. No SQLite yet. Holds these documents in `docs/`. | `github.com/rishadislam1/flitzer` (public) |
 | `flitzerAPI/` | ASP.NET Core `net10.0` template (`PostManAPI`, weather forecast sample). | `github.com/rishadislam1/flitzerAPI` (public) |
 
 No `AGENTS.md` exists, although the master workflow refers to it.

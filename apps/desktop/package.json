@@ -15,9 +15,9 @@
     "package:win": "electron-builder --win"
   },
   "devDependencies": {
+    "@babel/core": "^7.29.19",
     "@flitzer/contracts": "*",
     "@flitzer/engine": "*",
-    "@babel/core": "^7.29.19",
     "@rolldown/plugin-babel": "^0.3.2",
     "@tailwindcss/vite": "^4.3.5",
     "@types/babel__core": "^7.20.5",
@@ -32,6 +32,7 @@
     "electron-builder": "^26.18.0",
     "electron-vite": "^6.0.0",
     "lucide-react": "^1.94.0",
+    "monaco-editor": "^0.58.0",
     "radix-ui": "^1.9.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

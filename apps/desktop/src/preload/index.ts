@@ -23,6 +23,9 @@ const api: FlitzerApi = {
       }
     },
   },
+  files: {
+    pick: () => ipcRenderer.invoke(IPC_CHANNELS.pickFile),
+  },
   cookies: {
     list: () => ipcRenderer.invoke(IPC_CHANNELS.listCookies),
     clear: () => ipcRenderer.invoke(IPC_CHANNELS.clearCookies),

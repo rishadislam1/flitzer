@@ -82,6 +82,13 @@ function start(): void {
           engine,
           sendProgress: (progress) =>
             mainWindow?.webContents.send(IPC_EVENTS.requestProgress, progress),
+          chooseFile: async () => {
+            const options = { properties: ['openFile' as const] }
+            const result = mainWindow
+              ? await dialog.showOpenDialog(mainWindow, options)
+              : await dialog.showOpenDialog(options)
+            return result.canceled ? undefined : result.filePaths[0]
+          },
         }),
         getWindow: () => mainWindow,
         config,

@@ -52,6 +52,9 @@ describe('resolveAppFile', () => {
 
 describe('production CSP', () => {
   it('does not allow inline or evaluated script', () => {
-    expect(PRODUCTION_CSP).not.toMatch(/unsafe-(inline|eval)/)
+    const scripts = PRODUCTION_CSP.split('; ').find((rule) => rule.startsWith('script-src'))
+    expect(scripts).toBe("script-src 'self'")
+    expect(PRODUCTION_CSP).not.toContain('unsafe-eval')
+    expect(PRODUCTION_CSP).toContain("default-src 'none'")
   })
 })

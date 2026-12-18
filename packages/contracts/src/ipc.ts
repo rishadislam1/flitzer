@@ -5,10 +5,12 @@ import {
   cancelResultSchema,
   cookieSchema,
   executionResultSchema,
+  fileRefSchema,
   httpRequestSchema,
   readBodyRequestSchema,
   readBodyResultSchema,
   type ExecutionResult,
+  type FileRef,
   type HttpRequest,
   type Progress,
   type StoredCookie,
@@ -37,6 +39,8 @@ export const ipcContract = {
     request: readBodyRequestSchema,
     response: readBodyResultSchema,
   },
+  // Opens the system file dialog. The page cannot name a path; null means it was dismissed.
+  [IPC_CHANNELS.pickFile]: { request: z.undefined(), response: fileRefSchema.nullable() },
   [IPC_CHANNELS.listCookies]: { request: z.undefined(), response: z.array(cookieSchema) },
   [IPC_CHANNELS.clearCookies]: { request: z.undefined(), response: z.undefined() },
 } as const
@@ -73,6 +77,9 @@ export interface FlitzerApi {
      * Returns a function that stops listening.
      */
     onProgress(listener: (progress: Progress) => void): () => void
+  }
+  files: {
+    pick(): Promise<IpcResult<FileRef | null>>
   }
   cookies: {
     list(): Promise<IpcResult<StoredCookie[]>>

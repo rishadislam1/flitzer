@@ -14,10 +14,28 @@ export const HTTP_REQUEST_METHODS = [
 export const MAX_BODY_CHUNK = 1024 * 1024
 /** Largest request body accepted over IPC, in characters. */
 export const MAX_REQUEST_BODY = 20 * 1024 * 1024
+/** Largest file, or whole multipart form, that can be uploaded. It is held in memory. */
+export const MAX_UPLOAD_BYTES = 100 * 1024 * 1024
 
 const nameValue = z.strictObject({
   name: z.string().max(1_000),
   value: z.string().max(64_000),
+})
+
+const formPart = z.discriminatedUnion('kind', [
+  z.strictObject({
+    kind: z.literal('text'),
+    name: z.string().max(1_000),
+    value: z.string().max(1_000_000),
+  }),
+  z.strictObject({ kind: z.literal('file'), name: z.string().max(1_000), fileId: z.uuid() }),
+])
+
+export const fileRefSchema = z.strictObject({
+  id: z.uuid(),
+  name: z.string(),
+  sizeBytes: z.int(),
+  contentType: z.string(),
 })
 
 export const requestBodySchema = z.discriminatedUnion('type', [
@@ -34,6 +52,13 @@ export const requestBodySchema = z.discriminatedUnion('type', [
     base64: z.base64().max(MAX_REQUEST_BODY),
     contentType: z.string().max(200),
   }),
+  // Files are referred to by the id returned when the user chose them.
+  z.strictObject({
+    type: z.literal('file'),
+    fileId: z.uuid(),
+    contentType: z.string().max(200),
+  }),
+  z.strictObject({ type: z.literal('multipart'), parts: z.array(formPart).max(200) }),
 ])
 
 export const requestSettingsSchema = z.strictObject({
@@ -171,6 +196,7 @@ export const cookieSchema = z.strictObject({
   httpOnly: z.boolean(),
 })
 
+export type FileRef = z.infer<typeof fileRefSchema>
 export type HttpRequest = z.infer<typeof httpRequestSchema>
 export type HttpMethodName = HttpRequest['method']
 export type RequestSettings = HttpRequest['settings']
