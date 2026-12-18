@@ -9,7 +9,20 @@ import { classifyError, EngineError } from './errors'
 import type { Header } from './headers'
 import { openProxyTunnel, proxyAuthorization } from './proxy'
 
+/**
+ * Restricts where requests may go. Used where the person asking is not the owner of the network,
+ * as in the cloud worker. Every connection is checked, redirects included.
+ */
+export interface NetworkGuard {
+  /** Throws if the URL itself is not allowed: scheme, port, host or an address written in it. */
+  check: (url: URL) => void
+  /** Resolves a name, failing if it leads somewhere forbidden. The socket uses this answer. */
+  lookup: net.LookupFunction
+}
+
 export interface HopOptions {
+  guard?: NetworkGuard
+
   method: string
   url: URL
   headers: Header[]
@@ -105,6 +118,7 @@ export function sendHop(options: HopOptions): Promise<Hop> {
       if (forwardThroughProxy) headers.push(...proxyAuthorization(proxy))
 
       const requestOptions: https.RequestOptions = {
+        ...(options.guard ? { lookup: options.guard.lookup } : {}),
         method: options.method,
         headers: headers.flat(),
         signal,
@@ -161,6 +175,17 @@ export function sendHop(options: HopOptions): Promise<Hop> {
       })
       // A HEAD or GET without a body must not be sent as chunked.
       request.end(options.body ?? undefined)
+    }
+
+    try {
+      if (options.guard) {
+        // A proxy would connect on our behalf, out of the guard's sight.
+        if (proxy) throw new EngineError('INVALID_REQUEST', 'A proxy cannot be used here')
+        options.guard.check(url)
+      }
+    } catch (error) {
+      fail(error)
+      return
     }
 
     if (proxy && secure) {

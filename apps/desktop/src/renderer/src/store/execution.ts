@@ -1,7 +1,7 @@
 /** What each tab is doing with the engine: sending, or holding its last result. */
 import type { ExecutionResult, Progress, ScriptLog, TestResult } from '@flitzer/contracts'
 import { create } from 'zustand'
-import { executeStep, type StepOutcome } from '@/features/testing/pipeline'
+import { executeStep, type StepOutcome } from '@flitzer/runner'
 import { data, unwrap, useLibrary } from './library'
 import { abort, loadSession, persistChanges, rootOf, scriptsAllowed, stepDeps } from './testing'
 import { definitionOf, tabTitle, useWorkspaceStore, type RequestDraft } from './workspace'

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { httpRequestSchema } from '@flitzer/contracts'
 import { createDraft, type KeyValueRow, type RequestDraft } from '@/store/workspace'
-import { buildRequest } from './buildRequest'
+import { buildRequest } from '@flitzer/runner'
 
 const row = (key: string, value: string, extra: Partial<KeyValueRow> = {}): KeyValueRow => ({
   id: crypto.randomUUID(),

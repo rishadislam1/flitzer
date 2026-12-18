@@ -21,6 +21,7 @@
     "@flitzer/interchange": "*",
     "@flitzer/mock": "*",
     "@flitzer/protocols": "*",
+    "@flitzer/runner": "*",
     "@flitzer/sandbox": "*",
     "@flitzer/storage": "*",
     "@fontsource-variable/exo-2": "^5.3.1",

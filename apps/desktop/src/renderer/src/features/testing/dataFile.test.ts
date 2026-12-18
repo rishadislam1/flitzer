@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { parseDataFile } from './dataFile'
-import { applyChanges } from './variables'
+import { applyChanges } from '@flitzer/runner'
 
 describe('data files', () => {
   it('reads CSV with quotes, commas, line breaks and a byte order mark', () => {

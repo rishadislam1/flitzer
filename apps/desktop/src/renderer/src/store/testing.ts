@@ -1,8 +1,8 @@
 /** What scripts need from the rest of the app: the bridge, stored variables and consent. */
 import type { Variable, VariableChange } from '@flitzer/contracts'
 import { confirm } from '@/features/dialogs/prompts'
-import type { StepDeps } from '@/features/testing/pipeline'
-import { applyChanges, type VariableSession } from '@/features/testing/variables'
+import type { StepDeps } from '@flitzer/runner'
+import { applyChanges, type VariableSession } from '@flitzer/runner'
 import { activeEnvironment, data, pathTo, unwrap, useLibrary } from './library'
 
 export const stepDeps: StepDeps = {

@@ -1,7 +1,7 @@
 /** The collection runner: what is open, what is running and what came out. */
 import { create } from 'zustand'
 import type { DataRow } from '@/features/testing/dataFile'
-import { runCollection, type RunControl, type RunItem } from '@/features/testing/runner'
+import { runCollection, type RunControl, type RunItem } from '@flitzer/runner'
 import type { RunReport } from '@/features/testing/report'
 import { data, pathTo, unwrap, useLibrary } from './library'
 import { abort, loadSession, persistChanges, rootOf, scriptsAllowed, stepDeps } from './testing'

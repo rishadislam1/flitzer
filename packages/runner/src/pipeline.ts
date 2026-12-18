@@ -9,9 +9,9 @@ import type {
   ScriptRun,
   TestResult,
   VariableChange,
+  RequestDefinition,
 } from '@flitzer/contracts'
-import { buildRequest } from '@/features/request/buildRequest'
-import type { RequestDraft } from '@/store/workspace'
+import { buildRequest } from './buildRequest'
 import { fromValues, toValues, updateSession, type VariableSession } from './variables'
 
 export interface StepDeps {
@@ -20,7 +20,7 @@ export interface StepDeps {
 }
 
 export interface StepInput {
-  draft: RequestDraft
+  draft: RequestDefinition
   executionId: string
   /** Changed by the scripts as they run. */
   session: VariableSession

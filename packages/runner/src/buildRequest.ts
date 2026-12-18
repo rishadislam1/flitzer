@@ -1,7 +1,12 @@
 /** Turns what the user typed into the engine's request contract. */
-import type { HttpRequest, NameValue, Variable } from '@flitzer/contracts'
-import { createResolver } from '@/features/variables/resolve'
-import type { KeyValueRow, RequestDraft } from '@/store/workspace'
+import type {
+  HttpRequest,
+  KeyValueRow,
+  NameValue,
+  RequestDefinition,
+  Variable,
+} from '@flitzer/contracts'
+import { createResolver } from './resolve'
 import { applyAuth } from './auth'
 
 export const active = (rows: KeyValueRow[]) =>
@@ -15,7 +20,7 @@ export const pairs = (rows: KeyValueRow[], resolve: Resolve): NameValue[] =>
 const TEXT_TYPES = { json: 'application/json', xml: 'application/xml', text: 'text/plain' } as const
 
 /** What a GraphQL server expects. Throws when the variables are not a JSON object. */
-function graphqlPayload(body: RequestDraft['body'], resolve: Resolve) {
+function graphqlPayload(body: RequestDefinition['body'], resolve: Resolve) {
   if (!body.text.trim()) throw new Error('Write a GraphQL query or mutation first.')
   let variables: unknown
   const text = resolve(body.variables ?? '').trim()
@@ -37,7 +42,7 @@ function graphqlPayload(body: RequestDraft['body'], resolve: Resolve) {
   }
 }
 
-function buildBody(body: RequestDraft['body'], resolve: Resolve): HttpRequest['body'] {
+function buildBody(body: RequestDefinition['body'], resolve: Resolve): HttpRequest['body'] {
   switch (body.type) {
     case 'none':
       return { type: 'none' }
@@ -74,7 +79,7 @@ function buildBody(body: RequestDraft['body'], resolve: Resolve): HttpRequest['b
  * Throws with a message for the user when the draft cannot be sent.
  */
 export function buildRequest(
-  draft: RequestDraft,
+  draft: RequestDefinition,
   executionId: string,
   ...scopes: Variable[][]
 ): HttpRequest {

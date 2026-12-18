@@ -1,8 +1,8 @@
 /** Turns a connection tab into what the main process opens: variables and authorization applied. */
 import type { ConnectRequest, DescribeRequest, ProtocolConfig, Variable } from '@flitzer/contracts'
-import { applyAuth } from '@/features/request/auth'
-import { pairs } from '@/features/request/buildRequest'
-import { createResolver } from '@/features/variables/resolve'
+import { applyAuth } from '@flitzer/runner'
+import { pairs } from '@flitzer/runner'
+import { createResolver } from '@flitzer/runner'
 import type { RequestDraft } from '@/store/workspace'
 
 function target(draft: RequestDraft, config: ProtocolConfig, scopes: Variable[][]) {

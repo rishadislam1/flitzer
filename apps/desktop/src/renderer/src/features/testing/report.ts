@@ -1,6 +1,6 @@
 /** A finished run as a summary, and as JSON, JUnit XML or a standalone HTML page. */
 import type { ReportFormat } from '@flitzer/contracts'
-import type { RequestReport, RunEnd } from './runner'
+import type { RequestReport, RunEnd } from '@flitzer/runner'
 
 export interface RunReport {
   name: string
