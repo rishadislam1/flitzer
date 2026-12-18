@@ -41,6 +41,12 @@ const api: FlitzerApi = {
   reports: {
     save: (report) => ipcRenderer.invoke(IPC_CHANNELS.saveReport, report),
   },
+  mocks: {
+    start: (collectionId, config) =>
+      ipcRenderer.invoke(IPC_CHANNELS.startMock, { collectionId, config }),
+    stop: (collectionId) => ipcRenderer.invoke(IPC_CHANNELS.stopMock, { collectionId }),
+    list: () => ipcRenderer.invoke(IPC_CHANNELS.listMocks),
+  },
   data,
   cookies: {
     list: () => ipcRenderer.invoke(IPC_CHANNELS.listCookies),

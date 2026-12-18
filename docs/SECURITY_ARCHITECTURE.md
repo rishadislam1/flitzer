@@ -73,6 +73,14 @@ Flitzer is allowed to call localhost and private addresses from the desktop: tha
 - Scripts from imported or shared sources do not run until the user trusts that collection; a later remote change to a script asks again.
 - Parsers for OpenAPI, Postman, XML and CSV have size and depth limits; XML external entities are disabled; remote `$ref` fetching asks first.
 
+### Specifications and mock servers (implemented in Phase 7)
+
+- Imported files are data: size (20 MB), depth, operation count and YAML alias expansion are bounded, the result is validated against the same schema as stored collections, and external `$ref`s are never fetched.
+- Scripts that arrive in a Postman file are held until the user trusts the collection.
+- Exports remove credentials from auth, sensitive headers, query values, variables, imported authorization settings, and sensitive keys of JSON example bodies. A request body typed as text is exported as written.
+- Generated HTML escapes all content and carries a `default-src 'none'` policy.
+- The mock server runs in the main process, listens on `127.0.0.1` only, refuses other `Host` names (DNS rebinding), sends no CORS headers unless enabled, can require an access key compared in constant time, reads no request body and logs only method, path and status. Secret variables are never filled into answers.
+
 ## 7. OAuth 2.0 (user's APIs)
 
 Authorization code with PKCE in the **system browser**, redirect to a random loopback port, `state` verified, listener closed after one callback (RFC 8252). No embedded webview login.

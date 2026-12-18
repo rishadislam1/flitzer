@@ -11,6 +11,9 @@ export const IPC_CHANNELS = {
   runScript: 'script:run',
   cancelScript: 'script:cancel',
   saveReport: 'report:save',
+  startMock: 'mock:start',
+  stopMock: 'mock:stop',
+  listMocks: 'mock:list',
 } as const
 
 /** Local storage operations, each exposed on its own channel. A fixed list, never open-ended. */
@@ -38,6 +41,9 @@ export const DATA_OPERATIONS = [
   'importCollection',
   'isTrusted',
   'trustScripts',
+  'getDocs',
+  'saveDescription',
+  'saveMockConfig',
 ] as const
 export type DataOperation = (typeof DATA_OPERATIONS)[number]
 export const dataChannel = <K extends DataOperation>(operation: K) => `data:${operation}` as const

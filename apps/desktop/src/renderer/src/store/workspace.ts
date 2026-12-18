@@ -12,6 +12,7 @@ export const REQUEST_SECTIONS = [
   'body',
   'scripts',
   'settings',
+  'docs',
 ] as const
 export type RequestSection = (typeof REQUEST_SECTIONS)[number]
 
@@ -73,7 +74,21 @@ export function createDraft(definition = emptyDefinition()): RequestDraft {
 /** The part of a draft that gets saved. */
 export function definitionOf(draft: RequestDraft): RequestDefinition {
   const { method, url, params, headers, auth, body, scripts, settings } = draft
-  return { method, url, params, headers, auth, body, scripts, settings }
+  const { description, examples, meta } = draft
+  return {
+    method,
+    url,
+    params,
+    headers,
+    auth,
+    body,
+    scripts,
+    settings,
+    // Present only when they hold something, so an empty one does not count as a change.
+    ...(description ? { description } : {}),
+    ...(examples?.length ? { examples } : {}),
+    ...(meta ? { meta } : {}),
+  }
 }
 
 /** Stable text of a definition: key order and absent-versus-undefined do not matter. */

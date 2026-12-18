@@ -69,5 +69,27 @@ export default defineConfig([
       'The sandbox turns data into data and touches nothing else.',
     ),
   },
+  {
+    files: ['packages/interchange/src/**/*.ts'],
+    rules: restrict(
+      [
+        'electron',
+        'react',
+        'node:*',
+        '**/apps/**',
+        '@flitzer/desktop*',
+        '@flitzer/engine*',
+        '@flitzer/storage*',
+      ],
+      'Converters turn text into data and data into text, so the interface can use them too.',
+    ),
+  },
+  {
+    files: ['packages/mock/src/**/*.ts'],
+    rules: restrict(
+      ['electron', 'react', '**/apps/**', '@flitzer/desktop*', '@flitzer/storage*'],
+      'The mock server is given its routes by the caller.',
+    ),
+  },
   prettier,
 ])

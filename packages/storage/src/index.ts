@@ -1,11 +1,11 @@
 /** Local storage: one SQLite file, typed repositories, encrypted content. */
-import type { FileRef } from '@flitzer/contracts'
+import type { CollectionTree, FileRef } from '@flitzer/contracts'
 import { openDatabase } from './database'
 import { Environments } from './environments'
 import { History } from './history'
 import { Nodes } from './nodes'
 import { Settings } from './settings'
-import { exportCollection, importCollection } from './transfer'
+import { exportCollection, exportTree, importCollection, importTree, readTree } from './transfer'
 import { Vault, type Cipher } from './vault'
 
 export { StorageError } from './errors'
@@ -42,6 +42,11 @@ export function openStorage(file: string, cipher: Cipher, historyLimit?: number)
     },
     exportCollection: (id: string) => exportCollection(nodes, id),
     importCollection: (text: string) => importCollection(db, nodes, text),
+    readTree: (id: string) => readTree(nodes, id),
+    exportTree: (id: string) => exportTree(nodes, id),
+    importTree: (tree: CollectionTree) => importTree(db, nodes, tree),
+    /** Changes whenever anything is written, for those who cache what they read. */
+    revision: () => Number(db.prepare('SELECT total_changes() AS n').get()!.n),
     close: () => db.close(),
   }
 }

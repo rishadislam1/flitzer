@@ -25,6 +25,8 @@ import {
   type ScriptResult,
   type ScriptRun,
 } from './scripts'
+import type { MockConfig } from './data'
+import { mockStartSchema, mockStatusSchema, mockStopSchema, type MockStatus } from './mocks'
 
 export const appInfoSchema = z.strictObject({
   name: z.string(),
@@ -63,6 +65,9 @@ export const ipcContract = {
   [IPC_CHANNELS.cancelScript]: { request: scriptCancelSchema, response: z.undefined() },
   // Shows a save dialog; false means it was dismissed.
   [IPC_CHANNELS.saveReport]: { request: reportSchema, response: z.boolean() },
+  [IPC_CHANNELS.startMock]: { request: mockStartSchema, response: mockStatusSchema },
+  [IPC_CHANNELS.stopMock]: { request: mockStopSchema, response: z.undefined() },
+  [IPC_CHANNELS.listMocks]: { request: z.undefined(), response: z.array(mockStatusSchema) },
 } as const
 
 export type IpcContract = typeof ipcContract
@@ -108,6 +113,12 @@ export interface FlitzerApi {
   }
   reports: {
     save(report: Report): Promise<IpcResult<boolean>>
+  }
+  /** Mock servers on this computer. */
+  mocks: {
+    start(collectionId: string, config: MockConfig): Promise<IpcResult<MockStatus>>
+    stop(collectionId: string): Promise<IpcResult<undefined>>
+    list(): Promise<IpcResult<MockStatus[]>>
   }
   /** Local storage. */
   data: { [K in DataOperation]: (request: DataRequest<K>) => Promise<IpcResult<DataResponse<K>>> }

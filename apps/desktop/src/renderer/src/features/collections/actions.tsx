@@ -13,6 +13,7 @@ import {
   type RequestDraft,
 } from '@/store/workspace'
 import { SaveDialog } from './SaveDialog'
+import { ExportDialog, ImportReport } from './TransferDialogs'
 
 /** Runs a storage action and reports why it failed. */
 export async function attempt(action: () => Promise<void>): Promise<void> {
@@ -30,8 +31,8 @@ export function openRequest(id: string) {
     const { tabs, selectTab, openDraft } = useWorkspaceStore.getState()
     const open = tabs.find((tab) => tab.savedId === id)
     if (open) return selectTab(open.id)
-    const definition = await unwrap(data().getRequest({ id }))
-    openDraft({ ...createDraft(definition), savedId: id, saved: snapshot(definition) })
+    const draft = createDraft(await unwrap(data().getRequest({ id })))
+    openDraft({ ...draft, savedId: id, saved: snapshot(definitionOf(draft)) })
   })
 }
 
@@ -98,20 +99,37 @@ export function deleteNode(node: TreeNodeRecord) {
 export function importCollection() {
   return attempt(async () => {
     const imported = await unwrap(data().importCollection(undefined))
-    if (imported) setNodes(imported.nodes)
+    if (!imported) return
+    setNodes(imported.nodes)
+    const { format, warnings } = imported
+    if (format !== 'flitzer' || warnings.length) {
+      openDialog((close) => <ImportReport format={format} warnings={warnings} onClose={close} />)
+    }
   })
 }
 
-export function exportCollection(id: string) {
-  return attempt(async () => {
-    const result = await unwrap(data().exportCollection({ id }))
-    if (result?.removedSecrets) {
-      notify(
-        'Exported without credentials',
-        `${result.removedSecrets} secret value(s) were left out of the file. Fill them in again after importing.`,
-      )
-    }
-  })
+export function exportCollection(node: TreeNodeRecord) {
+  openDialog((close) => (
+    <ExportDialog
+      name={node.name}
+      onClose={close}
+      onExport={(format) => {
+        close()
+        void attempt(async () => {
+          const result = await unwrap(data().exportCollection({ id: node.id, format }))
+          if (!result) return
+          const { removedSecrets, warnings } = result
+          const notes = [...warnings]
+          if (removedSecrets) {
+            notes.unshift(
+              `${removedSecrets} secret value(s) were left out of the file. Fill them in again after importing.`,
+            )
+          }
+          if (notes.length) notify('Exported', notes.join(' '))
+        })
+      }}
+    />
+  ))
 }
 
 /** Marks a tab as matching what is stored. */

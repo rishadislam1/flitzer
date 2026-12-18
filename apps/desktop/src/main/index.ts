@@ -9,6 +9,7 @@ import { fileDialogs } from './dialogs'
 import { createHandlers } from './ipc/handlers'
 import { registerIpc } from './ipc/register'
 import { createLogger } from './logger'
+import { createMockHost } from './mocks'
 import { installMenu } from './menu'
 import { openAppStorage } from './storage'
 import { createScriptHost } from './scripts/host'
@@ -82,14 +83,14 @@ function start(): void {
         files: storage.files,
       })
       void engine.dispose()
+      const mocks = createMockHost(storage)
       let disposed = false
       app.on('will-quit', (event) => {
         if (disposed) return
         event.preventDefault()
         disposed = true
-        engine
-          .dispose()
-          .catch((error) => logger.error('Could not remove response bodies', error))
+        Promise.all([engine.dispose(), mocks.dispose()])
+          .catch((error) => logger.error('Could not clean up on exit', error))
           .finally(() => {
             storage.close()
             app.quit()
@@ -104,6 +105,7 @@ function start(): void {
           storage,
           dialogs: fileDialogs(() => mainWindow),
           scripts: createScriptHost(engine),
+          mocks,
           sendProgress: (progress) =>
             mainWindow?.webContents.send(IPC_EVENTS.requestProgress, progress),
         }),

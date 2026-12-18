@@ -14,8 +14,25 @@ export const keyValueRowSchema = z.strictObject({
   value: text,
   kind: z.enum(['text', 'file']).optional(),
   file: fileRefSchema.optional(),
+  description: z.string().max(64_000).optional(),
 })
 const rows = z.array(keyValueRowSchema).max(1_000)
+
+/** Details from an imported file that Flitzer does not edit, kept so export can restore them. */
+const meta = z.record(z.string(), z.unknown())
+
+/** A saved response, used by the documentation and served by the mock server. */
+export const exampleSchema = z.strictObject({
+  id: z.string().max(100),
+  name: z.string().max(200),
+  /** The request this is an answer to, when known. */
+  requestQuery: z.string().max(16_000).optional(),
+  requestBody: z.string().max(2_000_000).optional(),
+  status: z.int().min(100).max(599),
+  headers: rows,
+  body: z.string().max(2_000_000),
+  delayMs: z.int().min(0).max(30_000),
+})
 
 /** Everything that makes up a request, exactly as typed: variables are not yet resolved. */
 export const requestDefinitionSchema = z.strictObject({
@@ -48,6 +65,9 @@ export const requestDefinitionSchema = z.strictObject({
     followRedirects: z.boolean(),
     verifyTls: z.boolean(),
   }),
+  description: z.string().max(100_000).optional(),
+  examples: z.array(exampleSchema).max(100).optional(),
+  meta: meta.optional(),
 })
 
 export const variableSchema = z.strictObject({
@@ -72,6 +92,42 @@ export const treeNodeSchema = z.strictObject({
   position: z.int(),
 })
 const nodes = z.array(treeNodeSchema)
+
+export const mockConfigSchema = z.strictObject({
+  /** 0 picks a free port. The server only ever listens on this computer. */
+  port: z.union([z.literal(0), z.int().min(1024).max(65_535)]),
+  delayMs: z.int().min(0).max(30_000),
+  /** Lets web pages on other origins read the answers. */
+  cors: z.boolean(),
+  /** When set, requests must send it in the x-mock-key header. */
+  accessKey: z.string().max(200),
+})
+
+/** A collection with everything in it, as importers produce it and exporters read it. */
+export interface CollectionTree {
+  kind: NodeKind
+  name: string
+  description?: string
+  variables?: Variable[]
+  meta?: Record<string, unknown>
+  definition?: RequestDefinition
+  children?: CollectionTree[]
+}
+
+export const collectionTreeSchema: z.ZodType<CollectionTree> = z.lazy(() =>
+  z.strictObject({
+    kind: z.enum(NODE_KINDS),
+    name,
+    description: z.string().max(100_000).optional(),
+    variables: variables.optional(),
+    meta: meta.optional(),
+    definition: requestDefinitionSchema.optional(),
+    children: z.array(collectionTreeSchema).max(5_000).optional(),
+  }),
+)
+
+export const EXPORT_FORMATS = ['flitzer', 'postman', 'openapi-json', 'openapi-yaml'] as const
+export const IMPORT_FORMATS = ['flitzer', 'postman', 'openapi', 'swagger'] as const
 
 export const environmentSchema = z.strictObject({ id, name: z.string(), variables })
 const environments = z.array(environmentSchema)
@@ -167,10 +223,34 @@ export const dataContract = {
 
   // Both show a system file dialog; null means it was dismissed.
   exportCollection: {
-    request: byId,
-    response: z.strictObject({ removedSecrets: z.int() }).nullable(),
+    request: z.strictObject({ id, format: z.enum(EXPORT_FORMATS) }),
+    response: z.strictObject({ removedSecrets: z.int(), warnings: z.array(z.string()) }).nullable(),
   },
-  importCollection: { request: nothing, response: treeWithId.nullable() },
+  importCollection: {
+    request: nothing,
+    response: z
+      .strictObject({
+        nodes,
+        id,
+        format: z.enum(IMPORT_FORMATS),
+        warnings: z.array(z.string()),
+      })
+      .nullable(),
+  },
+
+  /** A collection or folder with its contents, for the documentation and the mock server. */
+  getDocs: {
+    request: byId,
+    response: z.strictObject({ tree: collectionTreeSchema, mock: mockConfigSchema.nullable() }),
+  },
+  saveDescription: {
+    request: z.strictObject({ id, description: z.string().max(100_000) }),
+    response: nothing,
+  },
+  saveMockConfig: {
+    request: z.strictObject({ id, config: mockConfigSchema }),
+    response: nothing,
+  },
 
   // Scripts that arrived in an imported collection do not run until the user allows them.
   isTrusted: { request: byId, response: z.boolean() },
@@ -181,6 +261,10 @@ export type DataContract = typeof dataContract
 export type DataRequest<K extends DataOperation> = z.infer<DataContract[K]['request']>
 export type DataResponse<K extends DataOperation> = z.infer<DataContract[K]['response']>
 
+export type Example = z.infer<typeof exampleSchema>
+export type MockConfig = z.infer<typeof mockConfigSchema>
+export type ExportFormat = (typeof EXPORT_FORMATS)[number]
+export type ImportFormat = (typeof IMPORT_FORMATS)[number]
 export type RequestDefinition = z.infer<typeof requestDefinitionSchema>
 export type KeyValueRow = z.infer<typeof keyValueRowSchema>
 export type Variable = z.infer<typeof variableSchema>
