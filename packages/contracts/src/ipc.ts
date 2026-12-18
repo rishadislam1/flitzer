@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { IPC_CHANNELS } from './channels'
+import { DATA_OPERATIONS, dataChannel, IPC_CHANNELS, type DataOperation } from './channels'
+import { dataContract, type DataContract, type DataRequest, type DataResponse } from './data'
 import {
   cancelRequestSchema,
   cancelResultSchema,
@@ -29,8 +30,14 @@ export const rendererErrorSchema = z.strictObject({
   stack: z.string().max(10_000).optional(),
 })
 
+type DataChannels = { [K in DataOperation as `data:${K}`]: DataContract[K] }
+const dataChannels = Object.fromEntries(
+  DATA_OPERATIONS.map((operation) => [dataChannel(operation), dataContract[operation]]),
+) as DataChannels
+
 /** The single source of truth for every IPC operation: what goes in and what comes out. */
 export const ipcContract = {
+  ...dataChannels,
   [IPC_CHANNELS.getAppInfo]: { request: z.undefined(), response: appInfoSchema },
   [IPC_CHANNELS.reportRendererError]: { request: rendererErrorSchema, response: z.undefined() },
   [IPC_CHANNELS.executeRequest]: { request: httpRequestSchema, response: executionResultSchema },
@@ -81,6 +88,8 @@ export interface FlitzerApi {
   files: {
     pick(): Promise<IpcResult<FileRef | null>>
   }
+  /** Local storage. */
+  data: { [K in DataOperation]: (request: DataRequest<K>) => Promise<IpcResult<DataResponse<K>>> }
   cookies: {
     list(): Promise<IpcResult<StoredCookie[]>>
     clear(): Promise<IpcResult<undefined>>

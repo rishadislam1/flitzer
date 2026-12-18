@@ -1,8 +1,11 @@
 import { app } from 'electron'
 import { IPC_CHANNELS, type Progress } from '@flitzer/contracts'
 import type { HttpEngine } from '@flitzer/engine'
+import type { Storage } from '@flitzer/storage'
 import type { AppConfig } from '../config'
+import type { FileDialogs } from '../dialogs'
 import type { Logger } from '../logger'
+import { createDataHandlers } from './data'
 import type { IpcHandlers } from './handle'
 
 export function createHandlers(options: {
@@ -10,12 +13,13 @@ export function createHandlers(options: {
   logger: Logger
   engine: HttpEngine
   sendProgress: (progress: Progress) => void
-  /** Shows the file dialog and returns the chosen path. */
-  chooseFile: () => Promise<string | undefined>
+  storage: Storage
+  dialogs: FileDialogs
 }): IpcHandlers {
-  const { config, logger, engine, sendProgress, chooseFile } = options
+  const { config, logger, engine, sendProgress, storage, dialogs } = options
 
   return {
+    ...createDataHandlers(storage, dialogs),
     [IPC_CHANNELS.getAppInfo]: () => ({
       name: app.getName(),
       version: app.getVersion(),
@@ -52,7 +56,7 @@ export function createHandlers(options: {
       return { base64: data.toString('base64'), totalBytes }
     },
     [IPC_CHANNELS.pickFile]: async () => {
-      const filePath = await chooseFile()
+      const filePath = await dialogs.open()
       return filePath ? engine.registerFile(filePath) : null
     },
     [IPC_CHANNELS.listCookies]: () => engine.listCookies(),

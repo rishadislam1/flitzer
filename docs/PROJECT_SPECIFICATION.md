@@ -1,6 +1,6 @@
 # Flitzer — Project Specification
 
-Status: Phases 1, 2, 3 and 5 of the roadmap are complete (shell, interface, execution engine, request builder and response viewer). Nothing is saved yet: local persistence is roadmap Phase 4. The feature matrix shows what each requirement can do today.
+Status: the shell, interface, execution engine, request builder, response viewer, local persistence, collections, history, environments and variables are complete (the project owner's Phases 01–05). See the roadmap for what remains.
 
 Related: [Architecture](SYSTEM_ARCHITECTURE.md) · [Database](DATABASE_DESIGN.md) · [Security](SECURITY_ARCHITECTURE.md) · [Roadmap](DEVELOPMENT_ROADMAP.md) · [Feature matrix](FEATURE_MATRIX.md)
 

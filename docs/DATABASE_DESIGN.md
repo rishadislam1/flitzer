@@ -12,37 +12,38 @@ Logical design. Exact DDL and migrations are written in the phase that first nee
 
 ## 2. Local SQLite
 
-| Table | Key columns | Phase |
+File `flitzer.db` in the user data folder, opened through `node:sqlite` in the main process (`packages/storage`). WAL mode, full synchronous writes, foreign keys on.
+
+### Implemented (schema version 1)
+
+| Table | Columns | Holds |
 |---|---|---|
-| `workspaces` S | id, name, kind (`local`/`cloud`), role, last_pulled_seq | 4 |
-| `collections` S | id, workspace_id, name, description, auth_json, pre_script, post_script, sort_key | 4 |
-| `folders` S | id, collection_id, parent_folder_id, name, auth_json, pre_script, post_script, sort_key | 4 |
-| `requests` S | id, collection_id, folder_id, name, protocol, method, url, definition_json, schema_version, sort_key | 4 |
-| `examples` S | id, request_id, name, status, headers_json, body | 6 |
-| `drafts` | tab_id, request_id?, definition_json, is_dirty, position | 6 |
-| `history` | id, workspace_id, request_id?, executed_at, method, url_redacted, status, duration_ms, size_bytes, snapshot_json, body_ref | 6 |
-| `environments` S | id, workspace_id, name | 7 |
-| `variables` S | id, scope (`global`/`collection`/`environment`), owner_id, key, initial_value, is_secret, enabled | 7 |
-| `variable_current_values` | variable_id, value, secret_id | 7 |
-| `secrets` | id, ciphertext (BLOB), created_at, updated_at | 7 |
-| `cookies` | workspace_id, domain, path, name, value, expires_at, flags | 8 |
-| `certificates` | id, host, cert_path, key_path, passphrase_secret_id | 8 |
-| `oauth_tokens` | id, config_hash, access_secret_id, refresh_secret_id, expires_at | 9 |
-| `test_runs` | id, collection_id, started_at, finished_at, totals_json | 11 |
-| `test_results` | id, run_id, iteration, request_id, passed, assertions_json, duration_ms | 11 |
-| `collection_versions` | id, collection_id, label, created_at, snapshot_json | 13 |
-| `mock_servers` | id, collection_id, port, config_json | 14 |
-| `git_links` | collection_id, repo_path, relative_path | 17 |
-| `sync_outbox` | op_id, workspace_id, entity_type, entity_id, op, base_version, payload_json, attempts | 21 |
-| `sync_conflicts` | id, entity_type, entity_id, local_json, remote_json, detected_at | 21 |
-| `settings` | key, value_json | 4 |
+| `nodes` | id, parent_id, kind (`collection`/`folder`/`request`), name, method, position, content, created_at, updated_at, deleted_at | The whole collection tree. `content` is the request definition, or a collection's variables |
+| `environments` | id, content, created_at, updated_at, deleted_at | Name and variables |
+| `history` | id, at, method, status, error_code, duration_ms, size_bytes, node_id, content | One row per send; newest 1,000 kept. No response bodies |
+| `settings` | key, content | Interface preferences, open tabs, active environment, globals |
+| `files` | id, content | Paths of files chosen for upload |
 
-Indexes: tree lookups `(collection_id, parent/folder, sort_key)`, `history(workspace_id, executed_at DESC)`, unique `cookies(workspace_id, domain, path, name)`, unique `variables(scope, owner_id, key)` among non-deleted rows. History search uses FTS5.
+- Every `content` column is encrypted (BLOB). Names, methods, times, status and sizes are readable.
+- Deleting a node or environment sets `deleted_at`; children are hidden with their parent. There is no restore interface yet.
+- Siblings are ordered by an integer `position`, renumbered on each move.
+- History search decrypts in memory, so there is no FTS index; with 1,000 entries this is fast enough.
+- The database is checked on open. Before a migration it is copied to `flitzer.db.backup-vN`. A damaged file, or one from a newer version, is left untouched and the app says so.
 
-Rules:
-- A secret variable's `initial_value` is always NULL; its value lives only in `variable_current_values.secret_id`.
-- History keeps 1,000 entries or 500 MB by default (user-adjustable, not a tier limit). Secrets are redacted before writing.
-- Before a migration, the database file is backed up.
+### Planned
+
+| Table | Purpose | Phase |
+|---|---|---|
+| `workspaces` | Local and cloud workspaces | 20 |
+| `examples` | Saved responses | 14 |
+| `cookies` | Persisted cookie jar | 8 |
+| `certificates` | Client certificates | 8 |
+| `oauth_tokens` | OAuth tokens, encrypted | 9 |
+| `test_runs`, `test_results` | Runner | 11 |
+| `collection_versions` | Snapshots | 13 |
+| `mock_servers` | Local mocks | 14 |
+| `git_links` | Git export targets | 17 |
+| `sync_outbox`, `sync_conflicts` | Cloud sync, including `version` columns | 21 |
 
 ## 3. Cloud PostgreSQL
 

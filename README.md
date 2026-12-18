@@ -4,13 +4,13 @@
 
 A local-first desktop app for building, testing, debugging and documenting APIs, with optional collaboration for teams of up to 5. All features are free.
 
-> **Status: request builder and response viewer are complete.** You can build, send, cancel and inspect HTTP requests. Nothing is saved between launches yet.
+> **Status: local persistence and API organization are complete.** Requests, collections, environments, variables, history and settings are saved on this computer. No account is needed.
 
 Backend: [flitzerAPI](https://github.com/rishadislam1/flitzerAPI)
 
 ## Stack
 
-In use: Electron, React (with the React Compiler), TypeScript, Vite via electron-vite, Tailwind CSS, shadcn/ui-style components on Radix, Zustand, react-resizable-panels, Zod, Electron Builder, Vitest, React Testing Library, Playwright, ESLint, Prettier. Planned: Monaco Editor, SQLite.
+In use: Electron, React (with the React Compiler), TypeScript, Vite via electron-vite, Tailwind CSS, shadcn/ui-style components on Radix, Zustand, react-resizable-panels, Zod, Electron Builder, Vitest, React Testing Library, Playwright, ESLint, Prettier. Also Monaco Editor and SQLite (Node's built-in `node:sqlite`).
 
 ## Getting started
 
@@ -44,12 +44,14 @@ apps/desktop/src/main       window, hardening, app:// protocol, IPC, logging, co
 apps/desktop/src/preload    the window.flitzer bridge
 apps/desktop/src/renderer   React UI
   components/ui             reusable components
-  features/<name>           layout, request, response, collections, commands, theme
+  features/<name>           layout, request, response, collections, environments,
+                            variables, history, dialogs, commands, theme
   store                     Zustand stores
   index.css                 design tokens
 apps/desktop/e2e            Playwright tests
 packages/contracts          IPC channels, schemas and types
 packages/engine             HTTP execution, independent of Electron
+packages/storage            SQLite migrations and repositories, independent of Electron
 ```
 
 ## Keyboard shortcuts
@@ -62,7 +64,8 @@ On macOS, Cmd replaces Ctrl.
 | Ctrl+T / Ctrl+W | New tab / close tab |
 | Ctrl+Tab / Ctrl+Shift+Tab | Next / previous tab |
 | Ctrl+L | Focus URL |
-| Ctrl+Enter | Send (not functional yet) |
+| Ctrl+Enter | Send |
+| Ctrl+S | Save request |
 | Ctrl+B | Toggle sidebar |
 | Ctrl+\\ | Response below or beside |
 | Ctrl+Shift+L | Switch theme |
@@ -79,6 +82,16 @@ Use the color tokens from `index.css`, not raw colors. The packaged CSP forbids 
 2. Fill in Params, Auth (Bearer, Basic or API key), Headers and Body (JSON, XML, text, form-data, URL-encoded or binary file).
 3. `Ctrl+Enter` or Send. Cancel stops a request in flight.
 4. Read the response as formatted text, a JSON tree, raw text or a preview, with its headers, cookies, status, time and size.
+
+## Saving and organizing
+
+- **Save** (`Ctrl+S`) puts a request in a collection or folder. The "⋯" menu on each item renames, duplicates, reorders, moves, exports or deletes it.
+- **Variables:** write `{{name}}` in the URL, parameters, headers, authorization or body. The active environment wins over the collection, which wins over the globals. A request with an undefined variable is not sent; the message names it.
+- **History** keeps the last 1,000 sends and can be searched and filtered. It stores the request as typed, without responses.
+- **Open tabs** come back after a restart, including unsaved edits. Closing a tab with unsaved changes asks first.
+- **Export** writes one collection to a JSON file with credentials removed; **Import** always adds a new collection. This is Flitzer's own format, not Postman's or OpenAPI. Check a file before sharing it: a credential under an unusual name can remain.
+
+Data lives in `flitzer.db` in Electron's user data folder (`%APPDATA%\Flitzer` on Windows). Everything you type into it is encrypted with the operating system's key store; names and HTTP methods stay readable. A copied database cannot be opened by another user or computer, so use Export to move collections.
 
 Uploads are limited to 100 MB, and the response view shows the first 1 MB of larger bodies.
 

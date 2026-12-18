@@ -1,6 +1,7 @@
-import { SendHorizontal, X } from 'lucide-react'
+import { Save, SendHorizontal, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { saveRequest } from '@/features/collections/actions'
 import { SEND_BUTTON_ID, URL_INPUT_ID } from '@/features/commands/commands'
 import { useWorkspaceStore, type RequestDraft } from '@/store/workspace'
 import { MethodSelector } from './MethodSelector'
@@ -47,6 +48,15 @@ export function RequestBar({
           Send
         </Button>
       )}
+      <Button
+        variant="outline"
+        size="md"
+        title="Save (Ctrl+S)"
+        aria-label="Save request"
+        onClick={() => void saveRequest(draft)}
+      >
+        <Save />
+      </Button>
     </form>
   )
 }

@@ -1,43 +1,50 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { useLibrary } from '@/store/library'
+import { useUiStore } from '@/store/ui'
 import { CollectionExplorer } from './CollectionExplorer'
 
-afterEach(cleanup)
+const node = (id: string, parentId: string | null, name: string) => ({
+  id,
+  parentId,
+  name,
+  position: 0,
+  ...(parentId
+    ? { kind: 'request' as const, method: 'GET' as const }
+    : { kind: 'collection' as const, method: null }),
+})
 
-describe('CollectionExplorer', () => {
-  it('shows the empty state by default', () => {
+describe('collection explorer', () => {
+  beforeEach(() => useUiStore.setState({ expanded: [] }))
+  afterEach(cleanup)
+
+  it('shows loading, failure and empty states', () => {
+    useLibrary.setState({ status: 'loading', nodes: [] })
+    render(<CollectionExplorer />)
+    expect(screen.getByText('Loading collections…')).toBeDefined()
+    cleanup()
+    useLibrary.setState({ status: 'error', message: 'Disk unreadable' })
+    render(<CollectionExplorer />)
+    expect(screen.getByText('Disk unreadable')).toBeDefined()
+    cleanup()
+    useLibrary.setState({ status: 'ready' })
     render(<CollectionExplorer />)
     expect(screen.getByText('No collections yet')).toBeDefined()
   })
 
-  it('shows loading and error states', () => {
-    const retry = vi.fn()
-    const { rerender } = render(<CollectionExplorer state={{ status: 'loading' }} />)
-    expect(screen.getByRole('status')).toBeDefined()
-    rerender(<CollectionExplorer state={{ status: 'error', message: 'Disk' }} onRetry={retry} />)
-    fireEvent.click(screen.getByText('Try again'))
-    expect(retry).toHaveBeenCalledOnce()
-  })
-
-  it('expands folders in a tree', () => {
-    render(
-      <CollectionExplorer
-        state={{
-          status: 'ready',
-          items: [
-            {
-              id: 'f',
-              type: 'folder',
-              name: 'Users',
-              children: [{ id: 'r', type: 'request', name: 'List users', method: 'GET' }],
-            },
-          ],
-        }}
-      />,
-    )
+  it('opens and closes a collection', () => {
+    useLibrary.setState({
+      status: 'ready',
+      nodes: [node('c', null, 'Shop'), node('r', 'c', 'List users')],
+    })
+    render(<CollectionExplorer />)
     expect(screen.queryByText('List users')).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Users' }))
+    const shop = screen.getByRole('button', { name: 'Shop' })
+    fireEvent.click(shop)
     expect(screen.getByText('List users')).toBeDefined()
+    expect(shop.getAttribute('aria-expanded')).toBe('true')
+    fireEvent.click(shop)
+    expect(screen.queryByText('List users')).toBeNull()
   })
 })

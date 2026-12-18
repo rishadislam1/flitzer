@@ -14,7 +14,7 @@ import type {
 import { encodeBody, type EncodedBody } from './body'
 import { SessionCookies } from './cookies'
 import { classifyError, EngineError } from './errors'
-import { FileRegistry } from './files'
+import { FileRegistry, type FileStore } from './files'
 import {
   addIfMissing,
   hasHeader,
@@ -36,6 +36,8 @@ export interface EngineOptions {
   /** Trusted certificate authorities. Defaults to Node's list plus the operating system's. */
   ca?: string[]
   previewBytes?: number
+  /** Remembers chosen upload files. In memory unless given. */
+  files?: FileStore
   maxBodyBytes?: number
 }
 
@@ -79,7 +81,7 @@ function toPreview(data: Buffer, truncated: boolean) {
 
 export class HttpEngine {
   private readonly cookies = new SessionCookies()
-  private readonly files = new FileRegistry()
+  private readonly files: FileRegistry
   private readonly bodies: BodyStore
   private readonly running = new Map<string, AbortController>()
   private readonly options: Required<EngineOptions>
@@ -91,6 +93,7 @@ export class HttpEngine {
       maxBodyBytes: 512 * 1024 * 1024,
       ...options,
     } as Required<EngineOptions>
+    this.files = new FileRegistry(options.files)
     this.bodies = new BodyStore(options.bodyDirectory, this.options.previewBytes)
   }
 

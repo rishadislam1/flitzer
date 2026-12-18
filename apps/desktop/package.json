@@ -18,6 +18,7 @@
     "@babel/core": "^7.29.19",
     "@flitzer/contracts": "*",
     "@flitzer/engine": "*",
+    "@flitzer/storage": "*",
     "@rolldown/plugin-babel": "^0.3.2",
     "@tailwindcss/vite": "^4.3.5",
     "@types/babel__core": "^7.20.5",

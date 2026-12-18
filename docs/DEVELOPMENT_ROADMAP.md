@@ -12,10 +12,10 @@ Each phase starts only when the project owner asks for it. Listing a phase does 
 | 1 | Repository and secure desktop shell | 0; D-01, D-15 | npm workspaces, Electron around existing Vite app, hardening, typed IPC skeleton, Vitest, Playwright, CI | Window opens; security tests pass (**done**) |
 | 2 | Design system and layout | 1 | Tailwind, shadcn/ui, Zustand, themes, panels, tabs, shortcuts, UI states | Layout works by keyboard in both themes (**done**) |
 | 3 | Execution engine core | 1 | Engine package, typed IPC, HTTP and HTTPS, cancel, timeouts, redirects, proxy, cookie jar, timings, local test servers | Integration tests over HTTP and HTTPS (**done**) |
-| 4 | Local persistence | 1 | SQLite, migrations, repositories, settings | Migration and CRUD tests |
+| 4 | Local persistence | 1 | SQLite, migrations, repositories, settings | Migration and CRUD tests (**done**) |
 | 5 | Request builder and response viewer | 2, 3 | First usable client, Monaco, params, headers, text bodies | End-to-end: send and read a response (**done**, with form-data, file uploads and Bearer, Basic and API key auth) |
-| 6 | Collections and history | 4, 5 | Tree, save, drafts, examples, history | Data survives restart |
-| 7 | Environments, variables, secrets | 6 | Scopes, substitution, `safeStorage` | No plaintext secret on disk |
+| 6 | Collections and history | 4, 5 | Tree, save, drafts, examples, history | Data survives restart (**done**, except drafts as a separate store and response examples) |
+| 7 | Environments, variables, secrets | 6 | Scopes, substitution, `safeStorage` | No plaintext secret on disk (**done**, except current-versus-initial values and reveal) |
 | 8 | Advanced HTTP and debugging | 7 | Client certificates, cookie and proxy settings UI, HTTP/2, console | Protocol test matrix |
 | 9 | Request authentication | 7, 8 | OAuth 2.0 and JWT (Bearer, Basic and API key arrived in Phase 5) | Tests against a mock identity provider |
 | 10 | Scripting and assertions | 7 | QuickJS sandbox, script editors, `flitzer.*` and `pm.*` | Escape and limit tests |
@@ -60,7 +60,7 @@ Rules: no tests depend on public internet services; every bug fix adds a test; t
 |---|---|---|---|
 | R-01 | Scope is very large for the team | Never ships | Usable client at Phase 5; early release option |
 | R-02 | Script sandbox escape | Code execution on user machine | QuickJS, minimal API, trust prompt, tests |
-| R-03 | Native modules break on Electron upgrades or per platform | Build failures | Keep to `better-sqlite3`; rebuild in CI; repository interface |
+| R-03 | `node:sqlite` is still marked experimental in Node 24 | API changes on an Electron upgrade | All use is inside `packages/storage`, covered by tests |
 | R-04 | Node cannot expose all timing or HTTP details | Weaker debugging | Confirmed in Phase 3 for HTTP/1.1; HTTP/2 to be checked in Phase 8 |
 | R-05 | Postman script compatibility is open-ended | Imports behave differently | Publish supported subset; report unsupported calls |
 | R-06 | Sync conflicts and data loss | Lost team work | Version checks, keep-both, soft delete, two-client tests |
@@ -80,7 +80,7 @@ Rules: no tests depend on public internet services; every bug fix adds a test; t
 | D-01 | Product name and logo | Decided | "Flitzer", with the logo in `assets/` (`com.flitzer.desktop`, packages `@flitzer/*`); rename `PostManAPI` to `Flitzer.*` at Phase 19 | 19 |
 | D-02 | Do pending invitations count toward 5? | Proposed | Yes | 20 |
 | D-03 | Script sandbox | Proposed | QuickJS WebAssembly | 10 |
-| D-04 | SQLite access | Proposed | `better-sqlite3`, plain SQL | 4 |
+| D-04 | SQLite access | Decided | Node's built-in `node:sqlite` with plain SQL: no native module to rebuild | — |
 | D-05 | HTTP transport | Decided | Node `http`/`https`, own CONNECT tunnel, `tough-cookie` for cookie rules; HTTP/1.1 only so far | — |
 | D-06 | Sharing secret values with a team | Open | Do not sync; end-to-end encryption later if required | 21 |
 | D-07 | Who pays for and hosts AI | Open | Bring your own key, plus local models | 24 |

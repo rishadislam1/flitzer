@@ -16,13 +16,13 @@ Requirement text is in [PROJECT_SPECIFICATION.md](PROJECT_SPECIFICATION.md); pha
 | REQ-06 | Cancel request | engine | D | No | 3 | Done |
 | REQ-07 | Response viewer, status/time/size | renderer | D | No | 5 | Done |
 | REQ-08 | Cookies | engine, persistence | D | No | 8 | Partial |
-| REQ-09 | Request history | persistence | D | No | 6 | Planned |
+| REQ-09 | Request history | persistence | D | No | 6 | Done |
 | REQ-10 | Request debugging and timings | engine, renderer | D | No | 8 | Partial |
 | REQ-11 | Response comparison | renderer | D | No | 11 | Planned |
-| ORG-01 | Collections and folders | persistence, renderer | D | No | 6 | Planned |
-| ORG-02 | Local environments | persistence, renderer | D | No | 7 | Planned |
-| ORG-03 | Global and collection variables | engine | D | No | 7 | Planned |
-| ORG-04 | Secure credential and secret storage | secrets | D | No | 7 | Planned |
+| ORG-01 | Collections and folders | persistence, renderer | D | No | 6 | Done |
+| ORG-02 | Local environments | persistence, renderer | D | No | 7 | Done |
+| ORG-03 | Global and collection variables | engine | D | No | 7 | Done |
+| ORG-04 | Secure credential and secret storage | secrets | D | No | 7 | Partial |
 | AUTH-01 | Bearer, Basic, API Key | engine | D | No | 9 | Done |
 | AUTH-02 | OAuth 2.0 | engine, main | D | No | 9 | Planned |
 | AUTH-03 | JWT | engine | D | No | 9 | Planned |

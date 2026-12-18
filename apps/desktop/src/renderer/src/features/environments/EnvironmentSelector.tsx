@@ -7,27 +7,36 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { activeEnvironment, setActiveEnvironment, useLibrary } from '@/store/library'
 
-/** Offers only "No environment" until environments can be created. */
 export function EnvironmentSelector() {
+  const environments = useLibrary((state) => state.environments)
+  const active = useLibrary(activeEnvironment)
+  const label = active?.name ?? 'No environment'
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button aria-label="Environment: No environment" className="min-w-44 justify-between">
+        <Button aria-label={`Environment: ${label}`} className="min-w-44 justify-between">
           <span className="flex items-center gap-1.5">
             <Layers />
-            No environment
+            <span className="max-w-40 truncate">{label}</span>
           </span>
           <ChevronDown className="text-muted" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
-        <DropdownMenuRadioGroup value="none">
+        <DropdownMenuRadioGroup
+          value={active?.id ?? 'none'}
+          onValueChange={(id) => setActiveEnvironment(id === 'none' ? null : id)}
+        >
           <DropdownMenuRadioItem value="none">No environment</DropdownMenuRadioItem>
+          {environments.map((environment) => (
+            <DropdownMenuRadioItem key={environment.id} value={environment.id}>
+              {environment.name}
+            </DropdownMenuRadioItem>
+          ))}
         </DropdownMenuRadioGroup>
-        <p className="border-t px-2 py-2 text-xs leading-5 text-muted">
-          You have no environments yet. Creating them is coming.
-        </p>
       </DropdownMenuContent>
     </DropdownMenu>
   )

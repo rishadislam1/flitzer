@@ -1,3 +1,4 @@
+import { DATA_OPERATIONS } from '../../../packages/contracts/src/channels'
 import { _electron, expect, test, type ElectronApplication, type Page } from '@playwright/test'
 import { mkdtempSync, rmSync } from 'node:fs'
 import os from 'node:os'
@@ -29,18 +30,24 @@ test('opens a window and gets information from the main process over IPC', async
 })
 
 test('gives the renderer no Node.js access and only the typed bridge', async () => {
-  const exposed = await page.evaluate(() => ({
-    require: typeof (window as unknown as { require?: unknown }).require,
-    process: typeof (window as unknown as { process?: unknown }).process,
-    bridge: Object.keys(window.flitzer),
-    functions: Object.values(window.flitzer)
-      .flatMap((group) => Object.keys(group))
-      .sort(),
-  }))
+  const exposed = await page.evaluate(
+    (dataOperations) => ({
+      require: typeof (window as unknown as { require?: unknown }).require,
+      process: typeof (window as unknown as { process?: unknown }).process,
+      bridge: Object.keys(window.flitzer),
+      functions: Object.values(window.flitzer)
+        .flatMap((group) => Object.keys(group))
+        // Storage has one function per operation, compared separately.
+        .filter((name) => !dataOperations.includes(name))
+        .sort(),
+      data: Object.keys(window.flitzer.data),
+    }),
+    [...DATA_OPERATIONS] as string[],
+  )
   expect(exposed).toEqual({
     require: 'undefined',
     process: 'undefined',
-    bridge: ['app', 'http', 'files', 'cookies'],
+    bridge: ['app', 'http', 'files', 'data', 'cookies'],
     functions: [
       'cancel',
       'clear',
@@ -52,6 +59,7 @@ test('gives the renderer no Node.js access and only the typed bridge', async () 
       'readBody',
       'reportError',
     ],
+    data: [...DATA_OPERATIONS],
   })
 })
 
@@ -141,6 +149,8 @@ test('resizes panels, switches theme and uses the palette without CSP violations
   await expect(page.getByText('Response beside')).toBeVisible()
 
   await page.keyboard.press('Control+w')
+  // The tab has a typed URL, so closing it asks first.
+  await page.getByRole('button', { name: 'Discard' }).click()
   await expect(page.getByText('Send your first request')).toBeVisible()
   expect(app.windows()).toHaveLength(1)
 

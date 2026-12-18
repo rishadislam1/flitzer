@@ -1,13 +1,16 @@
 import { IPC_EVENTS } from '@flitzer/contracts'
 import { HttpEngine } from '@flitzer/engine'
+import type { Storage } from '@flitzer/storage'
 import { app, dialog, type BrowserWindow } from 'electron'
 import path from 'node:path'
 import { loadConfig } from './config'
 import { hardenApp, hardenSession } from './hardening'
+import { fileDialogs } from './dialogs'
 import { createHandlers } from './ipc/handlers'
 import { registerIpc } from './ipc/register'
 import { createLogger } from './logger'
 import { installMenu } from './menu'
+import { openAppStorage } from './storage'
 import { registerAppScheme, serveRenderer } from './protocol'
 import { createMainWindow } from './window'
 
@@ -58,10 +61,24 @@ function start(): void {
     .then(() => {
       hardenSession(config)
       installMenu()
+      let storage: Storage
+      try {
+        storage = openAppStorage(app.getPath('userData'))
+      } catch (error) {
+        // Leave the file exactly as it is: it may be recoverable.
+        logger.error('Could not open the database', error)
+        dialog.showErrorBox(
+          'Flitzer could not open your data',
+          `${error instanceof Error ? error.message : ''}\n\nNothing was changed. Your data is in ${app.getPath('userData')}`,
+        )
+        app.exit(1)
+        return
+      }
       // Response bodies are temporary: clear leftovers now and again on exit.
       const engine = new HttpEngine({
         bodyDirectory: path.join(app.getPath('userData'), 'response-bodies'),
         userAgent: `Flitzer/${app.getVersion()}`,
+        files: storage.files,
       })
       void engine.dispose()
       let disposed = false
@@ -72,7 +89,10 @@ function start(): void {
         engine
           .dispose()
           .catch((error) => logger.error('Could not remove response bodies', error))
-          .finally(() => app.quit())
+          .finally(() => {
+            storage.close()
+            app.quit()
+          })
       })
       if (!config.devServerUrl) serveRenderer(path.join(import.meta.dirname, '../renderer'))
       registerIpc({
@@ -80,15 +100,10 @@ function start(): void {
           config,
           logger,
           engine,
+          storage,
+          dialogs: fileDialogs(() => mainWindow),
           sendProgress: (progress) =>
             mainWindow?.webContents.send(IPC_EVENTS.requestProgress, progress),
-          chooseFile: async () => {
-            const options = { properties: ['openFile' as const] }
-            const result = mainWindow
-              ? await dialog.showOpenDialog(mainWindow, options)
-              : await dialog.showOpenDialog(options)
-            return result.canceled ? undefined : result.filePaths[0]
-          },
         }),
         getWindow: () => mainWindow,
         config,

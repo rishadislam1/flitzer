@@ -56,7 +56,7 @@ describe('application shell', () => {
     expect((await screen.findByRole('alert')).textContent).toBe('Nope')
   })
 
-  it('opens, edits, sends and closes a request with the keyboard', () => {
+  it('opens, edits, sends and closes a request with the keyboard', async () => {
     render(<App />)
     press('t')
     fireEvent.change(screen.getByLabelText('Request URL'), {
@@ -64,9 +64,11 @@ describe('application shell', () => {
     })
     expect(screen.getByRole('tab', { name: /example\.test/ })).toBeDefined()
     fireEvent.click(screen.getByRole('button', { name: 'Send' }))
-    expect(screen.getByText('Waiting for the response…')).toBeDefined()
+    expect(await screen.findByText('Waiting for the response…')).toBeDefined()
+    // A tab with typed content asks before it is closed.
     press('w')
-    expect(screen.getByText('Send your first request')).toBeDefined()
+    fireEvent.click(await screen.findByRole('button', { name: 'Discard' }))
+    expect(await screen.findByText('Send your first request')).toBeDefined()
   })
 
   it('counts enabled headers on the Headers tab', () => {

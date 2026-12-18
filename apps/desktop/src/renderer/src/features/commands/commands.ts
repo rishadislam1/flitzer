@@ -2,6 +2,7 @@
  * Every app action in one registry. The keyboard handler and the command palette both read it,
  * so a new feature adds one entry here to get a shortcut and a palette item.
  */
+import { requestCloseTab, saveRequest } from '@/features/collections/actions'
 import { useUiStore, type ThemePreference } from '@/store/ui'
 import { useWorkspaceStore } from '@/store/workspace'
 
@@ -37,8 +38,8 @@ export const COMMANDS: Command[] = [
     title: 'Close tab',
     shortcut: 'mod+w',
     run: () => {
-      const { activeTabId, closeTab } = workspace()
-      if (activeTabId) closeTab(activeTabId)
+      const { activeTabId } = workspace()
+      if (activeTabId) void requestCloseTab(activeTabId)
     },
   },
   { id: 'tab.next', title: 'Next tab', shortcut: 'ctrl+tab', run: () => workspace().cycleTab(1) },
@@ -59,6 +60,16 @@ export const COMMANDS: Command[] = [
     title: 'Send request',
     shortcut: 'mod+enter',
     run: () => document.getElementById(SEND_BUTTON_ID)?.click(),
+  },
+  {
+    id: 'request.save',
+    title: 'Save request',
+    shortcut: 'mod+s',
+    run: () => {
+      const { tabs, activeTabId } = workspace()
+      const draft = tabs.find((tab) => tab.id === activeTabId)
+      if (draft) void saveRequest(draft)
+    },
   },
   {
     id: 'view.sidebar',

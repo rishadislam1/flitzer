@@ -1,5 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { tabTitle, useWorkspaceStore } from './workspace'
+import {
+  createDraft,
+  definitionOf,
+  isDirty,
+  snapshot,
+  tabTitle,
+  useWorkspaceStore,
+} from './workspace'
 
 const state = () => useWorkspaceStore.getState()
 const ids = () => state().tabs.map((tab) => tab.id)
@@ -53,5 +60,15 @@ describe('workspace store', () => {
     state().newTab()
     state().updateTab(ids()[0]!, { method: 'POST' })
     expect(state().tabs.map((tab) => tab.method)).toEqual(['POST', 'GET'])
+  })
+})
+
+describe('unsaved changes', () => {
+  it('ignores a blank tab and key order, and notices edits', () => {
+    const draft = createDraft()
+    expect(isDirty(draft)).toBe(false)
+    expect(isDirty({ ...draft, url: 'x' })).toBe(true)
+    const { auth, ...rest } = definitionOf({ ...draft, url: 'x' })
+    expect(isDirty({ ...draft, url: 'x', saved: snapshot({ ...rest, auth }) })).toBe(false)
   })
 })

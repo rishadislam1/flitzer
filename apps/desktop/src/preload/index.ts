@@ -1,6 +1,14 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import type { FlitzerApi } from '@flitzer/contracts'
-import { IPC_CHANNELS, IPC_EVENTS } from '@flitzer/contracts/channels'
+import { DATA_OPERATIONS, dataChannel, IPC_CHANNELS, IPC_EVENTS } from '@flitzer/contracts/channels'
+
+// One function per storage operation, from the fixed list.
+const data = Object.fromEntries(
+  DATA_OPERATIONS.map((operation) => [
+    operation,
+    (request: unknown) => ipcRenderer.invoke(dataChannel(operation), request),
+  ]),
+) as FlitzerApi['data']
 
 // A fixed list of functions. Never expose ipcRenderer or a generic "send any channel" helper.
 const api: FlitzerApi = {
@@ -26,6 +34,7 @@ const api: FlitzerApi = {
   files: {
     pick: () => ipcRenderer.invoke(IPC_CHANNELS.pickFile),
   },
+  data,
   cookies: {
     list: () => ipcRenderer.invoke(IPC_CHANNELS.listCookies),
     clear: () => ipcRenderer.invoke(IPC_CHANNELS.clearCookies),

@@ -44,3 +44,15 @@ export function DropdownMenuRadioItem({
     </Menu.RadioItem>
   )
 }
+
+export function DropdownMenuItem({ className, ...props }: ComponentProps<typeof Menu.Item>) {
+  return (
+    <Menu.Item
+      className={cn(
+        'flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-xs outline-none data-disabled:opacity-40 data-highlighted:bg-elevated [&_svg]:size-3.5',
+        className,
+      )}
+      {...props}
+    />
+  )
+}

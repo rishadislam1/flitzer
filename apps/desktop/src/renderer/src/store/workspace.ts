@@ -1,5 +1,5 @@
-/** Open request tabs. In memory only: saving and drafts arrive with persistence. */
-import type { FileRef } from '@flitzer/contracts'
+/** Open request tabs. `session.ts` keeps them across restarts. */
+import type { KeyValueRow, RequestDefinition } from '@flitzer/contracts'
 import { create } from 'zustand'
 
 export const HTTP_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'] as const
@@ -34,67 +34,60 @@ export const BODY_TYPES = {
 } as const
 export type BodyType = keyof typeof BODY_TYPES
 
-export interface KeyValueRow {
-  id: string
-  enabled: boolean
-  key: string
-  value: string
-  /** Form-data only: this row uploads a file instead of the typed value. */
-  kind?: 'text' | 'file'
-  file?: FileRef
-}
+export type { KeyValueRow }
 
-export interface RequestDraft {
+export interface RequestDraft extends RequestDefinition {
   id: string
-  method: HttpMethod
-  url: string
   section: RequestSection
-  params: KeyValueRow[]
-  headers: KeyValueRow[]
-  auth: {
-    type: AuthType
-    token: string
-    username: string
-    password: string
-    keyName: string
-    keyValue: string
-    keyIn: 'header' | 'query'
-  }
-  body: {
-    type: BodyType
-    text: string
-    /** URL-encoded fields. */
-    fields: KeyValueRow[]
-    /** Form-data fields. */
-    parts: KeyValueRow[]
-    file?: FileRef
-  }
-  scripts: { preRequest: string; postResponse: string }
-  settings: { timeoutMs: number; followRedirects: boolean; verifyTls: boolean }
+  /** The saved request this tab edits, if it has been saved. */
+  savedId?: string
+  /** Snapshot of the definition as last saved or opened; absent for a blank tab. */
+  saved?: string
 }
 
-export function createDraft(): RequestDraft {
-  return {
-    id: crypto.randomUUID(),
-    method: 'GET',
-    url: '',
-    section: 'params',
-    params: [],
-    headers: [],
-    auth: {
-      type: 'none',
-      token: '',
-      username: '',
-      password: '',
-      keyName: '',
-      keyValue: '',
-      keyIn: 'header',
-    },
-    body: { type: 'none', text: '', fields: [], parts: [] },
-    scripts: { preRequest: '', postResponse: '' },
-    settings: { timeoutMs: 30_000, followRedirects: true, verifyTls: true },
-  }
+const emptyDefinition = (): RequestDefinition => ({
+  method: 'GET',
+  url: '',
+  params: [],
+  headers: [],
+  auth: {
+    type: 'none',
+    token: '',
+    username: '',
+    password: '',
+    keyName: '',
+    keyValue: '',
+    keyIn: 'header',
+  },
+  body: { type: 'none', text: '', fields: [], parts: [] },
+  scripts: { preRequest: '', postResponse: '' },
+  settings: { timeoutMs: 30_000, followRedirects: true, verifyTls: true },
+})
+
+export function createDraft(definition = emptyDefinition()): RequestDraft {
+  return { ...definition, id: crypto.randomUUID(), section: 'params' }
 }
+
+/** The part of a draft that gets saved. */
+export function definitionOf(draft: RequestDraft): RequestDefinition {
+  const { method, url, params, headers, auth, body, scripts, settings } = draft
+  return { method, url, params, headers, auth, body, scripts, settings }
+}
+
+/** Stable text of a definition: key order and absent-versus-undefined do not matter. */
+export function snapshot(definition: RequestDefinition): string {
+  return JSON.stringify(definition, (_key, value: unknown) =>
+    value && typeof value === 'object' && !Array.isArray(value)
+      ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => a.localeCompare(b)))
+      : value,
+  )
+}
+
+const BLANK = snapshot(emptyDefinition())
+
+/** True when closing the tab would lose something the user typed. */
+export const isDirty = (draft: RequestDraft) =>
+  snapshot(definitionOf(draft)) !== (draft.saved ?? BLANK)
 
 export function tabTitle(draft: RequestDraft): string {
   return draft.url.trim() || 'Untitled request'
@@ -104,6 +97,7 @@ interface WorkspaceState {
   tabs: RequestDraft[]
   activeTabId: string | undefined
   newTab: () => void
+  openDraft: (draft: RequestDraft) => void
   closeTab: (id: string) => void
   selectTab: (id: string) => void
   /** Moves by `step` tabs, wrapping around. */
@@ -119,6 +113,7 @@ export const useWorkspaceStore = create<WorkspaceState>()((set) => ({
       const draft = createDraft()
       return { tabs: [...state.tabs, draft], activeTabId: draft.id }
     }),
+  openDraft: (draft) => set((state) => ({ tabs: [...state.tabs, draft], activeTabId: draft.id })),
   closeTab: (id) =>
     set((state) => {
       const index = state.tabs.findIndex((tab) => tab.id === id)

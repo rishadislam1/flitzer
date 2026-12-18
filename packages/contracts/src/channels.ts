@@ -10,6 +10,33 @@ export const IPC_CHANNELS = {
   clearCookies: 'cookies:clear',
 } as const
 
+/** Local storage operations, each exposed on its own channel. A fixed list, never open-ended. */
+export const DATA_OPERATIONS = [
+  'load',
+  'getSetting',
+  'setSetting',
+  'createNode',
+  'renameNode',
+  'deleteNode',
+  'duplicateNode',
+  'moveNode',
+  'getRequest',
+  'saveRequest',
+  'getVariables',
+  'saveVariables',
+  'saveGlobals',
+  'saveEnvironment',
+  'deleteEnvironment',
+  'addHistory',
+  'listHistory',
+  'getHistory',
+  'deleteHistory',
+  'exportCollection',
+  'importCollection',
+] as const
+export type DataOperation = (typeof DATA_OPERATIONS)[number]
+export const dataChannel = <K extends DataOperation>(operation: K) => `data:${operation}` as const
+
 /** Messages sent from the main process to the page. */
 export const IPC_EVENTS = {
   requestProgress: 'http:progress',

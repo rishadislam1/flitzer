@@ -41,5 +41,12 @@ export default defineConfig([
       'The engine must run the same in the desktop, a CLI and a server.',
     ),
   },
+  {
+    files: ['packages/storage/src/**/*.ts'],
+    rules: restrict(
+      ['electron', 'react', '**/apps/**', '@flitzer/desktop*', '@flitzer/engine*'],
+      'Storage takes its cipher from the caller and knows nothing about the app.',
+    ),
+  },
   prettier,
 ])
