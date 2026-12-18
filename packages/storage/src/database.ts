@@ -56,6 +56,23 @@ export const MIGRATIONS: string[] = [
     content      BLOB NOT NULL
   );
   `,
+  `
+  CREATE TABLE sync_workspaces (
+    id      TEXT PRIMARY KEY,
+    details BLOB NOT NULL,
+    cursor  INTEGER NOT NULL DEFAULT 0
+  );
+  CREATE TABLE sync_links (
+    workspace_id TEXT NOT NULL,
+    item_id      TEXT NOT NULL,
+    kind         TEXT NOT NULL,
+    version      INTEGER NOT NULL,
+    base         BLOB,
+    conflict     BLOB,
+    problem      TEXT,
+    PRIMARY KEY (workspace_id, item_id)
+  );
+  `,
 ]
 
 export function transaction<T>(db: DatabaseSync, work: () => T): T {

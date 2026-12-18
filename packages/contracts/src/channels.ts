@@ -58,10 +58,34 @@ export const DATA_OPERATIONS = [
 export type DataOperation = (typeof DATA_OPERATIONS)[number]
 export const dataChannel = <K extends DataOperation>(operation: K) => `data:${operation}` as const
 
+/** The optional cloud account. A fixed list, like the storage operations. */
+export const CLOUD_OPERATIONS = [
+  'state',
+  'signIn',
+  'register',
+  'signOut',
+  'sync',
+  'createWorkspace',
+  'invite',
+  'accept',
+  'members',
+  'changeRole',
+  'removeMember',
+  'revokeInvitation',
+  'share',
+  'resolve',
+  'versions',
+  'restore',
+  'activity',
+] as const
+export const cloudChannel = <K extends (typeof CLOUD_OPERATIONS)[number]>(operation: K) =>
+  `cloud:${operation}` as const
+
 /** Messages sent from the main process to the page. */
 export const IPC_EVENTS = {
   requestProgress: 'http:progress',
   connectionEvents: 'connection:events',
+  cloudState: 'cloud:changed',
 } as const
 
 export type IpcChannel = (typeof IPC_CHANNELS)[keyof typeof IPC_CHANNELS]

@@ -1,0 +1,376 @@
+/**
+ * The optional cloud account as the app uses it. Synchronization runs on a timer, after local
+ * changes and when the server says something changed; the notification is only a hint, so a
+ * missed one costs nothing but time.
+ */
+import os from 'node:os'
+import type {
+  CloudOperation,
+  CloudRequest,
+  CloudResponse,
+  CloudState,
+  CloudWorkspace,
+} from '@flitzer/contracts'
+import type { Link, ServerCopy, SharedCopy, Storage } from '@flitzer/storage'
+import { CloudClient, CloudError, type Session } from './api'
+import { resolve, restore, share, syncWorkspace, type SyncApi } from './engine'
+import { toShared } from './shared'
+
+const INTERVAL = 20_000
+const SOON = 1_500
+
+export type CloudHandlers = {
+  [K in CloudOperation]: (request: CloudRequest<K>) => Promise<CloudResponse<K>>
+}
+
+interface ServerWorkspace {
+  id: string
+  name: string
+  role: CloudWorkspace['role']
+  permissions: string[]
+  seatsUsed: number
+}
+
+export function createCloudService(options: {
+  storage: Storage
+  publish: (state: CloudState) => void
+  logError: (message: string, error: unknown) => void
+  fetch?: typeof fetch
+}) {
+  const { storage, publish, logError } = options
+  const { sync, settings } = storage
+  const client = new CloudClient(
+    settings.get<Session>('cloudSession'),
+    (session) => void settings.set('cloudSession', session),
+    options.fetch,
+  )
+
+  let status: CloudState['status'] = client.account ? 'idle' : 'signedOut'
+  let message = ''
+  let lastSyncAt: string | null = null
+  let live = false
+  let revision = 0
+  let stopListening: (() => void) | undefined
+  let interval: NodeJS.Timeout | undefined
+  let soon: NodeJS.Timeout | undefined
+  let queue: Promise<unknown> = Promise.resolve()
+
+  /** One thing at a time: a sync never overlaps another or a change of account. */
+  function exclusive<T>(work: () => Promise<T>): Promise<T> {
+    const result = queue.then(work)
+    queue = result.catch(() => {})
+    return result
+  }
+
+  const api: SyncApi = {
+    pull: (id, since) => client.request('GET', `/workspaces/${id}/sync?since=${since}`),
+    push: (id, changes) => client.request('POST', `/workspaces/${id}/sync`, { changes }),
+  }
+
+  function readable(copy: SharedCopy | ServerCopy | null | undefined): string | null {
+    if (!copy || ('deleted' in copy && copy.deleted)) return null
+    let content: unknown = copy.content
+    try {
+      content = JSON.parse(copy.content)
+    } catch {
+      // Shown as it is.
+    }
+    return JSON.stringify({ name: copy.name, ...(content as object) }, null, 2)
+  }
+
+  function issues(links: Link[]): CloudState['issues'] {
+    const disputed = new Set(links.filter((l) => l.conflict).map((l) => l.itemId))
+    return links.flatMap((link) => {
+      if (!link.conflict && !link.problem) return []
+      // Inside a disputed folder, the folder stands for all of it.
+      const parent = (link.base ?? link.conflict)?.parentId
+      if (link.conflict && parent && disputed.has(parent)) return []
+      const record = sync.get(link.itemId, link.kind)
+      let mine: SharedCopy | null = null
+      try {
+        mine = record ? toShared(record) : null
+      } catch {
+        // Unreadable content is reported without a preview.
+      }
+      return [
+        {
+          workspaceId: link.workspaceId,
+          itemId: link.itemId,
+          kind: link.kind,
+          name: record?.name ?? link.conflict?.name ?? link.base?.name ?? 'Unnamed',
+          type: link.conflict ? ('conflict' as const) : ('refused' as const),
+          reason: link.problem ?? '',
+          mine: readable(mine),
+          theirs: readable(link.conflict ?? link.base),
+        },
+      ]
+    })
+  }
+
+  function state(): CloudState {
+    const account = client.account
+    const links = account ? sync.links() : []
+    return {
+      account: account && {
+        serverUrl: account.serverUrl,
+        email: account.email,
+        name: account.name,
+      },
+      status: account ? status : 'signedOut',
+      message,
+      lastSyncAt,
+      live,
+      workspaces: account
+        ? sync.workspaces().map(({ cursor: _cursor, ...workspace }) => workspace)
+        : [],
+      shared: Object.fromEntries(
+        links
+          .filter((l) => l.kind === 'collection' || l.kind === 'environment')
+          .map((l) => [l.itemId, l.workspaceId]),
+      ),
+      issues: issues(links),
+      revision,
+    }
+  }
+
+  const announce = () => publish(state())
+
+  async function refreshWorkspaces(): Promise<void> {
+    const list = await client.request<ServerWorkspace[]>('GET', '/workspaces')
+    sync.saveWorkspaces(
+      list.map((w) => ({
+        id: w.id,
+        name: w.name,
+        role: w.role,
+        seatsUsed: w.seatsUsed,
+        canEditCollections: w.permissions.includes('manageCollections'),
+        canEditEnvironments: w.permissions.includes('manageEnvironments'),
+      })),
+    )
+  }
+
+  function fail(error: unknown) {
+    if (error instanceof CloudError) {
+      status = error.status === 0 ? 'offline' : 'error'
+      message = error.message
+      if (!client.account) disconnect()
+    } else {
+      status = 'error'
+      message = 'Synchronization failed. Details are in the log.'
+      logError('Synchronization failed', error)
+    }
+  }
+
+  async function syncNow(): Promise<void> {
+    if (!client.account) return
+    status = 'syncing'
+    announce()
+    try {
+      await refreshWorkspaces()
+      let changed = false
+      for (const workspace of sync.workspaces()) {
+        changed = (await syncWorkspace(storage, api, workspace.id)) || changed
+      }
+      if (changed) revision++
+      status = 'idle'
+      message = ''
+      lastSyncAt = new Date().toISOString()
+    } catch (error) {
+      fail(error)
+    }
+    announce()
+  }
+
+  const request = () => void exclusive(syncNow)
+
+  function connect() {
+    disconnect()
+    if (!client.account) return
+    interval = setInterval(request, INTERVAL)
+    stopListening = client.listen(
+      () => schedule(200),
+      (connected) => {
+        if (connected === live) return
+        live = connected
+        // Whatever happened while disconnected is fetched now.
+        if (connected) schedule(0)
+        announce()
+      },
+    )
+  }
+
+  function disconnect() {
+    stopListening?.()
+    stopListening = undefined
+    clearInterval(interval)
+    live = false
+  }
+
+  function schedule(delay = SOON) {
+    if (!client.account) return
+    clearTimeout(soon)
+    soon = setTimeout(request, delay)
+  }
+
+  async function signIn(serverUrl: string, email: string, password: string) {
+    const before = settings.get<string>('cloudOwner')
+    await client.signIn(serverUrl, email, password, os.hostname().slice(0, 100))
+    const owner = `${client.account!.serverUrl} ${client.account!.userId}`
+    // What one account shared says nothing about another's: keep the data, drop the links.
+    if (before !== owner) sync.clear()
+    settings.set('cloudOwner', owner)
+    connect()
+    await syncNow()
+    return state()
+  }
+
+  const workspacePath = (id: string) => `/workspaces/${id}`
+  const synced = async () => {
+    await syncNow()
+    return state()
+  }
+
+  const handlers: CloudHandlers = {
+    state: async () => state(),
+    signIn: ({ serverUrl, email, password }) => exclusive(() => signIn(serverUrl, email, password)),
+    register: ({ serverUrl, email, password, displayName }) =>
+      exclusive(async () => {
+        await client.register(serverUrl, { email, password, displayName })
+        return signIn(serverUrl, email, password)
+      }),
+    signOut: () =>
+      exclusive(async () => {
+        disconnect()
+        await client.signOut()
+        message = ''
+        lastSyncAt = null
+        announce()
+        return state()
+      }),
+    sync: () => exclusive(synced),
+    createWorkspace: ({ name }) =>
+      exclusive(async () => {
+        await client.request('POST', '/workspaces', { name })
+        return synced()
+      }),
+    invite: async ({ workspaceId, email, role }) => {
+      const made = await client.request<{ token: string; invitation: { expiresAt: string } }>(
+        'POST',
+        `${workspacePath(workspaceId)}/invitations`,
+        { email, role },
+      )
+      return { token: made.token, expiresAt: made.invitation.expiresAt }
+    },
+    accept: ({ token }) =>
+      exclusive(async () => {
+        await client.request('POST', '/invitations/accept', { token })
+        return synced()
+      }),
+    members: async ({ workspaceId }) => {
+      const path = workspacePath(workspaceId)
+      const members = await client.request<
+        { userId: string; email: string; displayName: string; role: CloudWorkspace['role'] }[]
+      >('GET', `${path}/members`)
+      const owner = sync.workspaces().find((w) => w.id === workspaceId)?.role === 'owner'
+      const invitations = owner
+        ? await client.request<{ id: string; email: string; role: CloudWorkspace['role'] }[]>(
+            'GET',
+            `${path}/invitations`,
+          )
+        : []
+      return {
+        members: members.map((m) => ({
+          userId: m.userId,
+          email: m.email,
+          name: m.displayName,
+          role: m.role,
+          self: m.userId === client.account?.userId,
+        })),
+        invitations: invitations.map(({ id, email, role }) => ({ id, email, role })),
+      }
+    },
+    changeRole: async ({ workspaceId, userId, role }) => {
+      await client.request('PUT', `${workspacePath(workspaceId)}/members/${userId}`, { role })
+      return undefined
+    },
+    removeMember: ({ workspaceId, userId }) =>
+      exclusive(async () => {
+        await client.request('DELETE', `${workspacePath(workspaceId)}/members/${userId}`)
+        return synced()
+      }),
+    revokeInvitation: async ({ workspaceId, invitationId }) => {
+      await client.request('DELETE', `${workspacePath(workspaceId)}/invitations/${invitationId}`)
+      return undefined
+    },
+    share: ({ workspaceId, kind, id }) =>
+      exclusive(async () => {
+        share(storage, workspaceId, kind, id)
+        return synced()
+      }),
+    resolve: ({ workspaceId, itemId, choice }) =>
+      exclusive(async () => {
+        resolve(storage, workspaceId, itemId, choice)
+        revision++
+        return synced()
+      }),
+    versions: async ({ workspaceId, itemId }) => {
+      const list = await client.request<
+        {
+          version: number
+          name: string
+          changedByName: string
+          at: string
+          deleted: boolean
+          content: string
+        }[]
+      >('GET', `${workspacePath(workspaceId)}/items/${itemId}/versions`)
+      return list.map(({ version, name, changedByName, at, deleted, content }) => ({
+        version,
+        name,
+        by: changedByName,
+        at,
+        deleted,
+        content,
+      }))
+    },
+    restore: ({ workspaceId, itemId, version }) =>
+      exclusive(async () => {
+        const list = await client.request<{ version: number; name: string; content: string }[]>(
+          'GET',
+          `${workspacePath(workspaceId)}/items/${itemId}/versions`,
+        )
+        const found = list.find((v) => v.version === version)
+        if (!found) throw new CloudError('That version is no longer kept.')
+        restore(storage, workspaceId, itemId, found)
+        revision++
+        return synced()
+      }),
+    activity: async ({ workspaceId }) => {
+      const list = await client.request<
+        { at: string; action: string; userName: string; itemName: string | null }[]
+      >('GET', `${workspacePath(workspaceId)}/activity`)
+      return list.map(({ at, action, userName, itemName }) => ({
+        at,
+        action,
+        by: userName,
+        item: itemName,
+      }))
+    },
+  }
+
+  return {
+    handlers,
+    state,
+    schedule,
+    start() {
+      connect()
+      schedule(0)
+    },
+    dispose() {
+      disconnect()
+      clearTimeout(soon)
+    },
+  }
+}
+
+export type CloudService = ReturnType<typeof createCloudService>

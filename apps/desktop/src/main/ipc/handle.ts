@@ -31,7 +31,10 @@ export function createInvoker(handlers: IpcHandlers, logger: Logger) {
     } catch (error) {
       logger.error(`IPC handler failed on ${channel}`, error)
       // Storage errors are written for the user; anything else stays private.
-      if (error instanceof Error && ['StorageError', 'ProtocolError'].includes(error.name)) {
+      if (
+        error instanceof Error &&
+        ['StorageError', 'ProtocolError', 'CloudError'].includes(error.name)
+      ) {
         return { ok: false, error: { code: 'INTERNAL', message: error.message } }
       }
       return { ok: false, error: { code: 'INTERNAL', message: 'Something went wrong' } }
