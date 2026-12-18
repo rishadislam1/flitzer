@@ -2,16 +2,20 @@ import { Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import type { KeyValueRow } from '@/store/workspace'
+import { FilePicker } from './FilePicker'
 
 export function KeyValueEditor({
   label,
   rows,
   onChange,
+  files = false,
 }: {
   /** Singular noun, such as "header". */
   label: string
   rows: KeyValueRow[]
   onChange: (rows: KeyValueRow[]) => void
+  /** Lets each row carry a file instead of text. */
+  files?: boolean
 }) {
   const update = (id: string, patch: Partial<KeyValueRow>) =>
     onChange(rows.map((row) => (row.id === id ? { ...row, ...patch } : row)))
@@ -37,13 +41,32 @@ export function KeyValueEditor({
             value={row.key}
             onChange={(event) => update(row.id, { key: event.target.value })}
           />
-          <Input
-            aria-label={`${label} ${index + 1} value`}
-            placeholder="Value"
-            className="font-mono text-xs"
-            value={row.value}
-            onChange={(event) => update(row.id, { value: event.target.value })}
-          />
+          {files && (
+            <select
+              aria-label={`${label} ${index + 1} type`}
+              className="h-8 rounded-md border bg-background px-1.5 text-xs"
+              value={row.kind ?? 'text'}
+              onChange={(event) => update(row.id, { kind: event.target.value as 'text' | 'file' })}
+            >
+              <option value="text">Text</option>
+              <option value="file">File</option>
+            </select>
+          )}
+          {files && row.kind === 'file' ? (
+            <FilePicker
+              label={`Choose file for ${label} ${index + 1}`}
+              file={row.file}
+              onPick={(file) => update(row.id, { file })}
+            />
+          ) : (
+            <Input
+              aria-label={`${label} ${index + 1} value`}
+              placeholder="Value"
+              className="font-mono text-xs"
+              value={row.value}
+              onChange={(event) => update(row.id, { value: event.target.value })}
+            />
+          )}
           <Button
             variant="ghost"
             size="icon"

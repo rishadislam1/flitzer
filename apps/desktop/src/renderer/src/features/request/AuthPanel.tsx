@@ -2,7 +2,7 @@ import { Input } from '@/components/ui/input'
 import { AUTH_TYPES, useWorkspaceStore, type RequestDraft } from '@/store/workspace'
 import { Choice } from './Choice'
 
-type Field = Exclude<keyof RequestDraft['auth'], 'type'>
+type Field = Exclude<keyof RequestDraft['auth'], 'type' | 'keyIn'>
 
 const FIELDS: Record<RequestDraft['auth']['type'], [Field, string, boolean][]> = {
   none: [],
@@ -43,6 +43,15 @@ export function AuthPanel({ draft }: { draft: RequestDraft }) {
           />
         </label>
       ))}
+      {draft.auth.type === 'apikey' && (
+        <Choice
+          name={`key-in-${draft.id}`}
+          label="Send the key in"
+          options={{ header: 'Header', query: 'Query parameter' }}
+          value={draft.auth.keyIn}
+          onChange={(keyIn) => set({ keyIn })}
+        />
+      )}
       {draft.auth.type === 'none' && (
         <p className="text-xs text-muted">This request is sent without authorization.</p>
       )}

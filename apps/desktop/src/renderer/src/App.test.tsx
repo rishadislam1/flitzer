@@ -18,8 +18,12 @@ const info = {
 
 function stubFlitzer(getInfo: FlitzerApi['app']['getInfo']) {
   const reportError = vi.fn(async () => ({ ok: true as const, data: undefined }))
-  // The shell uses only the app section of the bridge.
-  window.flitzer = { app: { getInfo, reportError } } as Partial<FlitzerApi> as FlitzerApi
+  const http = {
+    onProgress: () => () => {},
+    execute: () => new Promise(() => {}),
+    cancel: async () => ({ ok: true, data: { cancelled: true } }),
+  }
+  window.flitzer = { app: { getInfo, reportError }, http } as unknown as FlitzerApi
   return reportError
 }
 
@@ -60,7 +64,7 @@ describe('application shell', () => {
     })
     expect(screen.getByRole('tab', { name: /example\.test/ })).toBeDefined()
     fireEvent.click(screen.getByRole('button', { name: 'Send' }))
-    expect(screen.getByText('Sending is not available yet')).toBeDefined()
+    expect(screen.getByText('Waiting for the response…')).toBeDefined()
     press('w')
     expect(screen.getByText('Send your first request')).toBeDefined()
   })

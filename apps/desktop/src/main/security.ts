@@ -8,7 +8,8 @@ export const APP_ORIGIN = `${APP_SCHEME}://${APP_HOST}`
 export const PRODUCTION_CSP = [
   "default-src 'none'",
   "script-src 'self'",
-  "style-src 'self'",
+  // Monaco creates style elements and style attributes at runtime. Scripts stay locked down.
+  "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   "font-src 'self'",
   "connect-src 'self'",

@@ -1,11 +1,21 @@
-import { SendHorizontal } from 'lucide-react'
+import { SendHorizontal, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { SEND_BUTTON_ID, URL_INPUT_ID } from '@/features/commands/commands'
 import { useWorkspaceStore, type RequestDraft } from '@/store/workspace'
 import { MethodSelector } from './MethodSelector'
 
-export function RequestBar({ draft, onSend }: { draft: RequestDraft; onSend: () => void }) {
+export function RequestBar({
+  draft,
+  sending,
+  onSend,
+  onCancel,
+}: {
+  draft: RequestDraft
+  sending: boolean
+  onSend: () => void
+  onCancel: () => void
+}) {
   const updateTab = useWorkspaceStore((state) => state.updateTab)
 
   return (
@@ -25,10 +35,18 @@ export function RequestBar({ draft, onSend }: { draft: RequestDraft; onSend: () 
         onChange={(event) => updateTab(draft.id, { url: event.target.value })}
         className="h-9 font-mono text-xs"
       />
-      <Button id={SEND_BUTTON_ID} type="submit" variant="primary" size="md">
-        <SendHorizontal />
-        Send
-      </Button>
+      {sending ? (
+        // Its own key: reusing the Send button would submit the form on the click that cancels.
+        <Button key="cancel" variant="outline" size="md" onClick={onCancel}>
+          <X />
+          Cancel
+        </Button>
+      ) : (
+        <Button key="send" id={SEND_BUTTON_ID} type="submit" variant="primary" size="md">
+          <SendHorizontal />
+          Send
+        </Button>
+      )}
     </form>
   )
 }

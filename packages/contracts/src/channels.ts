@@ -5,6 +5,7 @@ export const IPC_CHANNELS = {
   executeRequest: 'http:execute',
   cancelRequest: 'http:cancel',
   readResponseBody: 'http:read-body',
+  pickFile: 'files:pick',
   listCookies: 'cookies:list',
   clearCookies: 'cookies:clear',
 } as const

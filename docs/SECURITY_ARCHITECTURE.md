@@ -27,7 +27,7 @@ Flitzer is allowed to call localhost and private addresses from the desktop: tha
 
 - `contextIsolation: true`, `sandbox: true`, `nodeIntegration: false` (also in workers and subframes), `webSecurity: true`, no `remote` module.
 - Renderer loaded from a custom `app://` protocol, not `file://`.
-- Strict CSP in packaged builds: `default-src 'none'` with `'self'` for scripts, styles and connections; no `unsafe-inline` or `unsafe-eval`; no remote scripts. The development server gets a looser policy for hot reload. Monaco is bundled locally.
+- Strict CSP in packaged builds: `default-src 'none'`, `'self'` for scripts and connections, and no `unsafe-eval`. Styles also allow `'unsafe-inline'`, because Monaco creates them at runtime; this weakens protection against injected CSS, not injected script. No remote scripts. The development server gets a looser policy for hot reload. Monaco is bundled locally.
 - Block navigation and new windows; open external links in the system browser after allowing only `https`/`http`.
 - Deny all permission requests (camera, geolocation and so on).
 - Electron fuses: disable `RunAsNode`, Node CLI inspect arguments; enable ASAR integrity.
@@ -49,6 +49,9 @@ Flitzer is allowed to call localhost and private addresses from the desktop: tha
 - The page may ask the main process to call any HTTP or HTTPS address, including local ones. That is the product; it also means a compromised renderer could too, which is why the renderer controls in §3 matter.
 - Certificates are checked against Node's root list plus the operating system's store. Verification can be turned off per request, and the response then says the certificate is not trusted.
 - On a redirect to another origin, `Authorization`, `Cookie`, `Proxy-Authorization` and `Host` set by the user are dropped. Other custom headers, which may hold API keys, are still sent.
+- File uploads go through the system file dialog. The page receives an id and the file name, never a path, and cannot ask the engine to read a file the user did not choose.
+- HTML responses are previewed in an `iframe` with an empty `sandbox`, under the same CSP: no scripts, forms or remote resources.
+- Authorization values typed in a tab stay in memory and are not saved.
 - Cookies live in memory only. Large response bodies are written unencrypted to a temporary folder in the app's data directory and deleted on exit and at startup.
 - Only the request id and outcome are logged, never URLs, headers or bodies.
 

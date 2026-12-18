@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import net, { type AddressInfo } from 'node:net'
 import os from 'node:os'
 import path from 'node:path'
@@ -370,5 +370,74 @@ describe('failures', () => {
   it('reports a cut connection and a corrupt body', async () => {
     expect((await failure(request(`${server.url}/cut`))).code).toBe('CONNECTION')
     expect((await failure(request(`${server.url}/bad-gzip`))).code).toBe('RESPONSE_BODY')
+  })
+})
+
+describe('uploads', () => {
+  const file = async (name: string, content: string) => {
+    const location = path.join(directory, name)
+    writeFileSync(location, content)
+    return { location, ref: await engine.registerFile(location) }
+  }
+
+  it('sends a chosen file as the body, described but without its path', async () => {
+    const { ref } = await file('data.json', '{"a":1}')
+    expect(ref).toMatchObject({ name: 'data.json', sizeBytes: 7, contentType: 'application/json' })
+    expect(JSON.stringify(ref)).not.toContain(path.basename(directory))
+    const sent = echo(
+      await ok(
+        request(`${server.url}/echo`, {
+          method: 'POST',
+          body: { type: 'file', fileId: ref.id, contentType: '' },
+        }),
+      ),
+    )
+    expect(sent.body).toBe('{"a":1}')
+    expect(sent.headers['content-type']).toBe('application/json')
+  })
+
+  it('builds multipart form-data with text and file parts', async () => {
+    const { ref } = await file('note.txt', 'file text')
+    const sent = echo(
+      await ok(
+        request(`${server.url}/echo`, {
+          method: 'POST',
+          body: {
+            type: 'multipart',
+            parts: [
+              { kind: 'text', name: 'title', value: 'héllo' },
+              { kind: 'file', name: 'the "doc"', fileId: ref.id },
+            ],
+          },
+        }),
+      ),
+    )
+    const boundary = /boundary=(.+)$/.exec(sent.headers['content-type']!)![1]
+    expect(sent.body).toBe(
+      [
+        `--${boundary}`,
+        'Content-Disposition: form-data; name="title"',
+        '',
+        'héllo',
+        `--${boundary}`,
+        'Content-Disposition: form-data; name="the %22doc%22"; filename="note.txt"',
+        'Content-Type: text/plain',
+        '',
+        'file text',
+        `--${boundary}--`,
+        '',
+      ].join('\r\n'),
+    )
+  })
+
+  it('refuses unknown ids and files that disappeared', async () => {
+    const unknown = { type: 'file', fileId: randomUUID(), contentType: '' } as const
+    expect((await failure(request(`${server.url}/echo`, { body: unknown }))).message).toContain(
+      'Choose the file again',
+    )
+    const { location, ref } = await file('gone.txt', 'x')
+    rmSync(location)
+    const body = { type: 'file', fileId: ref.id, contentType: '' } as const
+    expect((await failure(request(`${server.url}/echo`, { body }))).message).toContain('gone.txt')
   })
 })

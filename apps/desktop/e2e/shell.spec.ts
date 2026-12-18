@@ -40,7 +40,7 @@ test('gives the renderer no Node.js access and only the typed bridge', async () 
   expect(exposed).toEqual({
     require: 'undefined',
     process: 'undefined',
-    bridge: ['app', 'http', 'cookies'],
+    bridge: ['app', 'http', 'files', 'cookies'],
     functions: [
       'cancel',
       'clear',
@@ -48,6 +48,7 @@ test('gives the renderer no Node.js access and only the typed bridge', async () 
       'getInfo',
       'list',
       'onProgress',
+      'pick',
       'readBody',
       'reportError',
     ],
@@ -99,14 +100,15 @@ test('blocks new windows and navigation away from the app', async () => {
   expect(page.url()).toBe('app://renderer/index.html')
 })
 
-test('builds a request with the keyboard and keeps the response area honest', async () => {
+test('builds a request with the keyboard and sends it', async () => {
   await page.keyboard.press('Control+t')
   await page.getByLabel('Request URL').fill('https://example.test/users')
   await page.getByRole('button', { name: 'Method: GET' }).click()
   await page.getByRole('menuitemradio', { name: 'POST' }).click()
   await expect(page.getByRole('tab', { name: /POST.*example/ })).toBeVisible()
   await page.keyboard.press('Control+Enter')
-  await expect(page.getByText('Sending is not available yet')).toBeVisible()
+  // .test never resolves, so this needs no network.
+  await expect(page.getByRole('alert')).toContainText('Could not find the server')
 })
 
 test('resizes panels, switches theme and uses the palette without CSP violations', async () => {

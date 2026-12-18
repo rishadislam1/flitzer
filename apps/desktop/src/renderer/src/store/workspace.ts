@@ -1,4 +1,5 @@
 /** Open request tabs. In memory only: saving and drafts arrive with persistence. */
+import type { FileRef } from '@flitzer/contracts'
 import { create } from 'zustand'
 
 export const HTTP_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'] as const
@@ -27,7 +28,9 @@ export const BODY_TYPES = {
   json: 'JSON',
   xml: 'XML',
   text: 'Text',
+  formdata: 'Form-data',
   urlencoded: 'URL-encoded',
+  binary: 'Binary',
 } as const
 export type BodyType = keyof typeof BODY_TYPES
 
@@ -36,6 +39,9 @@ export interface KeyValueRow {
   enabled: boolean
   key: string
   value: string
+  /** Form-data only: this row uploads a file instead of the typed value. */
+  kind?: 'text' | 'file'
+  file?: FileRef
 }
 
 export interface RequestDraft {
@@ -52,8 +58,17 @@ export interface RequestDraft {
     password: string
     keyName: string
     keyValue: string
+    keyIn: 'header' | 'query'
   }
-  body: { type: BodyType; text: string; fields: KeyValueRow[] }
+  body: {
+    type: BodyType
+    text: string
+    /** URL-encoded fields. */
+    fields: KeyValueRow[]
+    /** Form-data fields. */
+    parts: KeyValueRow[]
+    file?: FileRef
+  }
   scripts: { preRequest: string; postResponse: string }
   settings: { timeoutMs: number; followRedirects: boolean; verifyTls: boolean }
 }
@@ -66,8 +81,16 @@ export function createDraft(): RequestDraft {
     section: 'params',
     params: [],
     headers: [],
-    auth: { type: 'none', token: '', username: '', password: '', keyName: '', keyValue: '' },
-    body: { type: 'none', text: '', fields: [] },
+    auth: {
+      type: 'none',
+      token: '',
+      username: '',
+      password: '',
+      keyName: '',
+      keyValue: '',
+      keyIn: 'header',
+    },
+    body: { type: 'none', text: '', fields: [], parts: [] },
     scripts: { preRequest: '', postResponse: '' },
     settings: { timeoutMs: 30_000, followRedirects: true, verifyTls: true },
   }

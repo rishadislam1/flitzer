@@ -49,6 +49,7 @@ Pipeline: load variables → pre-request script → substitute → apply auth �
 - **Transport:** one adapter interface per protocol. HTTP uses Node `http`/`https` for control over raw headers, timings and TLS (D-05). HTTP/2 is not implemented yet.
 - **Host:** the engine currently runs in the main process (all its work is asynchronous I/O). It moves to a utility process when user scripts arrive (D-20), without changing its interface.
 - **Implemented today:** an `execute` call returns one result and reports advisory progress events; the response body is read back in slices. Script steps and variables are not implemented.
+- **Renderer flow:** a tab's draft becomes an `HttpRequest` in `features/request/buildRequest.ts`; `store/execution.ts` holds each tab's loading or finished state. Uploaded files are referenced by id and read by the engine when the request is sent.
 - **Sandbox:** QuickJS compiled to WebAssembly, with CPU, memory and time limits and an explicit API (`flitzer.*`, plus a documented `pm.*` subset). Node's `vm` module is not a security boundary and is not used (D-03).
 - **Large bodies:** streamed to temporary files; the renderer receives a bounded preview and pages the rest.
 

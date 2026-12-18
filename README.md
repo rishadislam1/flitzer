@@ -4,7 +4,7 @@
 
 A local-first desktop app for building, testing, debugging and documenting APIs, with optional collaboration for teams of up to 5. All features are free.
 
-> **Status: Phase 3 (HTTP engine) is complete.** The app can execute requests over IPC, but the Send button is not connected to it yet.
+> **Status: request builder and response viewer are complete.** You can build, send, cancel and inspect HTTP requests. Nothing is saved between launches yet.
 
 Backend: [flitzerAPI](https://github.com/rishadislam1/flitzerAPI)
 
@@ -73,6 +73,15 @@ Add an action in `features/commands/commands.ts`; it gets the shortcut and a pal
 
 Use the color tokens from `index.css`, not raw colors. The packaged CSP forbids injected `<style>` tags, so keep Radix menus non-modal and use the native `<dialog>` for modals.
 
+## Using the app
+
+1. `Ctrl+T` opens a request tab. Pick a method and type a URL.
+2. Fill in Params, Auth (Bearer, Basic or API key), Headers and Body (JSON, XML, text, form-data, URL-encoded or binary file).
+3. `Ctrl+Enter` or Send. Cancel stops a request in flight.
+4. Read the response as formatted text, a JSON tree, raw text or a preview, with its headers, cookies, status, time and size.
+
+Uploads are limited to 100 MB, and the response view shows the first 1 MB of larger bodies.
+
 ## HTTP engine
 
 ```ts
@@ -92,7 +101,7 @@ const result = await window.flitzer.http.execute({
 
 `result.data` is either `{ status: 'completed', response }` or `{ status: 'failed', error }`. A 4xx or 5xx is a completed response with `httpError` set. Also available: `http.cancel`, `http.readBody`, `http.onProgress`, `cookies.list` and `cookies.clear`.
 
-Not supported yet: HTTP/2, multipart and file uploads, client certificates, SOCKS proxies and automatic system proxy detection.
+Not supported yet: HTTP/2, client certificates, SOCKS proxies and automatic system proxy detection.
 
 ## Adding an IPC operation
 

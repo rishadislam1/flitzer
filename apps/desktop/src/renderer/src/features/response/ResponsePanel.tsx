@@ -1,76 +1,160 @@
-import { Send } from 'lucide-react'
+import type { HttpError, HttpResponse, Progress } from '@flitzer/contracts'
+import { Ban, Send } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/states'
-import { formatSize } from './format'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import type { Execution } from '@/store/execution'
+import { BodyView } from './BodyView'
+import { responseCookies } from './content'
+import { CookiesView } from './CookiesView'
+import { formatSize, formatTime } from './format'
+import { Table } from './Table'
 
-/**
- * Everything the response area can show. The UI shell only produces "idle" and "unavailable";
- * the execution engine will drive the rest.
- */
-export type ResponseState =
-  | { status: 'idle' }
-  | { status: 'unavailable' }
-  | { status: 'loading' }
-  | { status: 'error'; message: string }
-  | {
-      status: 'success'
-      code: number
-      statusText: string
-      durationMs: number
-      sizeBytes: number
-      body: string
-    }
+const ERROR_TITLES: Record<HttpError['code'], string> = {
+  INVALID_REQUEST: 'The request is not valid',
+  DNS: 'Could not find the server',
+  CONNECTION: 'Could not connect',
+  TLS: 'Secure connection failed',
+  TIMEOUT: 'The request timed out',
+  CANCELLED: 'Request cancelled',
+  PROXY: 'The proxy failed',
+  TOO_MANY_REDIRECTS: 'Too many redirects',
+  PROTOCOL: 'The server sent an invalid response',
+  RESPONSE_BODY: 'The response body could not be read',
+  UNKNOWN: 'The request failed',
+}
 
-export function ResponsePanel({ state, onRetry }: { state: ResponseState; onRetry?: () => void }) {
+export function ResponsePanel({
+  execution,
+  onCancel,
+  onRetry,
+}: {
+  execution: Execution | undefined
+  onCancel: () => void
+  onRetry: () => void
+}) {
+  const result = execution?.status === 'done' ? execution.result : undefined
+  const response = result?.status === 'completed' ? result.response : undefined
+  const error = result?.status === 'failed' ? result.error : undefined
+
   return (
     <section aria-label="Response" className="flex h-full flex-col">
-      <header className="flex h-9 shrink-0 items-center justify-between border-b px-3 text-xs">
+      <header className="flex h-9 shrink-0 items-center justify-between gap-3 border-b px-3 text-xs">
         <h2 className="font-medium">Response</h2>
-        {state.status === 'success' && (
-          <dl className="flex gap-4 font-mono">
-            <Metric
-              label="Status"
-              value={`${state.code} ${state.statusText}`}
-              tone={state.code < 400 ? 'text-success' : 'text-danger'}
-            />
-            <Metric label="Time" value={`${state.durationMs} ms`} />
-            <Metric label="Size" value={formatSize(state.sizeBytes)} />
-          </dl>
-        )}
+        {response && <Summary response={response} />}
       </header>
       <div className="min-h-0 flex-1 overflow-auto">
-        {state.status === 'idle' && (
+        {!execution && (
           <EmptyState
             icon={Send}
             title="No response yet"
             description="Send a request to see its status, time, size, headers and body here."
           />
         )}
-        {state.status === 'unavailable' && (
-          <EmptyState
-            icon={Send}
-            title="Sending is not available yet"
-            description="This version is the interface only. Nothing was sent."
+        {execution?.status === 'loading' && (
+          <div className="flex h-full flex-col items-center justify-center">
+            <div>
+              <LoadingState label={loadingLabel(execution.progress)} />
+            </div>
+            <Button onClick={onCancel}>Cancel request</Button>
+          </div>
+        )}
+        {execution?.status === 'invalid' && (
+          <ErrorState title="Nothing was sent" message={execution.message} onRetry={onRetry} />
+        )}
+        {error?.code === 'CANCELLED' && (
+          <EmptyState icon={Ban} title={ERROR_TITLES.CANCELLED} description="No response was kept.">
+            <Button onClick={onRetry}>Send again</Button>
+          </EmptyState>
+        )}
+        {error && error.code !== 'CANCELLED' && (
+          <ErrorState
+            title={ERROR_TITLES[error.code]}
+            message={[error.message, error.cause].filter(Boolean).join(' · ')}
+            onRetry={onRetry}
           />
         )}
-        {state.status === 'loading' && <LoadingState label="Waiting for the response…" />}
-        {state.status === 'error' && (
-          <ErrorState title="The request failed" message={state.message} onRetry={onRetry} />
-        )}
-        {state.status === 'success' && (
-          <pre className="p-3 font-mono text-xs leading-5 whitespace-pre-wrap select-text">
-            {state.body}
-          </pre>
-        )}
+        {response && <Details key={response.body.id} response={response} />}
       </div>
     </section>
   )
 }
 
-function Metric({ label, value, tone }: { label: string; value: string; tone?: string }) {
+function loadingLabel(progress: Progress | undefined) {
+  if (progress?.stage === 'receiving') return `Receiving… ${formatSize(progress.receivedBytes)}`
+  return 'Waiting for the response…'
+}
+
+function Summary({ response }: { response: HttpResponse }) {
+  const { timings, sizes } = response
+  const timing = (
+    [
+      ['DNS', timings.dnsMs],
+      ['Connect', timings.connectMs],
+      ['TLS', timings.tlsMs],
+      ['First byte', timings.firstByteMs],
+      ['Download', timings.downloadMs],
+    ] as const
+  )
+    .flatMap(([label, value]) => (value === null ? [] : `${label}: ${formatTime(value)}`))
+    .join('\n')
+
   return (
-    <div className="flex gap-1.5">
-      <dt className="text-muted">{label}</dt>
-      <dd className={tone}>{value}</dd>
+    <dl className="flex gap-4 overflow-hidden font-mono whitespace-nowrap">
+      <Metric
+        label="Status"
+        value={`${response.status} ${response.statusText}`}
+        tone={response.status < 400 ? 'text-success' : 'text-danger'}
+      />
+      <Metric label="Time" value={formatTime(timings.totalMs)} title={timing} />
+      <Metric
+        label="Size"
+        value={formatSize(response.body.sizeBytes)}
+        title={`Headers: ${formatSize(sizes.responseHeaderBytes)}\nBody as received: ${formatSize(sizes.responseWireBytes)}`}
+      />
+    </dl>
+  )
+}
+
+function Details({ response }: { response: HttpResponse }) {
+  const cookies = responseCookies(response).length
+  const { tls, redirects } = response
+
+  return (
+    <Tabs className="h-full" defaultValue="body">
+      <TabsList aria-label="Response sections">
+        <TabsTrigger value="body">Body</TabsTrigger>
+        <TabsTrigger value="headers">Headers ({response.headers.length})</TabsTrigger>
+        <TabsTrigger value="cookies">Cookies{cookies > 0 && ` (${cookies})`}</TabsTrigger>
+      </TabsList>
+      {tls && !tls.authorized && (
+        <p role="alert" className="px-3 pt-2 text-xs text-danger">
+          The server certificate is not trusted ({tls.authorizationError}). Verification is off.
+        </p>
+      )}
+      {redirects.length > 0 && (
+        <p className="truncate px-3 pt-2 text-xs text-muted" title={response.url}>
+          Redirected {redirects.length}× to {response.url}
+        </p>
+      )}
+      <TabsContent value="body">
+        <BodyView response={response} />
+      </TabsContent>
+      <TabsContent value="headers" className="p-3 text-xs">
+        <Table columns={['Name', 'Value']} rows={response.headers} />
+      </TabsContent>
+      <TabsContent value="cookies">
+        <CookiesView response={response} />
+      </TabsContent>
+    </Tabs>
+  )
+}
+
+function Metric(props: { label: string; value: string; tone?: string; title?: string }) {
+  return (
+    <div className="flex gap-1.5" title={props.title}>
+      <dt className="text-muted">{props.label}</dt>
+      <dd className={props.tone}>{props.value}</dd>
     </div>
   )
 }

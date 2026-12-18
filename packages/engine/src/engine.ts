@@ -11,9 +11,10 @@ import type {
   RequestPhase,
   StoredCookie,
 } from '@flitzer/contracts'
-import { encodeBody } from './body'
+import { encodeBody, type EncodedBody } from './body'
 import { SessionCookies } from './cookies'
 import { classifyError, EngineError } from './errors'
+import { FileRegistry } from './files'
 import {
   addIfMissing,
   hasHeader,
@@ -78,6 +79,7 @@ function toPreview(data: Buffer, truncated: boolean) {
 
 export class HttpEngine {
   private readonly cookies = new SessionCookies()
+  private readonly files = new FileRegistry()
   private readonly bodies: BodyStore
   private readonly running = new Map<string, AbortController>()
   private readonly options: Required<EngineOptions>
@@ -134,6 +136,11 @@ export class HttpEngine {
     }
   }
 
+  /** Makes a file the user chose available to requests, without exposing its path. */
+  registerFile(filePath: string) {
+    return this.files.register(filePath)
+  }
+
   cancel(executionId: string): boolean {
     const controller = this.running.get(executionId)
     controller?.abort()
@@ -169,7 +176,7 @@ export class HttpEngine {
     const proxy = parseProxy(settings.proxyUrl)
     let url = buildUrl(request.url, request.query)
     let method: string = request.method
-    let body = encodeBody(request.body)
+    let body = await encodeBody(request.body, (id) => this.files.read(id))
     let userHeaders = toHeaders(request.headers)
     const redirects: HttpResponse['redirects'] = []
 
@@ -244,7 +251,7 @@ export class HttpEngine {
     url: URL,
     method: string,
     userHeaders: Header[],
-    body: ReturnType<typeof encodeBody>,
+    body: EncodedBody | null,
     useCookies: boolean,
   ): Promise<Header[]> {
     const headers = [...userHeaders]
@@ -272,7 +279,7 @@ export class HttpEngine {
       url: URL
       method: string
       headers: Header[]
-      body: ReturnType<typeof encodeBody>
+      body: EncodedBody | null
       redirects: HttpResponse['redirects']
       started: number
     },
