@@ -42,6 +42,8 @@ The project owner's Phase 07 delivered row 12, the documentation half of row 13 
 
 The project owner's Phase 08 delivered rows 15 and 16. The clients live in one package, `packages/protocols`; GraphQL is a body type of the HTTP request. GraphQL subscriptions and schema browsing were not part of it.
 
+The project owner's Phase 09 delivered rows 19 and 20 in `flitzerAPI`, without invitation email, password reset or two-factor sign-in, which wait on D-13 and D-16. The desktop app has no sign-in or workspace screens yet.
+
 ## 2. Testing strategy
 
 | Level | Tool | Covers |

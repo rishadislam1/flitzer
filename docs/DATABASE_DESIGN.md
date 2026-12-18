@@ -56,8 +56,9 @@ ASP.NET Core Identity provides `AspNetUsers` and related tables (with `uuid` key
 
 | Table | Key columns | Phase |
 |---|---|---|
-| `refresh_tokens` | id, user_id, token_hash, family_id, device_name, expires_at, revoked_at, replaced_by | 19 |
-| `audit_events` | id, user_id, workspace_id?, action, at, metadata | 19 |
+| `sessions` | id, user_id, device_name, created_at, last_used_at, revoked_at | 19 |
+| `refresh_tokens` | id, session_id, token_hash, expires_at, used_at | 19 |
+| `audit_events` | id, user_id?, workspace_id?, action, subject_id?, at | 19 |
 | `workspaces` | id, name, change_seq, created_at, deleted_at | 20 |
 | `workspace_seats` | workspace_id, seat_no, user_id?, invitation_id?, role | 20 |
 | `invitations` | id, workspace_id, email_normalized, token_hash, invited_by, expires_at, accepted_at, revoked_at | 20 |
@@ -85,10 +86,12 @@ CREATE TABLE workspace_seats (
   CHECK (role <> 'owner' OR user_id IS NOT NULL)
 );
 CREATE UNIQUE INDEX ux_seat_user  ON workspace_seats(workspace_id, user_id) WHERE user_id IS NOT NULL;
-CREATE UNIQUE INDEX ux_seat_owner ON workspace_seats(workspace_id) WHERE role = 'owner';
+CREATE UNIQUE INDEX ux_seat_owner ON workspace_seats(workspace_id) WHERE role = 'Owner';
 ```
 
 A sixth member is impossible even under concurrent requests, because only five primary keys exist per workspace. A pending invitation occupies a seat (D-02).
+
+Implemented in `flitzerAPI` (migration `Initial`). Shared collections and environments hold a name, description and version only; their contents arrive with sync.
 
 ## 5. Sync consistency
 

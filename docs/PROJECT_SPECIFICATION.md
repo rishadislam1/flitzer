@@ -1,6 +1,6 @@
 # Flitzer — Project Specification
 
-Status: the shell, interface, execution engine, request builder, response viewer, local persistence, collections, history, variables, scripting, assertions, collection runner, specification import and export, documentation, local mock servers and the GraphQL, WebSocket, Socket.IO, Server-Sent Events and gRPC clients are complete (the project owner's Phases 01–08). See the roadmap for what remains.
+Status: the shell, interface, execution engine, request builder, response viewer, local persistence, collections, history, variables, scripting, assertions, collection runner, specification import and export, documentation, local mock servers and the GraphQL, WebSocket, Socket.IO, Server-Sent Events and gRPC clients are complete (the project owner's Phases 01–08), as is the cloud backend foundation in `flitzerAPI` (Phase 09: accounts, workspaces, invitations, roles). See the roadmap for what remains.
 
 Related: [Architecture](SYSTEM_ARCHITECTURE.md) · [Database](DATABASE_DESIGN.md) · [Security](SECURITY_ARCHITECTURE.md) · [Roadmap](DEVELOPMENT_ROADMAP.md) · [Feature matrix](FEATURE_MATRIX.md)
 
@@ -28,7 +28,7 @@ Operational protections (rate limiting, maximum payload size, retention windows 
 | Folder | Contents | Git |
 |---|---|---|
 | `flitzer/` | npm workspaces: hardened Electron shell (`apps/desktop`), IPC contracts (`packages/contracts`), tests and Windows packaging. Tailwind UI shell with Zustand state, and an HTTP engine (`packages/engine`) connected to a request builder and response viewer with Monaco. No SQLite yet. Holds these documents in `docs/`. | `github.com/rishadislam1/flitzer` (public) |
-| `flitzerAPI/` | ASP.NET Core `net10.0` template (`PostManAPI`, weather forecast sample). | `github.com/rishadislam1/flitzerAPI` (public) |
+| `flitzerAPI/` | ASP.NET Core `net10.0` cloud backend (`Flitzer.*` projects) on PostgreSQL: accounts, workspaces of at most 5, roles, shared collection and environment names, audit and rate limits. No sync yet; the desktop app does not call it. | `github.com/rishadislam1/flitzerAPI` (public) |
 
 No `AGENTS.md` exists, although the master workflow refers to it.
 
