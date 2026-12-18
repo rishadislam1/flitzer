@@ -1,9 +1,20 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import './test-setup'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ForgeApi } from '@apiforge/contracts'
 import App from './App'
 import { ErrorBoundary } from './components/ErrorBoundary'
+import { useUiStore } from './store/ui'
+import { useWorkspaceStore } from './store/workspace'
+
+const info = {
+  name: 'APIForge',
+  version: '9.9.9',
+  environment: 'production' as const,
+  platform: 'win32',
+  versions: { electron: '1', chrome: '2', node: '3' },
+}
 
 function stubForge(getInfo: ForgeApi['app']['getInfo']) {
   const reportError = vi.fn(async () => ({ ok: true as const, data: undefined }))
@@ -11,32 +22,74 @@ function stubForge(getInfo: ForgeApi['app']['getInfo']) {
   return reportError
 }
 
+const press = (key: string, init: KeyboardEventInit = { ctrlKey: true }) =>
+  act(() => {
+    window.dispatchEvent(new KeyboardEvent('keydown', { key, ...init }))
+  })
+
+beforeEach(() => {
+  useWorkspaceStore.setState({ tabs: [], activeTabId: undefined })
+  useUiStore.setState({ theme: 'light', sidebarOpen: true, paletteOpen: false })
+  stubForge(async () => ({ ok: true, data: info }))
+})
+
 afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
 })
 
-describe('App', () => {
-  it('shows a loading state, then the application information', async () => {
-    stubForge(async () => ({
-      ok: true,
-      data: {
-        name: 'APIForge',
-        version: '9.9.9',
-        environment: 'production',
-        platform: 'win32',
-        versions: { electron: '1', chrome: '2', node: '3' },
-      },
-    }))
+describe('application shell', () => {
+  it('shows the empty workspace and the application version', async () => {
     render(<App />)
-    expect(screen.getByRole('status')).toBeDefined()
-    expect(await screen.findByText('9.9.9')).toBeDefined()
+    expect(screen.getByText('Forge a request')).toBeDefined()
+    expect(await screen.findByText(/APIForge 9\.9\.9/)).toBeDefined()
   })
 
   it('shows the error returned by the main process', async () => {
     stubForge(async () => ({ ok: false, error: { code: 'INTERNAL', message: 'Nope' } }))
     render(<App />)
     expect((await screen.findByRole('alert')).textContent).toBe('Nope')
+  })
+
+  it('opens, edits, sends and closes a request with the keyboard', () => {
+    render(<App />)
+    press('t')
+    fireEvent.change(screen.getByLabelText('Request URL'), {
+      target: { value: 'https://example.test/users' },
+    })
+    expect(screen.getByRole('tab', { name: /example\.test/ })).toBeDefined()
+    fireEvent.click(screen.getByRole('button', { name: 'Send' }))
+    expect(screen.getByText('Sending is not available yet')).toBeDefined()
+    press('w')
+    expect(screen.getByText('Forge a request')).toBeDefined()
+  })
+
+  it('counts enabled headers on the Headers tab', () => {
+    render(<App />)
+    press('t')
+    const id = useWorkspaceStore.getState().activeTabId!
+    act(() => useWorkspaceStore.getState().updateTab(id, { section: 'headers' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Add header' }))
+    fireEvent.change(screen.getByLabelText('header 1 name'), { target: { value: 'Accept' } })
+    expect(screen.getByRole('tab', { name: /Headers\s*1/ })).toBeDefined()
+    fireEvent.click(screen.getByLabelText('Enable header 1'))
+    expect(screen.getByRole('tab', { name: 'Headers' })).toBeDefined()
+  })
+
+  it('toggles the sidebar and theme', () => {
+    render(<App />)
+    press('b')
+    expect(screen.queryByRole('complementary')).toBeNull()
+    press('L', { ctrlKey: true, shiftKey: true })
+    expect(document.documentElement.classList.contains('dark')).toBe(true)
+  })
+
+  it('runs a command from the palette', () => {
+    render(<App />)
+    press('k')
+    fireEvent.click(screen.getByRole('option', { name: /New request/ }))
+    expect(useWorkspaceStore.getState().tabs).toHaveLength(1)
+    expect(useUiStore.getState().paletteOpen).toBe(false)
   })
 })
 

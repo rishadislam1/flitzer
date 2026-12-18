@@ -1,17 +1,25 @@
 import { _electron, expect, test, type ElectronApplication, type Page } from '@playwright/test'
+import { mkdtempSync, rmSync } from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 
 let app: ElectronApplication
 let page: Page
+let profile: string
 
 test.beforeAll(async () => {
   // Runs the production build (`npm run build`) with the development Electron binary.
-  app = await _electron.launch({ args: [path.resolve(import.meta.dirname, '..')] })
+  // A throwaway profile: saved preferences must not leak between runs or touch the real one.
+  profile = mkdtempSync(path.join(os.tmpdir(), 'apiforge-e2e-'))
+  app = await _electron.launch({
+    args: [path.resolve(import.meta.dirname, '..'), `--user-data-dir=${profile}`],
+  })
   page = await app.firstWindow()
 })
 
 test.afterAll(async () => {
   await app?.close()
+  if (profile) rmSync(profile, { recursive: true, force: true, maxRetries: 5 })
 })
 
 test('opens a window and gets information from the main process over IPC', async () => {
@@ -78,4 +86,53 @@ test('blocks new windows and navigation away from the app', async () => {
   await page.waitForTimeout(500)
   expect(app.windows()).toHaveLength(1)
   expect(page.url()).toBe('app://renderer/index.html')
+})
+
+test('builds a request with the keyboard and keeps the response area honest', async () => {
+  await page.keyboard.press('Control+t')
+  await page.getByLabel('Request URL').fill('https://example.test/users')
+  await page.getByRole('button', { name: 'Method: GET' }).click()
+  await page.getByRole('menuitemradio', { name: 'POST' }).click()
+  await expect(page.getByRole('tab', { name: /POST.*example/ })).toBeVisible()
+  await page.keyboard.press('Control+Enter')
+  await expect(page.getByText('Sending is not available yet')).toBeVisible()
+})
+
+test('resizes panels, switches theme and uses the palette without CSP violations', async () => {
+  await page.evaluate(() => {
+    const store = window as unknown as { violations: string[] }
+    store.violations = []
+    document.addEventListener('securitypolicyviolation', (event) =>
+      store.violations.push(`${event.violatedDirective} ${event.sample}`),
+    )
+  })
+
+  const sidebar = page.getByRole('complementary')
+  const before = (await sidebar.boundingBox())!.width
+  const handle = (await page.getByRole('separator', { name: 'Resize sidebar' }).boundingBox())!
+  await page.mouse.move(handle.x, handle.y + 200)
+  await page.mouse.down()
+  await page.mouse.move(handle.x + 120, handle.y + 200, { steps: 5 })
+  await page.mouse.up()
+  expect((await sidebar.boundingBox())!.width).toBeGreaterThan(before + 60)
+
+  await page.getByRole('button', { name: /^Theme:/ }).click()
+  await page.getByRole('menuitemradio', { name: 'Light' }).click()
+  await expect(page.locator('html')).not.toHaveClass(/dark/)
+  await page.getByRole('button', { name: /^Environment:/ }).click()
+  await page.keyboard.press('Escape')
+
+  await page.keyboard.press('Control+k')
+  await page.getByPlaceholder('Type a command…').fill('toggle response')
+  await page.keyboard.press('Enter')
+  await expect(page.getByText('Response beside')).toBeVisible()
+
+  await page.keyboard.press('Control+w')
+  await expect(page.getByText('Forge a request')).toBeVisible()
+  expect(app.windows()).toHaveLength(1)
+
+  const violations = await page.evaluate(
+    () => (window as unknown as { violations: string[] }).violations,
+  )
+  expect(violations).toEqual([])
 })

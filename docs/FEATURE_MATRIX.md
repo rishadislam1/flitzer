@@ -4,7 +4,7 @@ Requirement text is in [PROJECT_SPECIFICATION.md](PROJECT_SPECIFICATION.md); pha
 
 - **Where:** D = desktop only, C = needs the cloud backend, D+C = both.
 - **Account:** whether sign-in is required.
-- **Status:** nothing is implemented.
+- **Status:** Done, Shell (interface exists, feature not functional) or Planned.
 
 | ID | Feature | Module | Where | Account | Phase | Status |
 |---|---|---|---|---|---|---|
@@ -56,11 +56,11 @@ Requirement text is in [PROJECT_SPECIFICATION.md](PROJECT_SPECIFICATION.md); pha
 | MOCK-02 | Cloud mock server | backend Mocks | C | Yes | 23 | Planned |
 | AI-01 | AI request generation | ai | D | No* | 24 | Planned |
 | AI-02 | AI test writing | ai | D | No* | 24 | Planned |
-| UI-01 | Dark and light themes | renderer | D | No | 2 | Planned |
-| UI-02 | Layout: sidebar, tabs, panels | renderer | D | No | 2 | Planned |
-| UI-03 | Request editor tabs, Monaco | renderer | D | No | 5 | Planned |
-| UI-04 | Keyboard shortcuts, command palette | renderer | D | No | 2 | Planned |
-| UI-05 | Empty, loading, success, error states | renderer | D | No | 2 | Planned |
+| UI-01 | Dark and light themes | renderer | D | No | 2 | Done |
+| UI-02 | Layout: sidebar, tabs, panels | renderer | D | No | 2 | Done |
+| UI-03 | Request editor tabs, Monaco | renderer | D | No | 5 | Shell |
+| UI-04 | Keyboard shortcuts, command palette | renderer | D | No | 2 | Done |
+| UI-05 | Empty, loading, success, error states | renderer | D | No | 2 | Done |
 | UI-06 | Motion and pointer effects | renderer | D | No | 25 | Planned |
 | UI-07 | Three.js accent scenes | renderer | D | No | 25 | Planned |
 
