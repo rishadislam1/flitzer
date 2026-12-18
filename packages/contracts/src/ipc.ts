@@ -1,5 +1,18 @@
 import { z } from 'zod'
 import { IPC_CHANNELS } from './channels'
+import {
+  cancelRequestSchema,
+  cancelResultSchema,
+  cookieSchema,
+  executionResultSchema,
+  httpRequestSchema,
+  readBodyRequestSchema,
+  readBodyResultSchema,
+  type ExecutionResult,
+  type HttpRequest,
+  type Progress,
+  type StoredCookie,
+} from './http'
 
 export const appInfoSchema = z.strictObject({
   name: z.string(),
@@ -18,6 +31,14 @@ export const rendererErrorSchema = z.strictObject({
 export const ipcContract = {
   [IPC_CHANNELS.getAppInfo]: { request: z.undefined(), response: appInfoSchema },
   [IPC_CHANNELS.reportRendererError]: { request: rendererErrorSchema, response: z.undefined() },
+  [IPC_CHANNELS.executeRequest]: { request: httpRequestSchema, response: executionResultSchema },
+  [IPC_CHANNELS.cancelRequest]: { request: cancelRequestSchema, response: cancelResultSchema },
+  [IPC_CHANNELS.readResponseBody]: {
+    request: readBodyRequestSchema,
+    response: readBodyResultSchema,
+  },
+  [IPC_CHANNELS.listCookies]: { request: z.undefined(), response: z.array(cookieSchema) },
+  [IPC_CHANNELS.clearCookies]: { request: z.undefined(), response: z.undefined() },
 } as const
 
 export type IpcContract = typeof ipcContract
@@ -38,5 +59,23 @@ export interface ForgeApi {
   app: {
     getInfo(): Promise<IpcResult<AppInfo>>
     reportError(error: RendererError): Promise<IpcResult<undefined>>
+  }
+  http: {
+    execute(request: HttpRequest): Promise<IpcResult<ExecutionResult>>
+    cancel(executionId: string): Promise<IpcResult<{ cancelled: boolean }>>
+    readBody(
+      bodyId: string,
+      offset: number,
+      length: number,
+    ): Promise<IpcResult<{ base64: string; totalBytes: number }>>
+    /**
+     * Progress is advisory: it may arrive after the result, so match on `executionId`.
+     * Returns a function that stops listening.
+     */
+    onProgress(listener: (progress: Progress) => void): () => void
+  }
+  cookies: {
+    list(): Promise<IpcResult<StoredCookie[]>>
+    clear(): Promise<IpcResult<undefined>>
   }
 }

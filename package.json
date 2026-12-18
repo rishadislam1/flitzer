@@ -15,7 +15,7 @@
     "dev": "npm run dev -w @apiforge/desktop",
     "build": "npm run typecheck && npm run build -w @apiforge/desktop",
     "start": "npm run start -w @apiforge/desktop",
-    "typecheck": "tsc -p packages/contracts && tsc -p apps/desktop/tsconfig.node.json && tsc -p apps/desktop/tsconfig.web.json",
+    "typecheck": "tsc -p packages/contracts && tsc -p packages/engine && tsc -p apps/desktop/tsconfig.node.json && tsc -p apps/desktop/tsconfig.web.json",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

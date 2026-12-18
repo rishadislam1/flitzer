@@ -18,7 +18,8 @@ const info = {
 
 function stubForge(getInfo: ForgeApi['app']['getInfo']) {
   const reportError = vi.fn(async () => ({ ok: true as const, data: undefined }))
-  window.forge = { app: { getInfo, reportError } }
+  // The shell uses only the app section of the bridge.
+  window.forge = { app: { getInfo, reportError } } as Partial<ForgeApi> as ForgeApi
   return reportError
 }
 

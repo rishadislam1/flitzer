@@ -6,12 +6,12 @@ const logger = { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() }
 
 function setup() {
   const report = vi.fn(() => undefined)
-  const handlers: IpcHandlers = {
+  const handlers = {
     [IPC_CHANNELS.getAppInfo]: () => {
       throw new Error('secret path C:\\private')
     },
     [IPC_CHANNELS.reportRendererError]: report,
-  }
+  } as Partial<IpcHandlers> as IpcHandlers
   return { invoke: createInvoker(handlers, logger), report }
 }
 

@@ -46,7 +46,9 @@ A plain TypeScript package with no Electron or React imports, so the desktop, CL
 
 Pipeline: load variables → pre-request script → substitute → apply auth → serialize body → send → collect response and timings → post-response script and assertions → emit result and state changes (variables, cookies). The main process persists those changes; the engine never writes.
 
-- **Transport:** one adapter interface per protocol. HTTP uses Node `http`/`https`/`http2` for control over raw headers, timings and TLS; confirm with a spike in Phase 4 (D-05).
+- **Transport:** one adapter interface per protocol. HTTP uses Node `http`/`https` for control over raw headers, timings and TLS (D-05). HTTP/2 is not implemented yet.
+- **Host:** the engine currently runs in the main process (all its work is asynchronous I/O). It moves to a utility process when user scripts arrive (D-20), without changing its interface.
+- **Implemented today:** an `execute` call returns one result and reports advisory progress events; the response body is read back in slices. Script steps and variables are not implemented.
 - **Sandbox:** QuickJS compiled to WebAssembly, with CPU, memory and time limits and an explicit API (`forge.*`, plus a documented `pm.*` subset). Node's `vm` module is not a security boundary and is not used (D-03).
 - **Large bodies:** streamed to temporary files; the renderer receives a bounded preview and pages the rest.
 
@@ -85,7 +87,7 @@ Leaving or being removed from a cloud workspace stops sync. The user is asked wh
 
 ## 7. Sync model (Phase 21)
 
-- Local entities carry a UUIDv7 id, `version` and `deleted_at` from Phase 3, so sync needs no schema rewrite.
+- Local entities carry a UUIDv7 id, `version` and `deleted_at` from Phase 4, so sync needs no schema rewrite.
 - Local edits to a cloud workspace are written with an outbox row in one transaction.
 - Push sends operations with a base version and an operation id (idempotent). A stale base version is rejected, never overwritten.
 - Pull reads changes after the last server sequence number for the workspace.

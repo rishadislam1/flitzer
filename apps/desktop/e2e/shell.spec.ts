@@ -33,13 +33,24 @@ test('gives the renderer no Node.js access and only the typed bridge', async () 
     require: typeof (window as unknown as { require?: unknown }).require,
     process: typeof (window as unknown as { process?: unknown }).process,
     bridge: Object.keys(window.forge),
-    functions: Object.keys(window.forge.app).sort(),
+    functions: Object.values(window.forge)
+      .flatMap((group) => Object.keys(group))
+      .sort(),
   }))
   expect(exposed).toEqual({
     require: 'undefined',
     process: 'undefined',
-    bridge: ['app'],
-    functions: ['getInfo', 'reportError'],
+    bridge: ['app', 'http', 'cookies'],
+    functions: [
+      'cancel',
+      'clear',
+      'execute',
+      'getInfo',
+      'list',
+      'onProgress',
+      'readBody',
+      'reportError',
+    ],
   })
 })
 
