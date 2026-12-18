@@ -1,0 +1,69 @@
+# APIForge — Feature Matrix
+
+Requirement text is in [PROJECT_SPECIFICATION.md](PROJECT_SPECIFICATION.md); phases are defined in [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md).
+
+- **Where:** D = desktop only, C = needs the cloud backend, D+C = both.
+- **Account:** whether sign-in is required.
+- **Status:** nothing is implemented.
+
+| ID | Feature | Module | Where | Account | Phase | Status |
+|---|---|---|---|---|---|---|
+| REQ-01 | HTTP/HTTPS, all methods | engine | D | No | 4 | Planned |
+| REQ-02 | Headers, query and path params | engine, renderer | D | No | 5 | Planned |
+| REQ-03 | JSON, XML, raw, URL-encoded bodies | engine, renderer | D | No | 5 | Planned |
+| REQ-04 | Form-data, binary, file uploads | engine | D | No | 8 | Planned |
+| REQ-05 | Timeout, redirect, TLS, proxy, certificates | engine | D | No | 8 | Planned |
+| REQ-06 | Cancel request | engine | D | No | 4 | Planned |
+| REQ-07 | Response viewer, status/time/size | renderer | D | No | 5 | Planned |
+| REQ-08 | Cookies | engine, persistence | D | No | 8 | Planned |
+| REQ-09 | Request history | persistence | D | No | 6 | Planned |
+| REQ-10 | Request debugging and timings | engine, renderer | D | No | 8 | Planned |
+| REQ-11 | Response comparison | renderer | D | No | 11 | Planned |
+| ORG-01 | Collections and folders | persistence, renderer | D | No | 6 | Planned |
+| ORG-02 | Local environments | persistence, renderer | D | No | 7 | Planned |
+| ORG-03 | Global and collection variables | engine | D | No | 7 | Planned |
+| ORG-04 | Secure credential and secret storage | secrets | D | No | 7 | Planned |
+| AUTH-01 | Bearer, Basic, API Key | engine | D | No | 9 | Planned |
+| AUTH-02 | OAuth 2.0 | engine, main | D | No | 9 | Planned |
+| AUTH-03 | JWT | engine | D | No | 9 | Planned |
+| TEST-01 | Pre-request scripts | sandbox | D | No | 10 | Planned |
+| TEST-02 | Post-response scripts | sandbox | D | No | 10 | Planned |
+| TEST-03 | Automated assertions | sandbox | D | No | 10 | Planned |
+| TEST-04 | Collection runner | runner | D | No | 11 | Planned |
+| TEST-05 | Data-driven testing | runner | D | No | 11 | Planned |
+| TEST-06 | Professional reporting | runner | D | No | 11 | Planned |
+| IO-01 | OpenAPI/Swagger import and export | interchange | D | No | 12 | Planned |
+| IO-02 | Postman compatibility | interchange | D | No | 12 | Planned |
+| IO-03 | API documentation | interchange | D | No | 13 | Planned |
+| IO-04 | API versioning | persistence | D | No | 13 | Planned |
+| IO-05 | Git integration | main, interchange | D | No | 17 | Planned |
+| IO-06 | CI/CD CLI | cli | D | No | 17 | Planned |
+| MOCK-01 | Local mock server | mock | D | No | 14 | Planned |
+| PROTO-01 | GraphQL | engine | D | No | 15 | Planned |
+| PROTO-02 | WebSocket | engine | D | No | 15 | Planned |
+| PROTO-03 | Server-Sent Events | engine | D | No | 15 | Planned |
+| PROTO-04 | Socket.IO | engine | D | No | 15 | Planned |
+| PROTO-05 | gRPC | engine | D | No | 16 | Planned |
+| CLD-01 | Accounts and sessions | backend Identity | D+C | Yes | 19 | Planned |
+| CLD-02 | Team workspaces, invitations, max 5 | backend Workspaces | D+C | Yes | 20 | Planned |
+| CLD-03 | Roles and permissions | backend Workspaces | D+C | Yes | 20 | Planned |
+| CLD-04 | Cloud sync | sync, backend Sync | D+C | Yes | 21 | Planned |
+| CLD-05 | Shared collections | backend Sync | D+C | Yes | 21 | Planned |
+| CLD-06 | Shared environments | backend Sync | D+C | Yes | 21 | Planned |
+| CLD-07 | Real-time collaboration | SignalR | D+C | Yes | 22 | Planned |
+| CLD-08 | Scheduled tests | Hangfire, cloud runner | C | Yes | 23 | Planned |
+| CLD-09 | Cloud monitoring and alerts | backend Monitoring | C | Yes | 23 | Planned |
+| MOCK-02 | Cloud mock server | backend Mocks | C | Yes | 23 | Planned |
+| AI-01 | AI request generation | ai | D | No* | 24 | Planned |
+| AI-02 | AI test writing | ai | D | No* | 24 | Planned |
+| UI-01 | Dark and light themes | renderer | D | No | 2 | Planned |
+| UI-02 | Layout: sidebar, tabs, panels | renderer | D | No | 2 | Planned |
+| UI-03 | Request editor tabs, Monaco | renderer | D | No | 5 | Planned |
+| UI-04 | Keyboard shortcuts, command palette | renderer | D | No | 2 | Planned |
+| UI-05 | Empty, loading, success, error states | renderer | D | No | 2 | Planned |
+| UI-06 | Motion and pointer effects | renderer | D | No | 25 | Planned |
+| UI-07 | Three.js accent scenes | renderer | D | No | 25 | Planned |
+
+\* Assumes bring-your-own-key or a local model (D-07).
+
+**Cross-cutting:** UI-05 and NFR-06 apply to every phase that adds a screen. macOS and Linux delivery is Phase 26.

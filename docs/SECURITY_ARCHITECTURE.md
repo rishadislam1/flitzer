@@ -1,0 +1,107 @@
+# APIForge — Security Architecture
+
+## 1. Threat model
+
+| Untrusted input | Main threat |
+|---|---|
+| API responses | Script injection into the UI, then abuse of IPC |
+| Imported collections, Git pulls, shared workspaces | Malicious scripts, secret exfiltration through variables |
+| User scripts | Sandbox escape, resource exhaustion |
+| Network | Interception of cloud traffic or OAuth codes |
+| Cloud clients | Broken access control, exceeding the seat limit, abuse |
+| Stolen device or copied database | Credential disclosure |
+
+APIForge is allowed to call localhost and private addresses from the desktop: that is its job. The same freedom is forbidden in the cloud runner.
+
+**Not protected against:** malware already running as the same OS user.
+
+## 2. Security boundaries
+
+1. Renderer ↔ main: validated IPC.
+2. Main ↔ engine host: typed messages; engine host gets only the data for one execution.
+3. Engine host ↔ script sandbox: QuickJS with no host objects beyond the defined API.
+4. Desktop ↔ cloud: TLS, JWT, server-side authorization.
+5. Cloud runner ↔ internet: egress filtering.
+
+## 3. Electron hardening (Phase 1, tested from then on)
+
+- `contextIsolation: true`, `sandbox: true`, `nodeIntegration: false` (also in workers and subframes), `webSecurity: true`, no `remote` module.
+- Renderer loaded from a custom `app://` protocol, not `file://`.
+- Strict CSP: `default-src 'self'`; no `unsafe-eval`; no remote scripts. Monaco is bundled locally.
+- Block navigation and new windows; open external links in the system browser after allowing only `https`/`http`.
+- Deny all permission requests (camera, geolocation and so on).
+- Electron fuses: disable `RunAsNode`, Node CLI inspect arguments; enable ASAR integrity.
+- DevTools disabled in production builds. Keep Electron on a supported release.
+- HTML response preview renders in a sandboxed iframe with no scripts and no remote loads.
+
+## 4. IPC rules
+
+1. One named channel per operation (`request:execute`, `collection:create`). No pass-through channels.
+2. Schemas live in `packages/contracts`; main validates every payload and rejects unknown fields.
+3. Main checks that the sender is the app's own top frame and origin.
+4. Renderer never passes raw file paths to read or write. It asks main to open a dialog and receives an opaque handle.
+5. Secret values are write-only from the renderer, except an explicit user "reveal" of a single value.
+6. Cloud tokens are never sent to the renderer.
+7. Errors returned to the renderer contain no stack traces or secrets.
+
+## 5. Credential storage
+
+- Electron `safeStorage` (DPAPI on Windows, Keychain on macOS, libsecret/KWallet on Linux) encrypts each secret before it is stored in SQLite.
+- On Linux, if the backend is `basic_text`, APIForge warns and keeps secrets in memory only until the user accepts the risk.
+- DPAPI protects against other users and offline copies, not other programs run by the same user. State this in user documentation.
+- A copied database cannot be decrypted on another machine; export of secrets, if ever offered, needs a passphrase.
+- Secrets are redacted from history, logs, console, reports, crash data, Git export and sync payloads. Redaction is best-effort for values a script or server transforms or echoes; reports warn before export.
+
+## 6. Scripts and imports
+
+- Sandbox limits: execution time, memory, output size. No file system, process or module access. Outbound requests from scripts go through the engine, are logged, and follow the same settings.
+- Scripts from imported or shared sources do not run until the user trusts that collection; a later remote change to a script asks again.
+- Parsers for OpenAPI, Postman, XML and CSV have size and depth limits; XML external entities are disabled; remote `$ref` fetching asks first.
+
+## 7. OAuth 2.0 (user's APIs)
+
+Authorization code with PKCE in the **system browser**, redirect to a random loopback port, `state` verified, listener closed after one callback (RFC 8252). No embedded webview login.
+
+## 8. Cloud authentication and authorization
+
+- ASP.NET Core Identity for users and password hashing; email confirmation; lockout; generic responses that do not reveal whether an account exists.
+- JWT access tokens (about 15 minutes, asymmetric signing, issuer and audience validated).
+- Opaque refresh tokens: stored hashed on the server, rotated on every use; reuse revokes the whole family.
+- Desktop keeps the refresh token encrypted with `safeStorage`, access token in main-process memory only.
+- Every workspace endpoint and hub method checks membership and role on the server. The role in a token is never trusted for this.
+- SignalR uses the same JWT; removed members are disconnected from workspace groups immediately.
+- Rate limiting on sign-in, invitation and sync; request size limits; HTTPS only; no permissive CORS.
+- Server secrets come from environment or a secret manager, never from committed `appsettings` files.
+- Two-factor authentication: Identity supports TOTP; scheduling is D-13.
+
+## 9. Team collaboration model
+
+Maximum **5 members per workspace including the owner**. Enforced by the database (see [DATABASE_DESIGN.md](DATABASE_DESIGN.md) §4); the client only displays it.
+
+| Action | Owner | Editor | Viewer |
+|---|---|---|---|
+| View and run shared requests | ✓ | ✓ | ✓ |
+| Create, edit, delete collections and environments | ✓ | ✓ | |
+| Manage monitors and cloud mocks | ✓ | ✓ | |
+| Invite, remove, change roles | ✓ | | |
+| Rename or delete workspace, transfer ownership | ✓ | | |
+| Leave workspace | after transfer | ✓ | ✓ |
+
+Viewers may run requests with their own local values; they cannot push changes.
+
+**Invitations:** email-bound, single-use, hashed token, expire after 7 days, revocable. A pending invitation reserves a seat; expired ones are released before a new seat is assigned. There is no limit on how many workspaces a user may own or join.
+
+## 10. Cloud runner and mocks (Phase 23)
+
+- Block loopback, private, link-local and metadata addresses, checking the resolved IP at connect time and on every redirect (SSRF and DNS rebinding).
+- Isolate each run; enforce time, memory and response limits.
+- Secrets reach the cloud only when the user opts in per monitor; encrypted at rest with versioned keys held outside the database.
+- Cloud mocks use a separate domain from the API and require an access key unless made public deliberately.
+
+## 11. AI
+
+Off by default. Before the first send, show the provider and exactly what will be sent. Strip secrets and auth headers. Treat model output as untrusted text: never auto-execute requests or scripts.
+
+## 12. Supply chain and release
+
+Lockfiles committed, `npm ci`, dependency and secret scanning in CI, signed installers and signed updates (certificate needed, D-14). `.env`, user-specific files and `.vs/` must not be committed.
