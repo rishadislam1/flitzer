@@ -166,6 +166,8 @@ export function withoutSecrets(definition: RequestDefinition) {
       text: body.text,
       fields: cleanRows(body.fields, counter),
       parts: cleanRows(body.parts, counter),
+      ...(body.variables === undefined ? {} : { variables: cleanJson(body.variables, counter) }),
+      ...(body.operationName === undefined ? {} : { operationName: body.operationName }),
     },
     ...(definition.examples
       ? { examples: definition.examples.map((item) => cleanExample(item, counter)) }

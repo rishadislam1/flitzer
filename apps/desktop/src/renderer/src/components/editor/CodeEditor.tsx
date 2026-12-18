@@ -3,7 +3,7 @@ import { applyEditorTheme, monaco } from './monaco'
 
 export interface CodeEditorProps {
   value: string
-  language: 'json' | 'xml' | 'html' | 'javascript' | 'plaintext'
+  language: 'json' | 'xml' | 'html' | 'javascript' | 'graphql' | 'plaintext'
   label: string
   readOnly?: boolean
   onChange?: (value: string) => void

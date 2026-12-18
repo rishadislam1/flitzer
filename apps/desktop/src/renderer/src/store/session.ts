@@ -1,5 +1,5 @@
 /** Keeps the open tabs across restarts, so unsaved work is not lost by closing the app. */
-import { requestDefinitionSchema } from '@flitzer/contracts'
+import { protocolConfigSchema, requestDefinitionSchema } from '@flitzer/contracts'
 import { definitionOf, useWorkspaceStore, type RequestDraft } from './workspace'
 
 const DELAY_MS = 250
@@ -13,7 +13,11 @@ export async function restoreSession(): Promise<void> {
     activeTabId?: string
   }
   // A tab written by a different version is dropped rather than breaking the app.
-  const valid = tabs.filter((tab) => requestDefinitionSchema.safeParse(definitionOf(tab)).success)
+  const valid = tabs.filter(
+    (tab) =>
+      requestDefinitionSchema.safeParse(definitionOf(tab)).success &&
+      protocolConfigSchema.optional().safeParse(tab.protocol).success,
+  )
   useWorkspaceStore.setState({ tabs: valid, activeTabId })
 }
 

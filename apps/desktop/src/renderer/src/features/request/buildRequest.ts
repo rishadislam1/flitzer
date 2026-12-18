@@ -2,20 +2,40 @@
 import type { HttpRequest, NameValue, Variable } from '@flitzer/contracts'
 import { createResolver } from '@/features/variables/resolve'
 import type { KeyValueRow, RequestDraft } from '@/store/workspace'
+import { applyAuth } from './auth'
 
-const active = (rows: KeyValueRow[]) => rows.filter((row) => row.enabled && row.key.trim() !== '')
+export const active = (rows: KeyValueRow[]) =>
+  rows.filter((row) => row.enabled && row.key.trim() !== '')
 
 type Resolve = (text: string) => string
 
-const pairs = (rows: KeyValueRow[], resolve: Resolve): NameValue[] =>
+export const pairs = (rows: KeyValueRow[], resolve: Resolve): NameValue[] =>
   active(rows).map((row) => ({ name: resolve(row.key.trim()), value: resolve(row.value) }))
 
-/** btoa handles Latin-1 only, so encode as UTF-8 first. */
-function toBase64(text: string): string {
-  return btoa(String.fromCharCode(...new TextEncoder().encode(text)))
-}
-
 const TEXT_TYPES = { json: 'application/json', xml: 'application/xml', text: 'text/plain' } as const
+
+/** What a GraphQL server expects. Throws when the variables are not a JSON object. */
+function graphqlPayload(body: RequestDraft['body'], resolve: Resolve) {
+  if (!body.text.trim()) throw new Error('Write a GraphQL query or mutation first.')
+  let variables: unknown
+  const text = resolve(body.variables ?? '').trim()
+  if (text) {
+    try {
+      variables = JSON.parse(text)
+    } catch {
+      throw new Error('The GraphQL variables are not valid JSON.')
+    }
+    if (!variables || typeof variables !== 'object' || Array.isArray(variables)) {
+      throw new Error('The GraphQL variables must be a JSON object.')
+    }
+  }
+  const operationName = body.operationName?.trim()
+  return {
+    query: resolve(body.text),
+    ...(variables ? { variables } : {}),
+    ...(operationName ? { operationName } : {}),
+  }
+}
 
 function buildBody(body: RequestDraft['body'], resolve: Resolve): HttpRequest['body'] {
   switch (body.type) {
@@ -25,6 +45,12 @@ function buildBody(body: RequestDraft['body'], resolve: Resolve): HttpRequest['b
     case 'xml':
     case 'text':
       return { type: 'text', content: resolve(body.text), contentType: TEXT_TYPES[body.type] }
+    case 'graphql':
+      return {
+        type: 'text',
+        content: JSON.stringify(graphqlPayload(body, resolve)),
+        contentType: 'application/json',
+      }
     case 'urlencoded':
       return { type: 'urlencoded', fields: pairs(body.fields, resolve) }
     case 'formdata':
@@ -60,25 +86,16 @@ export function buildRequest(
   let headers = pairs(draft.headers, resolve)
   const query = pairs(draft.params, resolve)
 
-  // The Authorization tab wins over a header of the same name typed by hand.
-  const setHeader = (name: string, value: string) => {
-    headers = headers.filter((header) => header.name.toLowerCase() !== name.toLowerCase())
-    headers.push({ name, value })
+  headers = applyAuth(draft.auth, resolve, headers, query)
+  // Over GET, GraphQL travels in the query string.
+  const overGet = draft.method === 'GET' && draft.body.type === 'graphql'
+  if (overGet) {
+    const { query: document, variables, operationName } = graphqlPayload(draft.body, resolve)
+    query.push({ name: 'query', value: document })
+    if (variables) query.push({ name: 'variables', value: JSON.stringify(variables) })
+    if (operationName) query.push({ name: 'operationName', value: operationName })
   }
-  const { auth } = draft
-  if (auth.type === 'bearer' && auth.token) {
-    setHeader('Authorization', `Bearer ${resolve(auth.token)}`)
-  }
-  if (auth.type === 'basic' && (auth.username || auth.password)) {
-    const pair = `${resolve(auth.username)}:${resolve(auth.password)}`
-    setHeader('Authorization', `Basic ${toBase64(pair)}`)
-  }
-  if (auth.type === 'apikey' && auth.keyName.trim()) {
-    const name = resolve(auth.keyName.trim())
-    if (auth.keyIn === 'query') query.push({ name, value: resolve(auth.keyValue) })
-    else setHeader(name, resolve(auth.keyValue))
-  }
-  const body = buildBody(draft.body, resolve)
+  const body: HttpRequest['body'] = overGet ? { type: 'none' } : buildBody(draft.body, resolve)
   resolver.assertComplete()
 
   return {

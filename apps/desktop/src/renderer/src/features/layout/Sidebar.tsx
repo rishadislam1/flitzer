@@ -1,6 +1,6 @@
 import { CollectionExplorer } from '@/features/collections/CollectionExplorer'
 import { EnvironmentList } from '@/features/environments/EnvironmentList'
-import { HistoryList } from '@/features/history/HistoryList'
+import { HistoryPanel } from '@/features/history/HistoryPanel'
 import { useUiStore } from '@/store/ui'
 import { VIEWS } from './views'
 
@@ -15,7 +15,7 @@ export function Sidebar() {
       <div className="min-h-0 flex-1 overflow-auto">
         {view === 'collections' && <CollectionExplorer />}
         {view === 'environments' && <EnvironmentList />}
-        {view === 'history' && <HistoryList />}
+        {view === 'history' && <HistoryPanel />}
       </div>
     </aside>
   )

@@ -2,6 +2,7 @@
 import * as monaco from 'monaco-editor/editor/editor.api.js'
 // All editor features: picking a few leaves services unregistered and errors in the console.
 import 'monaco-editor/features/register.all.js'
+import 'monaco-editor/languages/definitions/graphql/register.js'
 import 'monaco-editor/languages/definitions/html/register.js'
 import 'monaco-editor/languages/definitions/javascript/register.js'
 import 'monaco-editor/languages/definitions/xml/register.js'

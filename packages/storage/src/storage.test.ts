@@ -421,3 +421,53 @@ describe('migrations', () => {
     storage = openStorage(file, cipher)
   })
 })
+
+describe('connection history', () => {
+  const content = () => ({
+    definition: {
+      method: 'GET' as const,
+      url: 'wss://api.test/live',
+      params: [],
+      headers: [],
+      auth: {
+        type: 'bearer' as const,
+        token: 'very-secret-token',
+        username: '',
+        password: '',
+        keyName: '',
+        keyValue: '',
+        keyIn: 'header' as const,
+      },
+      body: { type: 'none' as const, text: '', fields: [], parts: [] },
+      scripts: { preRequest: '', postResponse: '' },
+      settings: { timeoutMs: 1000, followRedirects: true, verifyTls: true },
+    },
+    protocol: {
+      kind: 'websocket' as const,
+      message: '',
+      event: '',
+      ack: false,
+      authPayload: '',
+      socketPath: '',
+      subprotocols: '',
+      reconnect: false,
+      service: '',
+      method: '',
+    },
+  })
+
+  it('keeps what was typed, encrypted, with how the connection ended', () => {
+    const id = storage.connections.add(content())
+    storage.connections.finish({ id, outcome: 'Closed', durationMs: 12, sent: 1, received: 2 })
+    reopen()
+    expect(storage.connections.list({ search: 'WEBSOCKET' })).toMatchObject([
+      { id, url: 'wss://api.test/live', outcome: 'Closed', sent: 1, received: 2 },
+    ])
+    expect(storage.connections.list({ search: 'nothing' })).toEqual([])
+    expect(storage.connections.get(id).definition.auth.token).toBe('very-secret-token')
+    expect(readFileSync(file).includes('very-secret-token')).toBe(false)
+
+    storage.connections.remove(id)
+    expect(() => storage.connections.get(id)).toThrow('no longer exists')
+  })
+})

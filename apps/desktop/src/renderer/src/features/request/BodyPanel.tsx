@@ -1,5 +1,6 @@
 import { LazyCodeEditor } from '@/components/editor/LazyCodeEditor'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { formatJson } from '@/features/response/json'
 import { BODY_TYPES, useWorkspaceStore, type RequestDraft } from '@/store/workspace'
 import { Choice } from './Choice'
@@ -26,7 +27,12 @@ export function BodyPanel({ draft }: { draft: RequestDraft }) {
           label="Body type"
           options={BODY_TYPES}
           value={type}
-          onChange={(next) => set({ type: next })}
+          onChange={(next) => {
+            set({ type: next })
+            // GraphQL is sent with POST unless GET is chosen afterwards.
+            if (next === 'graphql' && draft.method === 'GET')
+              updateTab(draft.id, { method: 'POST' })
+          }}
         />
         {type === 'json' && text.trim() !== '' && (
           <div className="flex items-center gap-2 text-xs">
@@ -38,6 +44,7 @@ export function BodyPanel({ draft }: { draft: RequestDraft }) {
         )}
       </div>
       {type === 'none' && <p className="p-3 text-xs text-muted">This request has no body.</p>}
+      {type === 'graphql' && <GraphqlEditor draft={draft} set={set} />}
       {type === 'urlencoded' && (
         <KeyValueEditor
           label="field"
@@ -73,6 +80,51 @@ export function BodyPanel({ draft }: { draft: RequestDraft }) {
           />
         </div>
       )}
+    </div>
+  )
+}
+
+function GraphqlEditor({
+  draft,
+  set,
+}: {
+  draft: RequestDraft
+  set: (patch: Partial<RequestDraft['body']>) => void
+}) {
+  const { text, variables = '', operationName = '' } = draft.body
+  const invalid =
+    variables.trim() !== '' && !variables.includes('{{') && formatJson(variables) === undefined
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col gap-1 pt-2">
+      <label className="flex items-center gap-2 px-3 text-xs">
+        <span className="shrink-0 text-muted">Operation name (optional)</span>
+        <Input
+          className="h-7 max-w-60 font-mono text-xs"
+          value={operationName}
+          onChange={(event) => set({ operationName: event.target.value || undefined })}
+        />
+      </label>
+      <p className="px-3 text-xs text-muted">Query or mutation</p>
+      <div className="min-h-12 flex-[2]">
+        <LazyCodeEditor
+          label="GraphQL query"
+          language="graphql"
+          value={text}
+          onChange={(next) => set({ text: next })}
+        />
+      </div>
+      <p className="px-3 text-xs text-muted">
+        Variables (JSON){invalid && <span className="text-danger"> · Invalid JSON</span>}
+      </p>
+      <div className="min-h-10 flex-1">
+        <LazyCodeEditor
+          label="GraphQL variables"
+          language="json"
+          value={variables}
+          onChange={(next) => set({ variables: next || undefined })}
+        />
+      </div>
     </div>
   )
 }

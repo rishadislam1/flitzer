@@ -4,6 +4,7 @@ import type { HttpEngine } from '@flitzer/engine'
 import type { Storage } from '@flitzer/storage'
 import { writeFile } from 'node:fs/promises'
 import type { AppConfig } from '../config'
+import type { ConnectionHost } from '../connections'
 import type { FileDialogs } from '../dialogs'
 import type { MockHost } from '../mocks'
 import type { ScriptHost } from '../scripts/host'
@@ -20,8 +21,10 @@ export function createHandlers(options: {
   dialogs: FileDialogs
   scripts: ScriptHost
   mocks: MockHost
+  connections: ConnectionHost
 }): IpcHandlers {
-  const { config, logger, engine, sendProgress, storage, dialogs, scripts, mocks } = options
+  const { config, logger, engine, sendProgress, storage, dialogs, scripts, mocks, connections } =
+    options
 
   return {
     ...createDataHandlers(storage, dialogs, mocks),
@@ -31,6 +34,12 @@ export function createHandlers(options: {
       return undefined
     },
     [IPC_CHANNELS.listMocks]: () => mocks.list(),
+    [IPC_CHANNELS.openConnection]: (request) => void connections.open(request),
+    [IPC_CHANNELS.sendConnection]: ({ connectionId, data, event, ack }) =>
+      void connections.send(connectionId, { data, event, ack }),
+    [IPC_CHANNELS.endConnection]: ({ connectionId }) => void connections.end(connectionId),
+    [IPC_CHANNELS.closeConnection]: ({ connectionId }) => void connections.close(connectionId),
+    [IPC_CHANNELS.describeGrpc]: (request) => connections.describe(request),
     [IPC_CHANNELS.getAppInfo]: () => ({
       name: app.getName(),
       version: app.getVersion(),

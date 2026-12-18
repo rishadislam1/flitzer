@@ -55,6 +55,15 @@ Flitzer is allowed to call localhost and private addresses from the desktop: tha
 - Cookies live in memory only. Large response bodies are written unencrypted to a temporary folder in the app's data directory and deleted on exit and at startup.
 - Only the request id and outcome are logged, never URLs, headers or bodies.
 
+### Protocol connections (implemented in Phase 8)
+
+- Sockets are opened by the main process (`packages/protocols`). The page only names a connection id; every payload is validated, and at most 20 connections are open.
+- TLS certificates are verified unless the tab turns it off. A bare gRPC address uses TLS unless it is this computer. WebSocket redirects are not followed, so credentials are not handed to another host.
+- A server cannot exhaust the app: messages are limited to 16 MB, shown up to 256 KB, delivered in batches that drop the excess of a flood, and the log keeps 1,000 events. Server text is rendered as text, never as HTML.
+- A `.proto` file is chosen through the system dialog and referred to by id. Its imports are resolved from its own folder.
+- Connection history is encrypted and holds what was typed (variables unresolved), never messages.
+- Connections close when their tab, the window or the app closes.
+
 ## 5. Credential storage
 
 **Implemented (Phase 05):** all user content in the database is encrypted with `safeStorage`, not only fields marked secret; the app refuses to start without a real key store. Two points differ from the design below, until a later phase: the renderer receives secret values (it substitutes variables and edits them in masked fields), and history stores requests as typed rather than redacted, encrypted like everything else. Exports remove secret variables and values under credential-like names.

@@ -4,7 +4,7 @@
 
 A local-first desktop app for building, testing, debugging and documenting APIs, with optional collaboration for teams of up to 5. All features are free.
 
-> **Status: specifications, documentation and local mock servers are complete.** You can import OpenAPI, Swagger and Postman files, export them again, document a collection and serve it from a mock server on your own computer. No account is needed.
+> **Status: GraphQL, WebSocket, Socket.IO, Server-Sent Events and gRPC are complete**, alongside HTTP requests, collections, tests, specifications, documentation and local mock servers. No account is needed.
 
 Backend: [flitzerAPI](https://github.com/rishadislam1/flitzerAPI)
 
@@ -55,6 +55,7 @@ packages/storage            SQLite migrations and repositories, independent of E
 packages/sandbox            runs user scripts in QuickJS
 packages/interchange        OpenAPI, Swagger, Postman and documentation converters
 packages/mock               the local mock server
+packages/protocols          WebSocket, Socket.IO, SSE and gRPC clients, independent of Electron
 ```
 
 ## Keyboard shortcuts
@@ -135,6 +136,23 @@ What a round trip keeps:
 **Examples and descriptions:** the request's **Docs** tab, or **Save as example** on a response. The collection or folder menu's **Documentation** shows the generated pages and saves them as HTML or Markdown.
 
 **Mock server** (collection menu): answers from the saved examples. `{id}` segments match any value and fill `{{id}}` in the body. Send `x-mock-response-name` or `x-mock-response-code` to choose an example; otherwise the example whose query matches wins, then the first successful one. An example's own delay replaces the server's. It binds to `127.0.0.1` only, checks the `Host` header, keeps CORS off unless you turn it on, can require an `x-mock-key` header, runs no scripts and stops when Flitzer closes.
+
+## Protocols
+
+**GraphQL** is a body type of an ordinary request: choose **Body → GraphQL** (or "New GraphQL request" in the palette), write the query or mutation and its variables, and send. Headers, authorization, history, scripts, saving and the collection runner work as for any request. The **GraphQL** tab of the response lists errors and shows the data.
+
+**WebSocket, Socket.IO, Server-Sent Events and gRPC** open in their own tabs, from the plug button next to the tabs or the command palette. Each tab has authorization, headers, settings and a connection log you can filter.
+
+| Protocol | What is supported |
+|---|---|
+| WebSocket | `ws` and `wss`, subprotocols, text messages; binary messages are shown as base64 |
+| Socket.IO | Server 3.x and 4.x, namespaces (the URL path), server path, events, acknowledgements, `auth` payload |
+| SSE | Event names and ids, reconnection with `Last-Event-ID` and the server's `retry` |
+| gRPC | Reflection (v1 and v1alpha) or a `.proto` file; unary, server, client and bidirectional streaming; metadata; `grpc://` and `grpcs://` |
+
+**History → Connections** lists past connections and opens them again. What was typed is stored encrypted; messages are never stored.
+
+Limits: connections cannot be saved into collections or run by the collection runner; they use global and environment variables; the proxy, cookie jar and redirects of the HTTP engine do not apply; client certificates, GraphQL subscriptions and schema browsing, binary sending and gRPC-Web are not supported. A log keeps 1,000 events and shows the first 256 KB of a message.
 
 ## HTTP engine
 

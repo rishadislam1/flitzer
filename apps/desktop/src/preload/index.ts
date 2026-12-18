@@ -47,6 +47,20 @@ const api: FlitzerApi = {
     stop: (collectionId) => ipcRenderer.invoke(IPC_CHANNELS.stopMock, { collectionId }),
     list: () => ipcRenderer.invoke(IPC_CHANNELS.listMocks),
   },
+  connections: {
+    open: (request) => ipcRenderer.invoke(IPC_CHANNELS.openConnection, request),
+    send: (request) => ipcRenderer.invoke(IPC_CHANNELS.sendConnection, request),
+    end: (connectionId) => ipcRenderer.invoke(IPC_CHANNELS.endConnection, { connectionId }),
+    close: (connectionId) => ipcRenderer.invoke(IPC_CHANNELS.closeConnection, { connectionId }),
+    describeGrpc: (request) => ipcRenderer.invoke(IPC_CHANNELS.describeGrpc, request),
+    onEvents: (listener) => {
+      const forward = (_event: unknown, events: Parameters<typeof listener>[0]) => listener(events)
+      ipcRenderer.on(IPC_EVENTS.connectionEvents, forward)
+      return () => {
+        ipcRenderer.removeListener(IPC_EVENTS.connectionEvents, forward)
+      }
+    },
+  },
   data,
   cookies: {
     list: () => ipcRenderer.invoke(IPC_CHANNELS.listCookies),

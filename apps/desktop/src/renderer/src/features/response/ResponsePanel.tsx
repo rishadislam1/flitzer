@@ -8,6 +8,8 @@ import { BodyView } from './BodyView'
 import { responseCookies } from './content'
 import { CookiesView } from './CookiesView'
 import { formatSize, formatTime } from './format'
+import { GraphqlView } from './GraphqlView'
+import { parseJson } from './json'
 import { Table } from './Table'
 import { LogList, TestList } from './TestsView'
 import type { ScriptReport } from '@/store/execution'
@@ -31,7 +33,10 @@ export function ResponsePanel({
   onCancel,
   onRetry,
   onSaveExample,
+  graphql,
 }: {
+  /** The request is a GraphQL one, so its answer gets a view of its own. */
+  graphql?: boolean
   execution: Execution | undefined
   onCancel: () => void
   onRetry: () => void
@@ -89,7 +94,9 @@ export function ResponsePanel({
             onRetry={onRetry}
           />
         )}
-        {response && <Details key={response.body.id} response={response} scripts={scripts} />}
+        {response && (
+          <Details key={response.body.id} response={response} scripts={scripts} graphql={graphql} />
+        )}
         {/* With no response there are no tabs, but what the scripts said still matters. */}
         {!response && scripts && (
           <div className="p-3 text-xs">
@@ -151,15 +158,28 @@ function ScriptOutput({ scripts }: { scripts: ScriptReport }) {
   )
 }
 
-function Details({ response, scripts }: { response: HttpResponse; scripts?: ScriptReport }) {
+function Details({
+  response,
+  scripts,
+  graphql,
+}: {
+  response: HttpResponse
+  scripts?: ScriptReport
+  graphql?: boolean
+}) {
+  const answer =
+    graphql && response.body.encoding !== 'base64' && !response.body.previewTruncated
+      ? parseJson(response.body.preview)
+      : undefined
   const cookies = responseCookies(response).length
   const { tls, redirects } = response
   const tests = scripts?.tests ?? []
   const passed = tests.filter((test) => test.status === 'passed').length
 
   return (
-    <Tabs className="h-full" defaultValue="body">
+    <Tabs className="h-full" defaultValue={answer ? 'graphql' : 'body'}>
       <TabsList aria-label="Response sections">
+        {answer && <TabsTrigger value="graphql">GraphQL</TabsTrigger>}
         <TabsTrigger value="body">Body</TabsTrigger>
         <TabsTrigger value="headers">Headers ({response.headers.length})</TabsTrigger>
         <TabsTrigger value="cookies">Cookies{cookies > 0 && ` (${cookies})`}</TabsTrigger>
@@ -182,6 +202,11 @@ function Details({ response, scripts }: { response: HttpResponse; scripts?: Scri
         <p className="truncate px-3 pt-2 text-xs text-muted" title={response.url}>
           Redirected {redirects.length}× to {response.url}
         </p>
+      )}
+      {answer && (
+        <TabsContent value="graphql">
+          <GraphqlView body={answer.value} />
+        </TabsContent>
       )}
       <TabsContent value="body">
         <BodyView response={response} />

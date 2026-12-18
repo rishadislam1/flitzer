@@ -505,6 +505,11 @@ function exportRequestBody(definition: RequestDefinition, original: unknown): un
     content: { ...content, [type]: value },
   })
   if (body.type === 'none') return original
+  if (body.type === 'graphql') {
+    const variables = body.variables ? parseJson(body.variables) : undefined
+    const value = compact({ query: body.text, variables, operationName: body.operationName })
+    return wrap(CONTENT_TYPES.json, media(content[CONTENT_TYPES.json], value))
+  }
   if (body.type === 'json' || body.type === 'xml' || body.type === 'text') {
     const type = CONTENT_TYPES[body.type]
     const value = body.text ? (body.type === 'json' ? parseJson(body.text) : body.text) : undefined

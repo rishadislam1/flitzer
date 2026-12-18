@@ -2,6 +2,7 @@
 import { z } from 'zod'
 import { fileRefSchema, HTTP_REQUEST_METHODS, MAX_REQUEST_BODY } from './http'
 import type { DataOperation } from './channels'
+import { PROTOCOL_KINDS, protocolConfigSchema } from './protocols'
 
 const id = z.uuid()
 const name = z.string().trim().min(1).max(200)
@@ -50,8 +51,12 @@ export const requestDefinitionSchema = z.strictObject({
     keyIn: z.enum(['header', 'query']),
   }),
   body: z.strictObject({
-    type: z.enum(['none', 'json', 'xml', 'text', 'formdata', 'urlencoded', 'binary']),
+    type: z.enum(['none', 'json', 'xml', 'text', 'graphql', 'formdata', 'urlencoded', 'binary']),
+    /** The body; for GraphQL, the query document. */
     text: z.string().max(MAX_REQUEST_BODY),
+    /** GraphQL variables, as JSON text. */
+    variables: z.string().max(1_000_000).optional(),
+    operationName: z.string().max(1_000).optional(),
     fields: rows,
     parts: rows,
     file: fileRefSchema.optional(),
@@ -79,6 +84,24 @@ export const variableSchema = z.strictObject({
   secret: z.boolean(),
 })
 const variables = z.array(variableSchema).max(1_000)
+
+/** One past connection: what was typed to open it, and how it ended. Messages are not kept. */
+export const connectionSummarySchema = z.strictObject({
+  id,
+  connectedAt: z.string(),
+  protocol: z.enum(PROTOCOL_KINDS),
+  url: z.string(),
+  /** Null while open, or if the app closed first. */
+  outcome: z.string().nullable(),
+  durationMs: z.number().nullable(),
+  sent: z.int(),
+  received: z.int(),
+})
+
+const connectionContent = {
+  definition: requestDefinitionSchema,
+  protocol: protocolConfigSchema,
+}
 
 export const NODE_KINDS = ['collection', 'folder', 'request'] as const
 
@@ -253,6 +276,27 @@ export const dataContract = {
   },
 
   // Scripts that arrived in an imported collection do not run until the user allows them.
+  addConnection: {
+    request: z.strictObject(connectionContent),
+    response: z.strictObject({ id }),
+  },
+  finishConnection: {
+    request: z.strictObject({
+      id,
+      outcome: z.string().max(500),
+      durationMs: z.number().min(0),
+      sent: z.int().min(0),
+      received: z.int().min(0),
+    }),
+    response: nothing,
+  },
+  listConnections: {
+    request: z.strictObject({ search: z.string().max(500) }),
+    response: z.array(connectionSummarySchema),
+  },
+  getConnection: { request: byId, response: z.strictObject(connectionContent) },
+  deleteConnection: { request: byId, response: nothing },
+
   isTrusted: { request: byId, response: z.boolean() },
   trustScripts: { request: byId, response: nothing },
 } satisfies Record<DataOperation, { request: z.ZodType; response: z.ZodType }>
@@ -271,5 +315,6 @@ export type Variable = z.infer<typeof variableSchema>
 export type TreeNodeRecord = z.infer<typeof treeNodeSchema>
 export type NodeKind = TreeNodeRecord['kind']
 export type Environment = z.infer<typeof environmentSchema>
+export type ConnectionSummary = z.infer<typeof connectionSummarySchema>
 export type HistorySummary = z.infer<typeof historySummarySchema>
 export type SettingKey = z.infer<typeof settingKey>

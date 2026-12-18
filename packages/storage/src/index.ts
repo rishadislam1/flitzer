@@ -1,5 +1,6 @@
 /** Local storage: one SQLite file, typed repositories, encrypted content. */
 import type { CollectionTree, FileRef } from '@flitzer/contracts'
+import { Connections } from './connections'
 import { openDatabase } from './database'
 import { Environments } from './environments'
 import { History } from './history'
@@ -26,6 +27,7 @@ export function openStorage(file: string, cipher: Cipher, historyLimit?: number)
     nodes,
     environments: new Environments(db, vault),
     history: new History(db, vault, historyLimit),
+    connections: new Connections(db, vault),
     settings: new Settings(db, vault),
     /** Remembers chosen upload files, so saved requests still find them after a restart. */
     files: {

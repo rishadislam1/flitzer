@@ -148,18 +148,14 @@ function readBody(
     warnings.add(`${where}: choose the body file again`)
   } else if (mode === 'graphql') {
     const graphql = object(body.graphql)
-    let variables: unknown = string(graphql.variables)
-    try {
-      variables = JSON.parse(string(graphql.variables) || '{}')
-    } catch {
-      // Left as text: it may hold {{variables}}.
-    }
+    const variables = string(graphql.variables)
     definition.body = {
       ...target,
-      type: 'json',
-      text: JSON.stringify({ query: string(graphql.query), variables }, null, 2),
+      type: 'graphql',
+      text: string(graphql.query),
+      ...(variables ? { variables } : {}),
+      ...(graphql.operationName ? { operationName: string(graphql.operationName) } : {}),
     }
-    warnings.add(`${where}: the GraphQL body was imported as JSON`)
   } else warnings.add(`${where}: ${mode} bodies are not supported`)
 }
 
@@ -334,6 +330,14 @@ function writeBody(definition: RequestDefinition): unknown {
     case 'xml':
     case 'text':
       return { mode: 'raw', raw: body.text, options: { raw: { language: body.type } } }
+    case 'graphql':
+      return {
+        mode: 'graphql',
+        graphql: {
+          query: body.text,
+          ...compact({ variables: body.variables, operationName: body.operationName }),
+        },
+      }
     case 'urlencoded':
       return { mode: 'urlencoded', urlencoded: writeRows(body.fields) }
     case 'formdata':
