@@ -1,0 +1,14 @@
+{
+  "name": "@flitzer/ai",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@flitzer/contracts": "*",
+    "@anthropic-ai/sdk": "^1.22.0",
+    "zod": "^4.6.7"
+  }
+}

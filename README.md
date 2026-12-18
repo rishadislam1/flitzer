@@ -45,7 +45,8 @@ apps/desktop/src/preload    the window.flitzer bridge
 apps/desktop/src/renderer   React UI
   components/ui             reusable components
   features/<name>           layout, request, response, collections, environments,
-                            variables, history, testing, runner, dialogs, commands, theme
+                            variables, history, testing, runner, developer, dialogs,
+                            commands, theme
   store                     Zustand stores
   index.css                 design tokens
 apps/desktop/e2e            Playwright tests
@@ -56,6 +57,10 @@ packages/sandbox            runs user scripts in QuickJS
 packages/interchange        OpenAPI, Swagger, Postman and documentation converters
 packages/mock               the local mock server
 packages/protocols          WebSocket, Socket.IO, SSE and gRPC clients, independent of Electron
+packages/versioning         collection changes, version numbers, line and response comparison
+packages/ai                 the Claude client, redaction and prompts
+apps/runner                 the cloud monitoring worker
+apps/cli                    the flitzer command for terminals and CI
 ```
 
 ## Keyboard shortcuts
@@ -204,6 +209,42 @@ A workspace can have the server check an API on a schedule: **Team**, then the h
 Monitor secrets are a deliberate upload: stored encrypted, never shown again, and sent only to the hosts listed on the monitor. Scripts in a monitored collection run in the worker's sandbox. A collection monitor uses the shared collection's requests and variables and one shared environment; global variables, cookies from earlier runs and uploaded files are not available.
 
 The end-to-end test needs a server with a runner key: set `FLITZER_CLOUD_URL` and `FLITZER_RUNNER_KEY`, build the worker, and run `npm run test:e2e`.
+
+## Versions, Git and comparison
+
+The menu of a collection has **Versions and changes** and **Git**.
+
+- A version is a kept copy of the collection. Flitzer suggests the next number from what changed: a removed request or a changed method or path is a major version. Compare any two, save the changelog, or restore one as a new collection (the current one is never overwritten).
+- Git uses the `git` installed on your computer. Choose a folder; Flitzer writes the collection there as `<name>.flitzer.json` without credentials and commits only that file. Pull is fast-forward only. A file changed by someone else is not overwritten unless you say so. Repository hooks do not run. Link only repositories you trust: other settings in a repository's Git configuration still apply.
+
+In the response panel, **Set baseline** and **Compare** show how two answers differ, the **Debug** tab shows the timeline, sent headers, redirects and certificate, and **Export** copies the request as cURL or fetch, or saves HAR or JSON. Credentials are left out unless you tick the box. Redaction recognises common names and shapes, not every secret: read before you share.
+
+## Command line and CI
+
+```
+npm run build -w @flitzer/cli
+node apps/cli/dist/flitzer.mjs run shop.flitzer.json --env staging.json --secret token=API_TOKEN --report junit=results.xml
+node apps/cli/dist/flitzer.mjs diff old.flitzer.json new.flitzer.json --fail-on-breaking
+```
+
+`run` accepts Flitzer, Postman and OpenAPI files. `--help` lists every option. Exit code 0 means passed, 1 failed, 2 could not run. Pass secrets with `--secret name=ENV_VARIABLE`, not `--var`, so that they stay out of the command line. The CLI is one file, `apps/cli/dist/flitzer.mjs`, that needs only Node 24; it is not published to npm.
+
+A GitHub Actions step for a repository that holds a collection and a copy of that file:
+
+```yaml
+- uses: actions/setup-node@v4
+  with:
+    node-version: 24
+- run: node tools/flitzer.mjs run api/shop.flitzer.json --secret token=API_TOKEN --report junit=results.xml
+  env:
+    API_TOKEN: ${{ secrets.API_TOKEN }}
+```
+
+(Copy `apps/cli/dist/flitzer.mjs` to `tools/flitzer.mjs`.)
+
+## AI assistance (optional)
+
+Off until you turn it on under **AI settings** (Ctrl+K) with your own Anthropic API key, which is encrypted on your computer. It drafts a request from a description, tests for a response and documentation for a collection. Every time, you first see the exact text that would go to `api.anthropic.com` and nothing leaves until you press Send. Known secrets and credential-shaped values are removed, but check the preview. Drafts are never sent or run by themselves. Requests use Anthropic's server-side fallback, so a declined request on Opus or Sonnet may be answered by another Claude model. Anthropic bills your account.
 
 ## Configuration and logs
 

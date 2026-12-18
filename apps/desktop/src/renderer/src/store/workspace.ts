@@ -63,7 +63,7 @@ export interface RequestDraft extends RequestDefinition {
   protocol?: ProtocolConfig
 }
 
-const emptyDefinition = (): RequestDefinition => ({
+export const emptyDefinition = (): RequestDefinition => ({
   method: 'GET',
   url: '',
   params: [],

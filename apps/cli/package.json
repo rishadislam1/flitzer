@@ -1,0 +1,21 @@
+{
+  "name": "@flitzer/cli",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Runs Flitzer collections in terminals and CI.",
+  "type": "module",
+  "bin": {
+    "flitzer": "dist/flitzer.mjs"
+  },
+  "scripts": {
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@flitzer/contracts": "*",
+    "@flitzer/engine": "*",
+    "@flitzer/interchange": "*",
+    "@flitzer/runner": "*",
+    "@flitzer/sandbox": "*",
+    "@flitzer/versioning": "*"
+  }
+}

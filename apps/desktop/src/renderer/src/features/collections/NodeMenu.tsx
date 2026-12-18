@@ -10,6 +10,9 @@ import {
   FilePlus,
   FolderInput,
   FolderPlus,
+  GitBranch,
+  Sparkles,
+  Tags,
   History,
   Pencil,
   Play,
@@ -24,6 +27,9 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { documentWithAi } from '@/features/developer/ai'
+import { GitDialog } from '@/features/developer/GitDialog'
+import { VersionsDialog } from '@/features/developer/VersionsDialog'
 import { shareWithTeam, showHistory } from '@/features/team/open'
 import { editCollectionVariables } from '@/features/variables/editors'
 import { useCloud } from '@/store/cloud'
@@ -75,6 +81,34 @@ export function NodeMenu({ node }: { node: TreeNodeRecord }) {
               <BookOpen />
               Documentation
             </DropdownMenuItem>
+            {node.kind === 'collection' && (
+              <>
+                <DropdownMenuItem
+                  onSelect={() =>
+                    openDialog((close) => (
+                      <VersionsDialog collectionId={node.id} name={node.name} close={close} />
+                    ))
+                  }
+                >
+                  <Tags />
+                  Versions and changes
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onSelect={() =>
+                    openDialog((close) => (
+                      <GitDialog collectionId={node.id} name={node.name} close={close} />
+                    ))
+                  }
+                >
+                  <GitBranch />
+                  Git
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => documentWithAi(node.id, node.name)}>
+                  <Sparkles />
+                  Document with AI
+                </DropdownMenuItem>
+              </>
+            )}
             <DropdownMenuItem onSelect={() => void createRequest(node.id)}>
               <FilePlus />
               New request

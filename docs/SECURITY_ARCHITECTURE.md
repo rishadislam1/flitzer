@@ -140,6 +140,12 @@ Built in the owner's Phase 11 (mocks were not): the guard checks the URL and eve
 
 Off by default. Before the first send, show the provider and exactly what will be sent. Strip secrets and auth headers. Treat model output as untrusted text: never auto-execute requests or scripts.
 
+As built: the key is kept in encrypted settings and never returned to the page; a send needs the id of a preview, and one preview allows one send; the host is fixed to `api.anthropic.com`. Redaction is best-effort, so the preview is the control.
+
+## Git
+
+Git runs without a shell on a folder the user chose, adds only the collection file (written without credentials), and has hooks and the file-system monitor disabled. Other settings in that repository's configuration, such as filters or an SSH command, still apply, so only trusted repositories should be linked.
+
 ## 12. Supply chain and release
 
 Lockfiles committed, `npm ci`, dependency and secret scanning in CI, signed installers and signed updates (certificate needed, D-14). `.env`, user-specific files and `.vs/` must not be committed.

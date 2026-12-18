@@ -7,12 +7,21 @@ import { History } from './history'
 import { Nodes } from './nodes'
 import { Settings } from './settings'
 import { Sync } from './sync'
-import { exportCollection, exportTree, importCollection, importTree, readTree } from './transfer'
+import {
+  cleanTree,
+  exportCollection,
+  exportTree,
+  importCollection,
+  importTree,
+  readTree,
+} from './transfer'
 import { Vault, type Cipher } from './vault'
+import { Versions } from './versions'
 
 export { StorageError } from './errors'
 export { MAX_IMPORT_BYTES } from './transfer'
 export type { Cipher } from './vault'
+export type { VersionSummary } from './versions'
 export type { Link, ServerCopy, SharedCopy, SharedWorkspace, SyncKind, SyncRecord } from './sync'
 
 export interface StoredFile {
@@ -31,6 +40,7 @@ export function openStorage(file: string, cipher: Cipher, historyLimit?: number)
     history: new History(db, vault, historyLimit),
     connections: new Connections(db, vault),
     settings: new Settings(db, vault),
+    versions: new Versions(db, vault),
     sync: new Sync(db, vault),
     /** Remembers chosen upload files, so saved requests still find them after a restart. */
     files: {
@@ -50,6 +60,7 @@ export function openStorage(file: string, cipher: Cipher, historyLimit?: number)
     readTree: (id: string) => readTree(nodes, id),
     exportTree: (id: string) => exportTree(nodes, id),
     importTree: (tree: CollectionTree) => importTree(db, nodes, tree),
+    withoutSecrets: (tree: CollectionTree) => cleanTree(tree).tree,
     /** Changes whenever anything is written, for those who cache what they read. */
     revision: () => Number(db.prepare('SELECT total_changes() AS n').get()!.n),
     close: () => db.close(),

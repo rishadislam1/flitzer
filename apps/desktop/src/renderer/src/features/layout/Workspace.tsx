@@ -76,6 +76,7 @@ export function Workspace() {
                 key={draft.id}
                 graphql={draft.body.type === 'graphql'}
                 execution={execution}
+                definition={draft}
                 onCancel={() => cancel(draft.id)}
                 onRetry={() => void send(draft)}
                 onSaveExample={(response) => addExample(draft, response)}

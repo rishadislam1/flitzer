@@ -73,6 +73,17 @@ export const MIGRATIONS: string[] = [
     PRIMARY KEY (workspace_id, item_id)
   );
   `,
+  `
+  CREATE TABLE collection_versions (
+    id            TEXT PRIMARY KEY,
+    collection_id TEXT NOT NULL,
+    label         TEXT NOT NULL,
+    notes         TEXT NOT NULL,
+    created_at    TEXT NOT NULL,
+    content       BLOB NOT NULL,
+    UNIQUE (collection_id, label)
+  );
+  `,
 ]
 
 export function transaction<T>(db: DatabaseSync, work: () => T): T {

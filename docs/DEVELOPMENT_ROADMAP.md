@@ -93,7 +93,7 @@ Rules: no tests depend on public internet services; every bug fix adds a test; t
 | D-04 | SQLite access | Decided | Node's built-in `node:sqlite` with plain SQL: no native module to rebuild | — |
 | D-05 | HTTP transport | Decided | Node `http`/`https`, own CONNECT tunnel, `tough-cookie` for cookie rules; HTTP/1.1 only so far | — |
 | D-06 | Sharing secret values with a team | Open | Do not sync; end-to-end encryption later if required | 21 |
-| D-07 | Who pays for and hosts AI | Open | Bring your own key, plus local models | 24 |
+| D-07 | Who pays for and hosts AI | Decided: the user's own Anthropic key; local models not included | | 24 |
 | D-08 | Meaning of "real-time collaboration" | Proposed | Presence and live updates, not co-typing | 22 |
 | D-09 | Cloud rate, size and retention limits | Open | Generous uniform limits; 90-day change history | 21 |
 | D-10 | OAuth password and implicit grants | Proposed | Exclude | 9 |

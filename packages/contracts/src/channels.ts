@@ -99,3 +99,28 @@ export const IPC_EVENTS = {
 } as const
 
 export type IpcChannel = (typeof IPC_CHANNELS)[keyof typeof IPC_CHANNELS]
+
+/** Versions, Git, AI and saving exports. A fixed list, like the others. */
+export const DEVELOPER_OPERATIONS = [
+  'listVersions',
+  'createVersion',
+  'deleteVersion',
+  'restoreVersion',
+  'compareStates',
+  'gitStatus',
+  'gitLink',
+  'gitUnlink',
+  'gitInit',
+  'gitCommit',
+  'gitPull',
+  'gitPush',
+  'gitLoad',
+  'aiSettings',
+  'aiConfigure',
+  'aiPrepare',
+  'aiSend',
+  'saveText',
+] as const
+
+export const developerChannel = <K extends (typeof DEVELOPER_OPERATIONS)[number]>(operation: K) =>
+  `developer:${operation}` as const
