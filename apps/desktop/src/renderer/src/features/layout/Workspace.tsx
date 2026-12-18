@@ -42,7 +42,7 @@ export function Workspace() {
       ) : (
         <EmptyState
           icon={Zap}
-          title="Forge a request"
+          title="Send your first request"
           description="Open a new tab to start building an API request."
         >
           <Button variant="primary" size="md" onClick={newTab}>

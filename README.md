@@ -1,4 +1,6 @@
-# APIForge Desktop (`flitzer`)
+<p align="center"><img src="assets/logowithletter.jpg" alt="Flitzer" width="480"></p>
+
+# Flitzer Desktop (`flitzer`)
 
 A local-first desktop app for building, testing, debugging and documenting APIs, with optional collaboration for teams of up to 5. All features are free.
 
@@ -39,7 +41,7 @@ CI runs all of these on Windows.
 
 ```
 apps/desktop/src/main       window, hardening, app:// protocol, IPC, logging, config
-apps/desktop/src/preload    the window.forge bridge
+apps/desktop/src/preload    the window.flitzer bridge
 apps/desktop/src/renderer   React UI
   components/ui             reusable components
   features/<name>           layout, request, response, collections, commands, theme
@@ -74,7 +76,7 @@ Use the color tokens from `index.css`, not raw colors. The packaged CSP forbids 
 ## HTTP engine
 
 ```ts
-const result = await window.forge.http.execute({
+const result = await window.flitzer.http.execute({
   executionId: crypto.randomUUID(),
   method: 'GET',
   url: 'https://localhost:7071/weatherforecast',
@@ -94,7 +96,7 @@ Not supported yet: HTTP/2, multipart and file uploads, client certificates, SOCK
 
 ## Adding an IPC operation
 
-1. Add the channel to `packages/contracts/src/channels.ts` and its request and response schemas to `ipc.ts`, and extend `ForgeApi`.
+1. Add the channel to `packages/contracts/src/channels.ts` and its request and response schemas to `ipc.ts`, and extend `FlitzerApi`.
 2. Add the handler in `apps/desktop/src/main/ipc/handlers.ts`.
 3. Add one function in `apps/desktop/src/preload/index.ts`.
 
@@ -102,9 +104,13 @@ The type checker fails if a handler or bridge function is missing.
 
 ## Configuration and logs
 
-Copy `apps/desktop/.env.example` to `apps/desktop/.env.local` to set the log level. Values are compiled into the app, so never put secrets there. Logs are written to `main.log` in Electron's logs folder (`%APPDATA%\APIForge\logs` on Windows).
+Copy `apps/desktop/.env.example` to `apps/desktop/.env.local` to set the log level. Values are compiled into the app, so never put secrets there. Logs are written to `main.log` in Electron's logs folder (`%APPDATA%\Flitzer\logs` on Windows).
 
 Installers are unsigned, so Windows SmartScreen will warn.
+
+## Screenshots
+
+Development screenshots are kept in [screenshot/](screenshot).
 
 ## Documentation
 

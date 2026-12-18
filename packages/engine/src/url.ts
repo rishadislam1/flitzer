@@ -1,4 +1,4 @@
-import type { NameValue } from '@apiforge/contracts'
+import type { NameValue } from '@flitzer/contracts'
 import { EngineError } from './errors'
 
 const invalid = (message: string) => new EngineError('INVALID_REQUEST', message)

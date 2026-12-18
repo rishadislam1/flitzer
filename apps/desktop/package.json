@@ -1,8 +1,8 @@
 {
-  "name": "@apiforge/desktop",
-  "productName": "APIForge",
+  "name": "@flitzer/desktop",
+  "productName": "Flitzer",
   "description": "Local-first API development and testing client",
-  "author": "APIForge",
+  "author": "Flitzer",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -15,8 +15,8 @@
     "package:win": "electron-builder --win"
   },
   "devDependencies": {
-    "@apiforge/contracts": "*",
-    "@apiforge/engine": "*",
+    "@flitzer/contracts": "*",
+    "@flitzer/engine": "*",
     "@babel/core": "^7.29.19",
     "@rolldown/plugin-babel": "^0.3.2",
     "@tailwindcss/vite": "^4.3.5",

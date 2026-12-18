@@ -1,5 +1,5 @@
 /** Turns Node, OpenSSL and zlib failures into one small set of codes the interface can explain. */
-import type { HttpError, HttpErrorCode, RequestPhase } from '@apiforge/contracts'
+import type { HttpError, HttpErrorCode, RequestPhase } from '@flitzer/contracts'
 
 export class EngineError extends Error {
   readonly code: HttpErrorCode

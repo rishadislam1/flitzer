@@ -1,7 +1,7 @@
-import type { ForgeApi } from '@apiforge/contracts'
+import type { FlitzerApi } from '@flitzer/contracts'
 
 declare global {
   interface Window {
-    forge: ForgeApi
+    flitzer: FlitzerApi
   }
 }

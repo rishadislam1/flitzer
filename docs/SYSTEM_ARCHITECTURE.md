@@ -1,4 +1,4 @@
-# APIForge — System Architecture
+# Flitzer — System Architecture
 
 Decision numbers (D-xx) refer to the register in [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md).
 
@@ -7,7 +7,7 @@ Decision numbers (D-xx) refer to the register in [DEVELOPMENT_ROADMAP.md](DEVELO
 ```
 ┌──────────────────────── Desktop (Electron) ─────────────────────────┐
 │ Renderer (sandboxed)          React · Zustand · Monaco        │
-│        │ window.forge (typed, validated)                            │
+│        │ window.flitzer (typed, validated)                            │
 │ Preload (contextBridge)                                             │
 │        │ IPC                                                        │
 │ Main: windows · IPC router · persistence · secrets · sync client    │
@@ -23,7 +23,7 @@ Decision numbers (D-xx) refer to the register in [DEVELOPMENT_ROADMAP.md](DEVELO
            └──────────── Cloud runner (Node, same engine) ◄┘   (Phase 23)
 ```
 
-The user's interactive requests never pass through the APIForge backend.
+The user's interactive requests never pass through the Flitzer backend.
 
 ## 2. Responsibilities
 
@@ -49,7 +49,7 @@ Pipeline: load variables → pre-request script → substitute → apply auth �
 - **Transport:** one adapter interface per protocol. HTTP uses Node `http`/`https` for control over raw headers, timings and TLS (D-05). HTTP/2 is not implemented yet.
 - **Host:** the engine currently runs in the main process (all its work is asynchronous I/O). It moves to a utility process when user scripts arrive (D-20), without changing its interface.
 - **Implemented today:** an `execute` call returns one result and reports advisory progress events; the response body is read back in slices. Script steps and variables are not implemented.
-- **Sandbox:** QuickJS compiled to WebAssembly, with CPU, memory and time limits and an explicit API (`forge.*`, plus a documented `pm.*` subset). Node's `vm` module is not a security boundary and is not used (D-03).
+- **Sandbox:** QuickJS compiled to WebAssembly, with CPU, memory and time limits and an explicit API (`flitzer.*`, plus a documented `pm.*` subset). Node's `vm` module is not a security boundary and is not used (D-03).
 - **Large bodies:** streamed to temporary files; the renderer receives a bounded preview and pages the rest.
 
 ## 4. Persistence
@@ -124,16 +124,16 @@ Flitzer (Postman)/
 │   │   └── mock-server/
 │   └── tests/                      # integration/ e2e/ fixtures/test-server/
 └── flitzerAPI/                     # backend repository
-    ├── APIForge.slnx               # today: PostManAPI.slnx (D-01)
+    ├── Flitzer.slnx               # today: PostManAPI.slnx (D-01)
     ├── src/
-    │   ├── APIForge.Api/           # today: PostManAPI/
-    │   ├── APIForge.Application/
-    │   ├── APIForge.Domain/
-    │   └── APIForge.Infrastructure/
+    │   ├── Flitzer.Api/           # today: PostManAPI/
+    │   ├── Flitzer.Application/
+    │   ├── Flitzer.Domain/
+    │   └── Flitzer.Infrastructure/
     ├── runner/                     # Node cloud runner, Phase 23 (D-12)
     └── tests/
-        ├── APIForge.UnitTests/
-        └── APIForge.IntegrationTests/
+        ├── Flitzer.UnitTests/
+        └── Flitzer.IntegrationTests/
 ```
 
 Dependency rules: `contracts` depends on nothing; `engine` and `persistence` depend only on `contracts`; the renderer imports only `contracts`; nothing imports from `apps/`. These are enforced by lint rules from Phase 1.

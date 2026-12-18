@@ -1,4 +1,4 @@
-import type { NameValue } from '@apiforge/contracts'
+import type { NameValue } from '@flitzer/contracts'
 
 export type Header = [name: string, value: string]
 

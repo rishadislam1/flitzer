@@ -10,7 +10,7 @@ let profile: string
 test.beforeAll(async () => {
   // Runs the production build (`npm run build`) with the development Electron binary.
   // A throwaway profile: saved preferences must not leak between runs or touch the real one.
-  profile = mkdtempSync(path.join(os.tmpdir(), 'apiforge-e2e-'))
+  profile = mkdtempSync(path.join(os.tmpdir(), 'flitzer-e2e-'))
   app = await _electron.launch({
     args: [path.resolve(import.meta.dirname, '..'), `--user-data-dir=${profile}`],
   })
@@ -23,7 +23,7 @@ test.afterAll(async () => {
 })
 
 test('opens a window and gets information from the main process over IPC', async () => {
-  await expect(page).toHaveTitle('APIForge')
+  await expect(page).toHaveTitle('Flitzer')
   await expect(page.getByLabel('Application information')).toContainText('0.1.0')
   expect(page.url()).toBe('app://renderer/index.html')
 })
@@ -32,8 +32,8 @@ test('gives the renderer no Node.js access and only the typed bridge', async () 
   const exposed = await page.evaluate(() => ({
     require: typeof (window as unknown as { require?: unknown }).require,
     process: typeof (window as unknown as { process?: unknown }).process,
-    bridge: Object.keys(window.forge),
-    functions: Object.values(window.forge)
+    bridge: Object.keys(window.flitzer),
+    functions: Object.values(window.flitzer)
       .flatMap((group) => Object.keys(group))
       .sort(),
   }))
@@ -84,7 +84,7 @@ test('enforces the content security policy', async () => {
 
 test('rejects invalid IPC payloads', async () => {
   const result = await page.evaluate(() =>
-    window.forge.app.reportError({ message: 42 } as unknown as { message: string }),
+    window.flitzer.app.reportError({ message: 42 } as unknown as { message: string }),
   )
   expect(result).toMatchObject({ ok: false, error: { code: 'INVALID_REQUEST' } })
 })
@@ -139,7 +139,7 @@ test('resizes panels, switches theme and uses the palette without CSP violations
   await expect(page.getByText('Response beside')).toBeVisible()
 
   await page.keyboard.press('Control+w')
-  await expect(page.getByText('Forge a request')).toBeVisible()
+  await expect(page.getByText('Send your first request')).toBeVisible()
   expect(app.windows()).toHaveLength(1)
 
   const violations = await page.evaluate(

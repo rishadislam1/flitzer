@@ -1,4 +1,4 @@
-import type { StoredCookie } from '@apiforge/contracts'
+import type { StoredCookie } from '@flitzer/contracts'
 import { CookieJar, MemoryCookieStore, type Cookie } from 'tough-cookie'
 
 /** In memory only, until persistence exists. Domain and path rules come from tough-cookie. */

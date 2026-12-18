@@ -1,4 +1,4 @@
-# APIForge — Development Roadmap
+# Flitzer — Development Roadmap
 
 Each phase starts only when the project owner asks for it. Listing a phase does not authorize it.
 
@@ -18,7 +18,7 @@ Each phase starts only when the project owner asks for it. Listing a phase does 
 | 7 | Environments, variables, secrets | 6 | Scopes, substitution, `safeStorage` | No plaintext secret on disk |
 | 8 | Advanced HTTP and debugging | 7 | Multipart and file uploads, client certificates, cookie and proxy settings UI, HTTP/2, console | Protocol test matrix |
 | 9 | Request authentication | 7, 8 | Bearer, Basic, API Key, OAuth 2.0, JWT | Tests against a mock identity provider |
-| 10 | Scripting and assertions | 7 | QuickJS sandbox, script editors, `forge.*` and `pm.*` | Escape and limit tests |
+| 10 | Scripting and assertions | 7 | QuickJS sandbox, script editors, `flitzer.*` and `pm.*` | Escape and limit tests |
 | 11 | Runner, data-driven, reports, comparison | 6, 10 | Runner, CSV/JSON data, reports, response diff | Deterministic run results |
 | 12 | Import and export | 9, 10 | OpenAPI, Swagger, Postman v2.1 | Round-trip fixtures |
 | 13 | Documentation and versioning | 6, 12 | Generated docs, snapshots, diffs | Restore test |
@@ -77,7 +77,7 @@ Rules: no tests depend on public internet services; every bug fix adds a test; t
 
 | ID | Decision | Status | Proposal | Needed by |
 |---|---|---|---|---|
-| D-01 | Name: APIForge vs `flitzer`, `flitzerAPI`, `PostManAPI` | Partly decided | Product and packages are "APIForge" (`com.apiforge.desktop`); repository and .NET names unchanged, rename `PostManAPI` at Phase 19 | 18 (app id), 19 |
+| D-01 | Product name and logo | Decided | "Flitzer", with the logo in `assets/` (`com.flitzer.desktop`, packages `@flitzer/*`); rename `PostManAPI` to `Flitzer.*` at Phase 19 | 19 |
 | D-02 | Do pending invitations count toward 5? | Proposed | Yes | 20 |
 | D-03 | Script sandbox | Proposed | QuickJS WebAssembly | 10 |
 | D-04 | SQLite access | Proposed | `better-sqlite3`, plain SQL | 4 |

@@ -1,5 +1,5 @@
 {
-  "name": "@apiforge/engine",
+  "name": "@flitzer/engine",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -7,7 +7,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@apiforge/contracts": "*",
+    "@flitzer/contracts": "*",
     "tough-cookie": "^6.1.1"
   },
   "devDependencies": {

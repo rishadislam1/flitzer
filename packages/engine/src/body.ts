@@ -1,4 +1,4 @@
-import type { HttpRequest } from '@apiforge/contracts'
+import type { HttpRequest } from '@flitzer/contracts'
 
 export interface EncodedBody {
   data: Buffer

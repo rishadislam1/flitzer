@@ -1,5 +1,5 @@
 import { ipcMain, type BrowserWindow, type IpcMainInvokeEvent } from 'electron'
-import { ipcContract, type IpcContract } from '@apiforge/contracts'
+import { ipcContract, type IpcContract } from '@flitzer/contracts'
 import type { AppConfig } from '../config'
 import type { Logger } from '../logger'
 import { isAppUrl } from '../security'

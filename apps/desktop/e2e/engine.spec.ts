@@ -1,6 +1,6 @@
 /** The engine as the page sees it: through the typed bridge of the real application. */
 import { _electron, expect, test, type ElectronApplication, type Page } from '@playwright/test'
-import type { HttpRequest } from '@apiforge/contracts'
+import type { HttpRequest } from '@flitzer/contracts'
 import { mkdtempSync, rmSync } from 'node:fs'
 import http from 'node:http'
 import type { AddressInfo } from 'node:net'
@@ -24,7 +24,7 @@ test.beforeAll(async () => {
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
   base = `http://localhost:${(server.address() as AddressInfo).port}`
 
-  profile = mkdtempSync(path.join(os.tmpdir(), 'apiforge-e2e-'))
+  profile = mkdtempSync(path.join(os.tmpdir(), 'flitzer-e2e-'))
   app = await _electron.launch({
     args: [path.resolve(import.meta.dirname, '..'), `--user-data-dir=${profile}`],
   })
@@ -60,17 +60,17 @@ test('sends a request from the main process, free of browser CORS rules', async 
     async (request) => {
       const stages: string[] = []
       const reported = new Promise<void>((resolve) => {
-        const stop = window.forge.http.onProgress((progress) => {
+        const stop = window.flitzer.http.onProgress((progress) => {
           stages.push(progress.stage)
           stop()
           resolve()
         })
       })
-      const result = await window.forge.http.execute(request)
+      const result = await window.flitzer.http.execute(request)
       // Progress has its own channel, so it can arrive after the result.
       await reported
       if (!result.ok || result.data.status !== 'completed') return { result, stages, body: null }
-      const read = await window.forge.http.readBody(result.data.response.body.id, 0, 100)
+      const read = await window.flitzer.http.readBody(result.data.response.body.id, 0, 100)
       return { result, stages, body: read.ok ? atob(read.data.base64) : null }
     },
     input(`${base}/users`),
@@ -87,9 +87,9 @@ test('sends a request from the main process, free of browser CORS rules', async 
 test('cancels a request that is in flight', async () => {
   const result = await page.evaluate(
     async (request) => {
-      const running = window.forge.http.execute(request)
+      const running = window.flitzer.http.execute(request)
       await new Promise((resolve) => setTimeout(resolve, 200))
-      await window.forge.http.cancel(request.executionId)
+      await window.flitzer.http.cancel(request.executionId)
       return running
     },
     input(`${base}/stall`),
@@ -103,7 +103,7 @@ test('cancels a request that is in flight', async () => {
 
 test('refuses a payload outside the contract', async () => {
   const result = await page.evaluate(
-    (request) => window.forge.http.execute({ ...request, method: 'TRACE' as 'GET' }),
+    (request) => window.flitzer.http.execute({ ...request, method: 'TRACE' as 'GET' }),
     input(`${base}/users`),
   )
   expect(result).toMatchObject({ ok: false, error: { code: 'INVALID_REQUEST' } })
@@ -118,7 +118,7 @@ test('checks certificates with the TLS library Electron ships', async () => {
   relaxed.settings.proxyUrl = proxy.url
 
   const [rejected, accepted] = await page.evaluate(
-    async (requests) => Promise.all(requests.map((r) => window.forge.http.execute(r))),
+    async (requests) => Promise.all(requests.map((r) => window.flitzer.http.execute(r))),
     [strict, relaxed],
   )
 

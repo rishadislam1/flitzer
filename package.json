@@ -1,5 +1,5 @@
 {
-  "name": "apiforge",
+  "name": "flitzer",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -12,9 +12,9 @@
   ],
   "scripts": {
     "postinstall": "install-electron",
-    "dev": "npm run dev -w @apiforge/desktop",
-    "build": "npm run typecheck && npm run build -w @apiforge/desktop",
-    "start": "npm run start -w @apiforge/desktop",
+    "dev": "npm run dev -w @flitzer/desktop",
+    "build": "npm run typecheck && npm run build -w @flitzer/desktop",
+    "start": "npm run start -w @flitzer/desktop",
     "typecheck": "tsc -p packages/contracts && tsc -p packages/engine && tsc -p apps/desktop/tsconfig.node.json && tsc -p apps/desktop/tsconfig.web.json",
     "lint": "eslint .",
     "format": "prettier --write .",
@@ -22,8 +22,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test -c apps/desktop/playwright.config.ts",
-    "package:dir": "npm run build && npm run package:dir -w @apiforge/desktop",
-    "package:win": "npm run build && npm run package:win -w @apiforge/desktop"
+    "package:dir": "npm run build && npm run package:dir -w @flitzer/desktop",
+    "package:win": "npm run build && npm run package:win -w @flitzer/desktop"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

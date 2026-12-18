@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { AppInfo } from '@apiforge/contracts'
+import type { AppInfo } from '@flitzer/contracts'
 
 export type AppInfoState =
   { status: 'loading' } | { status: 'ready'; info: AppInfo } | { status: 'error'; message: string }
@@ -9,7 +9,7 @@ export function useAppInfo(): AppInfoState {
 
   useEffect(() => {
     let active = true
-    window.forge.app
+    window.flitzer.app
       .getInfo()
       .then((result) => {
         if (!active) return

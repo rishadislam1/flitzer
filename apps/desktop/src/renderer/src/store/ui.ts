@@ -42,7 +42,7 @@ export const useUiStore = create<UiState>()(
       setPaletteOpen: (paletteOpen) => set({ paletteOpen }),
     }),
     {
-      name: 'apiforge.ui',
+      name: 'flitzer.ui',
       version: 1,
       partialize: ({ theme, sidebarView, sidebarOpen, orientation }) => ({
         theme,

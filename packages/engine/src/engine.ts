@@ -10,7 +10,7 @@ import type {
   Progress,
   RequestPhase,
   StoredCookie,
-} from '@apiforge/contracts'
+} from '@flitzer/contracts'
 import { encodeBody } from './body'
 import { SessionCookies } from './cookies'
 import { classifyError, EngineError } from './errors'
