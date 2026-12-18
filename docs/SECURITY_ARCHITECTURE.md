@@ -106,6 +106,8 @@ Authorization code with PKCE in the **system browser**, redirect to a random loo
 - Server secrets come from environment or a secret manager, never from committed `appsettings` files.
 - Two-factor authentication: Identity supports TOTP; scheduling is D-13.
 
+Implemented in Phase 9: ES256 access tokens checked against the session on every request, single-use refresh tokens, lockout after 5 failures, rate limits, 1 MB request limit. Not yet: email verification, password reset, two-factor sign-in (D-13), and forwarded-header setup for a proxy.
+
 ## 9. Team collaboration model
 
 Maximum **5 members per workspace including the owner**. Enforced by the database (see [DATABASE_DESIGN.md](DATABASE_DESIGN.md) §4); the client only displays it.

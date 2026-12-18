@@ -44,9 +44,9 @@ Requirement text is in [PROJECT_SPECIFICATION.md](PROJECT_SPECIFICATION.md); pha
 | PROTO-03 | Server-Sent Events | engine | D | No | 15 | Done |
 | PROTO-04 | Socket.IO | engine | D | No | 15 | Done |
 | PROTO-05 | gRPC | engine | D | No | 16 | Done |
-| CLD-01 | Accounts and sessions | backend Identity | D+C | Yes | 19 | Planned |
-| CLD-02 | Team workspaces, invitations, max 5 | backend Workspaces | D+C | Yes | 20 | Planned |
-| CLD-03 | Roles and permissions | backend Workspaces | D+C | Yes | 20 | Planned |
+| CLD-01 | Accounts and sessions | backend Identity | D+C | Yes | 19 | Backend done; no password reset or desktop UI |
+| CLD-02 | Team workspaces, invitations, max 5 | backend Workspaces | D+C | Yes | 20 | Backend done; no email or desktop UI |
+| CLD-03 | Roles and permissions | backend Workspaces | D+C | Yes | 20 | Backend done; no desktop UI |
 | CLD-04 | Cloud sync | sync, backend Sync | D+C | Yes | 21 | Planned |
 | CLD-05 | Shared collections | backend Sync | D+C | Yes | 21 | Planned |
 | CLD-06 | Shared environments | backend Sync | D+C | Yes | 21 | Planned |

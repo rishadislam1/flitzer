@@ -127,9 +127,9 @@ Flitzer (Postman)/
 │   │   └── mock-server/
 │   └── tests/                      # integration/ e2e/ fixtures/test-server/
 └── flitzerAPI/                     # backend repository
-    ├── Flitzer.slnx               # today: PostManAPI.slnx (D-01)
+    ├── Flitzer.slnx
     ├── src/
-    │   ├── Flitzer.Api/           # today: PostManAPI/
+    │   ├── Flitzer.Api/
     │   ├── Flitzer.Application/
     │   ├── Flitzer.Domain/
     │   └── Flitzer.Infrastructure/
