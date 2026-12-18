@@ -48,6 +48,8 @@ Open **Team** in the sidebar, enter your server's address, and sign in, create a
 - The bell in the header lists what teammates changed. It is checked while Flitzer is open.
 - If two people changed the same item, **Review changes** lets you choose.
 
+On Windows, notifications are shown under the name Flitzer with its logo.
+
 ## Your data
 
 Everything is in `%APPDATA%\Flitzer`, encrypted with your Windows account. To move to another computer, export your collections: a copied database cannot be opened elsewhere.

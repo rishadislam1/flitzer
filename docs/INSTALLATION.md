@@ -25,6 +25,6 @@ Use **Settings → Apps** in Windows. Your data in `%APPDATA%\Flitzer` is kept; 
 
 ## The team server (optional)
 
-See the [flitzerAPI](https://github.com/rishadislam1/flitzerAPI) README for PostgreSQL, keys, email, Google sign-in and reverse proxies.
+See the [flitzerAPI](https://github.com/rishadislam1/flitzerAPI) README for PostgreSQL, keys, email and reverse proxies, and its [deployment guide](https://github.com/rishadislam1/flitzerAPI/blob/main/docs/DEPLOYMENT.md) for Docker, free hosting and Google sign-in.
 
 macOS and Linux installers are not built or tested.

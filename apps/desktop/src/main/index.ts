@@ -8,6 +8,8 @@ import { loadConfig } from './config'
 import { createConnectionHost } from './connections'
 import { createDeveloperService } from './developer/service'
 import { hardenApp, hardenSession } from './hardening'
+import { APP_ID, registerIdentity } from './identity'
+import iconFile from '../../build/icon.png?asset'
 import { fileDialogs } from './dialogs'
 import { createHandlers } from './ipc/handlers'
 import { registerIpc } from './ipc/register'
@@ -28,7 +30,7 @@ const config = loadConfig({
 
 app.enableSandbox()
 // Windows attributes notifications by this id.
-app.setAppUserModelId('com.flitzer.desktop')
+app.setAppUserModelId(APP_ID)
 registerAppScheme()
 
 if (!app.requestSingleInstanceLock()) {
@@ -74,6 +76,12 @@ function start(): void {
     .then(() => {
       hardenSession(config)
       installMenu()
+      // Not for a throwaway profile, whose copy of the icon would not last.
+      if (process.platform === 'win32' && !app.commandLine.hasSwitch('user-data-dir')) {
+        registerIdentity(app.getPath('userData'), iconFile).catch((error) =>
+          logger.error('Could not register the notification name', error),
+        )
+      }
       let storage: Storage
       try {
         storage = openAppStorage(app.getPath('userData'))
