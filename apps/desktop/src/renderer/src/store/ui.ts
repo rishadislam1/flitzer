@@ -4,7 +4,7 @@ import { createJSONStorage, persist } from 'zustand/middleware'
 import { settingsStorage } from './settingsStorage'
 
 export type ThemePreference = 'system' | 'light' | 'dark'
-export type SidebarView = 'collections' | 'environments' | 'history'
+export type SidebarView = 'collections' | 'environments' | 'history' | 'team'
 export type Orientation = 'vertical' | 'horizontal'
 
 interface UiState {

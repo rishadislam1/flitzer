@@ -1,4 +1,6 @@
+import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { keepMine, loadTheirs, useRemoteChanges } from '@/store/cloud'
 import {
   REQUEST_SECTIONS,
   useWorkspaceStore,
@@ -24,6 +26,7 @@ const LABELS: Record<RequestSection, string> = {
 
 export function RequestEditor({ draft }: { draft: RequestDraft }) {
   const updateTab = useWorkspaceStore((state) => state.updateTab)
+  const changedElsewhere = useRemoteChanges((state) => draft.id in state.changed)
   const counts: Partial<Record<RequestSection, number>> = {
     params: draft.params.filter((row) => row.enabled && row.key).length,
     headers: draft.headers.filter((row) => row.enabled && row.key).length,
@@ -48,6 +51,18 @@ export function RequestEditor({ draft }: { draft: RequestDraft }) {
           </TabsTrigger>
         ))}
       </TabsList>
+      {changedElsewhere && (
+        <div
+          role="alert"
+          className="flex items-center gap-2 border-b bg-elevated px-3 py-1 text-xs"
+        >
+          <span className="min-w-0 flex-1">
+            A teammate changed this request while you were editing it.
+          </span>
+          <Button onClick={() => loadTheirs(draft.id)}>Load theirs</Button>
+          <Button onClick={() => keepMine(draft.id)}>Keep my edits</Button>
+        </div>
+      )}
       <TabsContent value="params">
         <KeyValueEditor
           label="parameter"

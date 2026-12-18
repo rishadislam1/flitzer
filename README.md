@@ -183,6 +183,20 @@ Not supported yet: HTTP/2, client certificates, SOCKS proxies and automatic syst
 
 The type checker fails if a handler or bridge function is missing.
 
+## Team work (optional)
+
+Everything above works without an account. To share, open **Team** in the sidebar, enter the address of a Flitzer server ([flitzerAPI](https://github.com/rishadislam1/flitzerAPI); `http://localhost:5002` when run locally) and sign in or create an account.
+
+- Create a workspace and invite people by email address. No email is sent: pass on the code shown, and they choose **Join**. A workspace has at most 5 members, owner included.
+- Share a collection from its menu, or an environment from the Environments view. Owners and editors change shared items; viewers only receive them.
+- Changes made offline are sent later. If two people changed the same item, **Review changes** lets you keep yours or use theirs.
+- Version history (menu of a shared item) restores an earlier version. Activity shows who did what.
+- Requests are always sent from your own computer. Passwords, tokens and secret variable values are not uploaded; each person fills in their own. Text typed into bodies, scripts and descriptions is uploaded.
+
+Not shared: global variables, history, cookies, uploaded files, mock settings and connections.
+
+The two-person end-to-end test needs a running server: set `FLITZER_CLOUD_URL` and run `npm run test:e2e`.
+
 ## Configuration and logs
 
 Copy `apps/desktop/.env.example` to `apps/desktop/.env.local` to set the log level. Values are compiled into the app, so never put secrets there. Logs are written to `main.log` in Electron's logs folder (`%APPDATA%\Flitzer\logs` on Windows).

@@ -48,7 +48,6 @@ Phase 7 added no migration: descriptions, examples, imported details and mock se
 | `collection_versions` | Snapshots | 13 |
 | `mock_servers` | Local mocks | 14 |
 | `git_links` | Git export targets | 17 |
-| `sync_outbox`, `sync_conflicts` | Cloud sync, including `version` columns | 21 |
 
 ## 3. Cloud PostgreSQL
 
@@ -91,8 +90,10 @@ CREATE UNIQUE INDEX ux_seat_owner ON workspace_seats(workspace_id) WHERE role = 
 
 A sixth member is impossible even under concurrent requests, because only five primary keys exist per workspace. A pending invitation occupies a seat (D-02).
 
-Implemented in `flitzerAPI` (migration `Initial`). Shared collections and environments hold a name, description and version only; their contents arrive with sync.
+Implemented in `flitzerAPI`. Migration `Sync` replaced the name-only shared collection and environment tables with `sync_items` (collections, folders, requests and environments, with content) and `item_revisions` (the last 50 versions of each), moving existing rows across.
+
+On the device, migration 3 adds `sync_workspaces` (workspace details, encrypted, and the pull position) and `sync_links` (per shared item: agreed version and content, and any open conflict).
 
 ## 5. Sync consistency
 
-Each accepted write runs in one transaction: lock the workspace row, increment `change_seq`, check `version`, apply, append to `changes`, record `op_id`. This gives a gap-free per-workspace order. Tombstones and change rows are retained for 90 days; a device that is further behind does a full resync (D-09).
+Each accepted write runs in one transaction: lock the workspace row, raise its change sequence, check the base version, apply, and record the revision. This gives a gap-free order per workspace. Deleted items are kept as tombstones and are not purged yet (D-09).

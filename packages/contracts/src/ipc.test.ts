@@ -1,11 +1,21 @@
 import { describe, expect, it } from 'vitest'
-import { DATA_OPERATIONS, dataChannel, IPC_CHANNELS } from './channels'
+import {
+  CLOUD_OPERATIONS,
+  cloudChannel,
+  DATA_OPERATIONS,
+  dataChannel,
+  IPC_CHANNELS,
+} from './channels'
 import { ipcContract, rendererErrorSchema } from './ipc'
 
 describe('IPC contract', () => {
   it('defines a schema pair for every channel', () => {
     expect(Object.keys(ipcContract).sort()).toEqual(
-      [...Object.values(IPC_CHANNELS), ...DATA_OPERATIONS.map(dataChannel)].sort(),
+      [
+        ...Object.values(IPC_CHANNELS),
+        ...DATA_OPERATIONS.map(dataChannel),
+        ...CLOUD_OPERATIONS.map(cloudChannel),
+      ].sort(),
     )
   })
 

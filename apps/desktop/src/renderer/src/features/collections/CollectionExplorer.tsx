@@ -1,10 +1,11 @@
 import type { TreeNodeRecord } from '@flitzer/contracts'
-import { ChevronRight, Folder, FolderPlus, FolderTree, Upload } from 'lucide-react'
+import { ChevronRight, Folder, FolderPlus, FolderTree, Upload, Users } from 'lucide-react'
 import { useEffect } from 'react'
 import { Button } from '@/components/ui/button'
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/states'
 import { METHOD_COLOR } from '@/features/request/method'
 import { cn } from '@/lib/utils'
+import { useCloud } from '@/store/cloud'
 import { loadLibrary, useLibrary } from '@/store/library'
 import { refreshMocks, useMocks } from '@/store/mocks'
 import { useUiStore } from '@/store/ui'
@@ -79,6 +80,7 @@ function TreeItem({ node }: { node: TreeNodeRecord }) {
     state.tabs.some((tab) => tab.id === state.activeTabId && tab.savedId === node.id),
   )
   const request = node.kind === 'request'
+  const shared = useCloud((state) => node.id in state.shared)
   const mock = useMocks((state) => state.running[node.id])
 
   return (
@@ -115,6 +117,9 @@ function TreeItem({ node }: { node: TreeNodeRecord }) {
             </>
           )}
           <span className="truncate">{node.name}</span>
+          {shared && (
+            <Users aria-label="Shared with a team" className="size-3 shrink-0 text-muted" />
+          )}
           {mock && (
             <span
               title={`Mock server running at ${mock.url}`}

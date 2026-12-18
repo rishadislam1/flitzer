@@ -1,11 +1,14 @@
-import { Check, Globe, Pencil, Plus } from 'lucide-react'
+import { Check, Globe, History, Pencil, Plus, Users } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { shareWithTeam, showHistory } from '@/features/team/open'
 import { createEnvironment, editEnvironment, editGlobals } from '@/features/variables/editors'
 import { cn } from '@/lib/utils'
+import { useCloud } from '@/store/cloud'
 import { setActiveEnvironment, useLibrary } from '@/store/library'
 
 export function EnvironmentList() {
   const { environments, activeEnvironmentId, status } = useLibrary()
+  const { account, shared } = useCloud()
   if (status !== 'ready') return null
 
   return (
@@ -42,6 +45,24 @@ export function EnvironmentList() {
                 <Check className={cn('size-3.5 text-accent', !active && 'invisible')} />
                 <span className="truncate">{environment.name}</span>
               </button>
+              {account && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={
+                    shared[environment.id]
+                      ? `Version history of ${environment.name}`
+                      : `Share ${environment.name} with team`
+                  }
+                  onClick={() =>
+                    shared[environment.id]
+                      ? showHistory(shared[environment.id]!, environment.id, environment.name)
+                      : shareWithTeam('environment', environment.id, environment.name)
+                  }
+                >
+                  {shared[environment.id] ? <History /> : <Users />}
+                </Button>
+              )}
               <Button
                 variant="ghost"
                 size="icon"

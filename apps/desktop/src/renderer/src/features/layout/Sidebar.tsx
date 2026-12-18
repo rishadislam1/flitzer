@@ -1,6 +1,7 @@
 import { CollectionExplorer } from '@/features/collections/CollectionExplorer'
 import { EnvironmentList } from '@/features/environments/EnvironmentList'
 import { HistoryPanel } from '@/features/history/HistoryPanel'
+import { TeamPanel } from '@/features/team/TeamPanel'
 import { useUiStore } from '@/store/ui'
 import { VIEWS } from './views'
 
@@ -16,6 +17,7 @@ export function Sidebar() {
         {view === 'collections' && <CollectionExplorer />}
         {view === 'environments' && <EnvironmentList />}
         {view === 'history' && <HistoryPanel />}
+        {view === 'team' && <TeamPanel />}
       </div>
     </aside>
   )
