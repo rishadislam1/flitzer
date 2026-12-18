@@ -8,6 +8,14 @@ A local-first desktop app for building, testing, debugging and documenting APIs,
 
 Backend: [flitzerAPI](https://github.com/rishadislam1/flitzerAPI)
 
+## Download
+
+<p>
+  <a href="https://github.com/rishadislam1/flitzer/releases/latest"><img src="https://img.shields.io/badge/Download-Flitzer%20for%20Windows-0078D4?style=for-the-badge" alt="Download Flitzer for Windows"></a>
+</p>
+
+Windows 10 or 11, 64-bit. On the release page, download `Flitzer-Setup-<version>-x64.exe` and run it. The installer is not code-signed yet, so Windows may show "Windows protected your PC": choose **More info**, then **Run anyway**. See [Installation](docs/INSTALLATION.md). There are no macOS or Linux downloads yet.
+
 ## Stack
 
 In use: Electron, React (with the React Compiler), TypeScript, Vite via electron-vite, Tailwind CSS, shadcn/ui-style components on Radix, Zustand, react-resizable-panels, Zod, Electron Builder, Vitest, React Testing Library, Playwright, ESLint, Prettier. Also Monaco Editor and SQLite (Node's built-in `node:sqlite`), and QuickJS compiled to WebAssembly for scripts.
