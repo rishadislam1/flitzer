@@ -13,6 +13,8 @@ import { useExecutionStore } from '@/store/execution'
 import { useUiStore } from '@/store/ui'
 import { useWorkspaceStore } from '@/store/workspace'
 import { ResizeHandle } from './ResizeHandle'
+import { RunnerView } from '@/features/runner/RunnerView'
+import { useRunner } from '@/store/runner'
 
 export function Workspace() {
   const draft = useWorkspaceStore((state) => state.tabs.find((tab) => tab.id === state.activeTabId))
@@ -21,7 +23,17 @@ export function Workspace() {
   const execution = useExecutionStore((state) => (draft ? state.byTab[draft.id] : undefined))
   const { send, cancel, progress } = useExecutionStore.getState()
 
+  const runnerTarget = useRunner((state) => state.targetId)
+
   useEffect(() => window.flitzer.http.onProgress(progress), [progress])
+
+  if (runnerTarget) {
+    return (
+      <main className="flex h-full min-w-0 flex-col">
+        <RunnerView key={runnerTarget} targetId={runnerTarget} />
+      </main>
+    )
+  }
 
   return (
     <main className="flex h-full min-w-0 flex-col">

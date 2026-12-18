@@ -67,6 +67,8 @@ Flitzer is allowed to call localhost and private addresses from the desktop: tha
 
 ## 6. Scripts and imports
 
+**Implemented (Phase 06):** each script runs in QuickJS (WebAssembly) in its own worker thread, given only JSON data; the host adds no functions to the interpreter, and the result is validated before use. Limits: 5 s, 64 MB, 512 KB stack, 200 log lines, 500 tests; the thread is terminated on cancel or after 12 s. Imported collections containing scripts need consent before they run. Not yet implemented: network requests from scripts, and asking again when a shared source changes a script (there is no shared source yet). Secret values are readable by scripts, and are masked in runner results and reports, not in the script log of a single send.
+
 - Sandbox limits: execution time, memory, output size. No file system, process or module access. Outbound requests from scripts go through the engine, are logged, and follow the same settings.
 - Scripts from imported or shared sources do not run until the user trusts that collection; a later remote change to a script asks again.
 - Parsers for OpenAPI, Postman, XML and CSV have size and depth limits; XML external entities are disabled; remote `$ref` fetching asks first.

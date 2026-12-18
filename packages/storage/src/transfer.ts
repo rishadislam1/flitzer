@@ -131,10 +131,17 @@ export function importCollection(db: DatabaseSync, nodes: Nodes, text: string): 
   const { collection } = parsed
   if (collection.kind !== 'collection') throw new StorageError('The file has no collection.')
 
+  const hasScripts = (item: Exported): boolean =>
+    Boolean(
+      item.definition?.scripts.preRequest.trim() || item.definition?.scripts.postResponse.trim(),
+    ) || (item.children ?? []).some(hasScripts)
+
   const add = (item: Exported, parentId: string | null, depth: number): string => {
     if (depth > MAX_DEPTH) throw new StorageError('The folders are nested too deeply.')
     const { kind, name, variables, definition, children = [] } = item
-    const id = nodes.insert({ parentId, kind, name, variables, definition })
+    // Someone else's scripts could send your variables elsewhere: ask before running them.
+    const untrusted = depth === 0 && hasScripts(item)
+    const id = nodes.insert({ parentId, kind, name, variables, definition, untrusted })
     for (const child of children) add(child, id, depth + 1)
     return id
   }

@@ -47,8 +47,9 @@ test('gives the renderer no Node.js access and only the typed bridge', async () 
   expect(exposed).toEqual({
     require: 'undefined',
     process: 'undefined',
-    bridge: ['app', 'http', 'files', 'data', 'cookies'],
+    bridge: ['app', 'http', 'files', 'scripts', 'reports', 'data', 'cookies'],
     functions: [
+      'cancel',
       'cancel',
       'clear',
       'execute',
@@ -58,6 +59,8 @@ test('gives the renderer no Node.js access and only the typed bridge', async () 
       'pick',
       'readBody',
       'reportError',
+      'run',
+      'save',
     ],
     data: [...DATA_OPERATIONS],
   })

@@ -41,6 +41,8 @@ export interface RequestDraft extends RequestDefinition {
   section: RequestSection
   /** The saved request this tab edits, if it has been saved. */
   savedId?: string
+  /** For a copy from history: the request it was sent from, whose trust rules apply. */
+  sourceId?: string
   /** Snapshot of the definition as last saved or opened; absent for a blank tab. */
   saved?: string
 }

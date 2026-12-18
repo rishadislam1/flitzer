@@ -302,6 +302,24 @@ describe('import and export', () => {
     },
   )
 
+  it('holds back imported scripts until they are trusted', () => {
+    const shop = collection()
+    request(folder(shop, 'f'), 'r', {
+      scripts: { preRequest: '', postResponse: 'pm.test("x", () => {})' },
+    })
+    const copy = storage.importCollection(storage.exportCollection(shop).text)
+    expect(storage.nodes.content(shop).untrusted).toBeUndefined()
+    expect(storage.nodes.content(copy).untrusted).toBe(true)
+    // Neither editing variables nor duplicating removes the hold.
+    storage.nodes.saveVariables(copy, [variable('a', 'b')])
+    const second = storage.nodes.duplicate(copy)
+    reopen()
+    expect(storage.nodes.content(copy).untrusted).toBe(true)
+    expect(storage.nodes.content(second).untrusted).toBe(true)
+    storage.nodes.trust(copy)
+    expect(storage.nodes.content(copy)).toEqual({ variables: [variable('a', 'b')] })
+  })
+
   it('imports all of a file or none of it', () => {
     const bad = {
       format: 'flitzer.collection',

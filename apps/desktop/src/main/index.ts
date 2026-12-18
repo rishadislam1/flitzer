@@ -11,6 +11,7 @@ import { registerIpc } from './ipc/register'
 import { createLogger } from './logger'
 import { installMenu } from './menu'
 import { openAppStorage } from './storage'
+import { createScriptHost } from './scripts/host'
 import { registerAppScheme, serveRenderer } from './protocol'
 import { createMainWindow } from './window'
 
@@ -102,6 +103,7 @@ function start(): void {
           engine,
           storage,
           dialogs: fileDialogs(() => mainWindow),
+          scripts: createScriptHost(engine),
           sendProgress: (progress) =>
             mainWindow?.webContents.send(IPC_EVENTS.requestProgress, progress),
         }),

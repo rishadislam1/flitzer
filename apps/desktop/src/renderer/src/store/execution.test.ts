@@ -26,7 +26,11 @@ beforeEach(() => {
   useExecutionStore.setState({ byTab: {} })
   useWorkspaceStore.setState({ tabs: [], activeTabId: undefined })
   vi.stubGlobal('window', {
-    flitzer: { http: { execute, cancel }, data: { addHistory } } as unknown as FlitzerApi,
+    flitzer: {
+      http: { execute, cancel },
+      scripts: { cancel: vi.fn() },
+      data: { addHistory },
+    } as unknown as FlitzerApi,
   })
 })
 

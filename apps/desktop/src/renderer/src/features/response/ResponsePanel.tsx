@@ -9,6 +9,8 @@ import { responseCookies } from './content'
 import { CookiesView } from './CookiesView'
 import { formatSize, formatTime } from './format'
 import { Table } from './Table'
+import { LogList, TestList } from './TestsView'
+import type { ScriptReport } from '@/store/execution'
 
 const ERROR_TITLES: Record<HttpError['code'], string> = {
   INVALID_REQUEST: 'The request is not valid',
@@ -36,6 +38,7 @@ export function ResponsePanel({
   const result = execution?.status === 'done' ? execution.result : undefined
   const response = result?.status === 'completed' ? result.response : undefined
   const error = result?.status === 'failed' ? result.error : undefined
+  const scripts = execution?.scripts
 
   return (
     <section aria-label="Response" className="flex h-full flex-col">
@@ -74,7 +77,13 @@ export function ResponsePanel({
             onRetry={onRetry}
           />
         )}
-        {response && <Details key={response.body.id} response={response} />}
+        {response && <Details key={response.body.id} response={response} scripts={scripts} />}
+        {/* With no response there are no tabs, but what the scripts said still matters. */}
+        {!response && scripts && (
+          <div className="p-3 text-xs">
+            <ScriptOutput scripts={scripts} />
+          </div>
+        )}
       </div>
     </section>
   )
@@ -116,9 +125,25 @@ function Summary({ response }: { response: HttpResponse }) {
   )
 }
 
-function Details({ response }: { response: HttpResponse }) {
+function ScriptOutput({ scripts }: { scripts: ScriptReport }) {
+  return (
+    <div className="space-y-2">
+      {scripts.error && (
+        <p role="alert" className="text-danger">
+          {scripts.error}
+        </p>
+      )}
+      <TestList tests={scripts.tests} />
+      <LogList logs={scripts.logs} />
+    </div>
+  )
+}
+
+function Details({ response, scripts }: { response: HttpResponse; scripts?: ScriptReport }) {
   const cookies = responseCookies(response).length
   const { tls, redirects } = response
+  const tests = scripts?.tests ?? []
+  const passed = tests.filter((test) => test.status === 'passed').length
 
   return (
     <Tabs className="h-full" defaultValue="body">
@@ -126,6 +151,15 @@ function Details({ response }: { response: HttpResponse }) {
         <TabsTrigger value="body">Body</TabsTrigger>
         <TabsTrigger value="headers">Headers ({response.headers.length})</TabsTrigger>
         <TabsTrigger value="cookies">Cookies{cookies > 0 && ` (${cookies})`}</TabsTrigger>
+        {scripts && (
+          <TabsTrigger value="tests">
+            Tests
+            {tests.length > 0 && ` (${passed}/${tests.length})`}
+            {(scripts.error || tests.some((test) => test.status === 'failed')) && (
+              <span className="ml-1 text-danger">●</span>
+            )}
+          </TabsTrigger>
+        )}
       </TabsList>
       {tls && !tls.authorized && (
         <p role="alert" className="px-3 pt-2 text-xs text-danger">
@@ -146,6 +180,11 @@ function Details({ response }: { response: HttpResponse }) {
       <TabsContent value="cookies">
         <CookiesView response={response} />
       </TabsContent>
+      {scripts && (
+        <TabsContent value="tests" className="p-3 text-xs">
+          <ScriptOutput scripts={scripts} />
+        </TabsContent>
+      )}
     </Tabs>
   )
 }

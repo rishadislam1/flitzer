@@ -1,32 +1,30 @@
 /** What each tab is doing with the engine: sending, or holding its last result. */
-import type { ExecutionResult, Progress } from '@flitzer/contracts'
+import type { ExecutionResult, Progress, ScriptLog, TestResult } from '@flitzer/contracts'
 import { create } from 'zustand'
-import { buildRequest } from '@/features/request/buildRequest'
-import { activeEnvironment, data, pathTo, unwrap, useLibrary } from './library'
-import { definitionOf, useWorkspaceStore, type RequestDraft } from './workspace'
+import { executeStep, type StepOutcome } from '@/features/testing/pipeline'
+import { data, unwrap, useLibrary } from './library'
+import { abort, loadSession, persistChanges, rootOf, scriptsAllowed, stepDeps } from './testing'
+import { definitionOf, tabTitle, useWorkspaceStore, type RequestDraft } from './workspace'
 
-export type Execution =
+/** What the request's scripts reported. */
+export interface ScriptReport {
+  tests: TestResult[]
+  logs: ScriptLog[]
+  error: string | null
+}
+
+export type Execution = (
   | { status: 'loading'; executionId: string; progress?: Progress }
   | { status: 'done'; executionId: string; result: ExecutionResult }
   /** Refused before anything was sent: an incomplete draft, or a rejected payload. */
   | { status: 'invalid'; executionId: string; message: string }
+) & { scripts?: ScriptReport }
 
 interface ExecutionState {
   byTab: Record<string, Execution>
   send: (draft: RequestDraft) => Promise<void>
   cancel: (tabId: string) => void
   progress: (progress: Progress) => void
-}
-
-/** Globals, then the collection the request is saved in, then the active environment. */
-async function variableScopes(draft: RequestDraft) {
-  const library = useLibrary.getState()
-  const collection = pathTo(library.nodes, draft.savedId)[0]
-  return [
-    library.globals,
-    collection ? await unwrap(data().getVariables({ id: collection.id })) : [],
-    activeEnvironment(library)?.variables ?? [],
-  ]
 }
 
 /** The draft is recorded as typed, so variables stay variables. */
@@ -45,6 +43,14 @@ async function record(draft: RequestDraft, result: ExecutionResult) {
   useLibrary.setState((state) => ({ historyVersion: state.historyVersion + 1 }))
 }
 
+function finished(executionId: string, outcome: StepOutcome): Execution {
+  const { tests, logs, scriptError: error } = outcome
+  const scripts = tests.length || logs.length || error ? { tests, logs, error } : undefined
+  return outcome.result
+    ? { status: 'done', executionId, result: outcome.result, scripts }
+    : { status: 'invalid', executionId, message: outcome.invalid ?? 'Nothing was sent', scripts }
+}
+
 const isOpen = (tabId: string) => useWorkspaceStore.getState().tabs.some((tab) => tab.id === tabId)
 
 export const useExecutionStore = create<ExecutionState>()((set, get) => {
@@ -52,6 +58,9 @@ export const useExecutionStore = create<ExecutionState>()((set, get) => {
     // A closed tab has nothing to report to.
     if (isOpen(tabId)) set((state) => ({ byTab: { ...state.byTab, [tabId]: execution } }))
   }
+
+  // Aborted sends, so the steps that follow are skipped.
+  const cancelled = new Set<string>()
 
   return {
     byTab: {},
@@ -61,20 +70,40 @@ export const useExecutionStore = create<ExecutionState>()((set, get) => {
       // Set at once, so a second press cannot send twice while variables load.
       put(draft.id, { status: 'loading', executionId })
       try {
-        const request = buildRequest(draft, executionId, ...(await variableScopes(draft)))
-        const reply = await window.flitzer.http.execute(request)
-        if (!reply.ok) throw new Error(reply.error.message)
-        put(draft.id, { status: 'done', executionId, result: reply.data })
+        const collectionId = rootOf(draft.savedId ?? draft.sourceId)?.id
+        const hasScripts = Object.values(draft.scripts).some((script) => script.trim())
+        const session = await loadSession(collectionId)
+        const outcome = await executeStep(stepDeps, {
+          draft,
+          executionId,
+          session,
+          info: { requestName: tabTitle(draft), iteration: 0, iterationCount: 1 },
+          runScripts: hasScripts && (await scriptsAllowed(collectionId)),
+          isCancelled: () => cancelled.has(executionId),
+        })
+        const warning = await persistChanges(outcome.changes, collectionId).catch(
+          (error) => `Variables were not saved: ${String(error)}`,
+        )
+        if (warning) outcome.logs.push({ level: 'warn', message: warning })
+        put(draft.id, finished(executionId, outcome))
         // A history that cannot be written must not hide the response.
-        await record(draft, reply.data).catch((error) => console.warn('History not saved', error))
+        if (outcome.result) {
+          await record(draft, outcome.result).catch((error) =>
+            console.warn('History not saved', error),
+          )
+        }
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error)
         put(draft.id, { status: 'invalid', executionId, message })
+      } finally {
+        cancelled.delete(executionId)
       }
     },
     cancel: (tabId) => {
       const current = get().byTab[tabId]
-      if (current?.status === 'loading') void window.flitzer.http.cancel(current.executionId)
+      if (current?.status !== 'loading') return
+      cancelled.add(current.executionId)
+      abort(current.executionId)
     },
     progress: (progress) =>
       set((state) => {

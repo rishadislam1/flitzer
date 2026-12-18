@@ -18,7 +18,7 @@ File `flitzer.db` in the user data folder, opened through `node:sqlite` in the m
 
 | Table | Columns | Holds |
 |---|---|---|
-| `nodes` | id, parent_id, kind (`collection`/`folder`/`request`), name, method, position, content, created_at, updated_at, deleted_at | The whole collection tree. `content` is the request definition, or a collection's variables |
+| `nodes` | id, parent_id, kind (`collection`/`folder`/`request`), name, method, position, content, created_at, updated_at, deleted_at | The whole collection tree. `content` is the request definition, or a collection's variables and script-trust flag |
 | `environments` | id, content, created_at, updated_at, deleted_at | Name and variables |
 | `history` | id, at, method, status, error_code, duration_ms, size_bytes, node_id, content | One row per send; newest 1,000 kept. No response bodies |
 | `settings` | key, content | Interface preferences, open tabs, active environment, globals |
@@ -39,7 +39,7 @@ File `flitzer.db` in the user data folder, opened through `node:sqlite` in the m
 | `cookies` | Persisted cookie jar | 8 |
 | `certificates` | Client certificates | 8 |
 | `oauth_tokens` | OAuth tokens, encrypted | 9 |
-| `test_runs`, `test_results` | Runner | 11 |
+| `test_runs`, `test_results` | Keeping run results (the runner holds them in memory today) | 11 |
 | `collection_versions` | Snapshots | 13 |
 | `mock_servers` | Local mocks | 14 |
 | `git_links` | Git export targets | 17 |

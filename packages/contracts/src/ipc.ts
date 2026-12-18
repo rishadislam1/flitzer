@@ -16,6 +16,15 @@ import {
   type Progress,
   type StoredCookie,
 } from './http'
+import {
+  reportSchema,
+  scriptCancelSchema,
+  scriptResultSchema,
+  scriptRunSchema,
+  type Report,
+  type ScriptResult,
+  type ScriptRun,
+} from './scripts'
 
 export const appInfoSchema = z.strictObject({
   name: z.string(),
@@ -50,6 +59,10 @@ export const ipcContract = {
   [IPC_CHANNELS.pickFile]: { request: z.undefined(), response: fileRefSchema.nullable() },
   [IPC_CHANNELS.listCookies]: { request: z.undefined(), response: z.array(cookieSchema) },
   [IPC_CHANNELS.clearCookies]: { request: z.undefined(), response: z.undefined() },
+  [IPC_CHANNELS.runScript]: { request: scriptRunSchema, response: scriptResultSchema },
+  [IPC_CHANNELS.cancelScript]: { request: scriptCancelSchema, response: z.undefined() },
+  // Shows a save dialog; false means it was dismissed.
+  [IPC_CHANNELS.saveReport]: { request: reportSchema, response: z.boolean() },
 } as const
 
 export type IpcContract = typeof ipcContract
@@ -87,6 +100,14 @@ export interface FlitzerApi {
   }
   files: {
     pick(): Promise<IpcResult<FileRef | null>>
+  }
+  /** Runs a user script in the sandbox. */
+  scripts: {
+    run(run: ScriptRun): Promise<IpcResult<ScriptResult>>
+    cancel(executionId: string): Promise<IpcResult<undefined>>
+  }
+  reports: {
+    save(report: Report): Promise<IpcResult<boolean>>
   }
   /** Local storage. */
   data: { [K in DataOperation]: (request: DataRequest<K>) => Promise<IpcResult<DataResponse<K>>> }
