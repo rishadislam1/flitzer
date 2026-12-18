@@ -1,5 +1,10 @@
 /** Open request tabs. `session.ts` keeps them across restarts. */
-import type { KeyValueRow, RequestDefinition } from '@flitzer/contracts'
+import type {
+  KeyValueRow,
+  ProtocolConfig,
+  ProtocolKind,
+  RequestDefinition,
+} from '@flitzer/contracts'
 import { create } from 'zustand'
 
 export const HTTP_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'] as const
@@ -29,6 +34,7 @@ export const BODY_TYPES = {
   json: 'JSON',
   xml: 'XML',
   text: 'Text',
+  graphql: 'GraphQL',
   formdata: 'Form-data',
   urlencoded: 'URL-encoded',
   binary: 'Binary',
@@ -36,6 +42,13 @@ export const BODY_TYPES = {
 export type BodyType = keyof typeof BODY_TYPES
 
 export type { KeyValueRow }
+
+export const PROTOCOLS: Record<ProtocolKind, { name: string; badge: string; example: string }> = {
+  websocket: { name: 'WebSocket', badge: 'WS', example: 'wss://echo.example.com/socket' },
+  socketio: { name: 'Socket.IO', badge: 'IO', example: 'https://example.com/namespace' },
+  sse: { name: 'Server-Sent Events', badge: 'SSE', example: 'https://example.com/events' },
+  grpc: { name: 'gRPC', badge: 'gRPC', example: 'grpc://localhost:50051' },
+}
 
 export interface RequestDraft extends RequestDefinition {
   id: string
@@ -46,6 +59,8 @@ export interface RequestDraft extends RequestDefinition {
   sourceId?: string
   /** Snapshot of the definition as last saved or opened; absent for a blank tab. */
   saved?: string
+  /** Set on a WebSocket, Socket.IO, SSE or gRPC tab. */
+  protocol?: ProtocolConfig
 }
 
 const emptyDefinition = (): RequestDefinition => ({
@@ -69,6 +84,25 @@ const emptyDefinition = (): RequestDefinition => ({
 
 export function createDraft(definition = emptyDefinition()): RequestDraft {
   return { ...definition, id: crypto.randomUUID(), section: 'params' }
+}
+
+export function createProtocolDraft(kind: ProtocolKind): RequestDraft {
+  return {
+    ...createDraft(),
+    section: 'body',
+    protocol: {
+      kind,
+      message: '',
+      event: kind === 'socketio' ? 'message' : '',
+      ack: false,
+      authPayload: '',
+      socketPath: '',
+      subprotocols: '',
+      reconnect: kind === 'sse',
+      service: '',
+      method: '',
+    },
+  }
 }
 
 /** The part of a draft that gets saved. */
@@ -104,16 +138,19 @@ const BLANK = snapshot(emptyDefinition())
 
 /** True when closing the tab would lose something the user typed. */
 export const isDirty = (draft: RequestDraft) =>
-  snapshot(definitionOf(draft)) !== (draft.saved ?? BLANK)
+  // Connections are not saved, so there is nothing to lose but what history keeps.
+  !draft.protocol && snapshot(definitionOf(draft)) !== (draft.saved ?? BLANK)
 
 export function tabTitle(draft: RequestDraft): string {
-  return draft.url.trim() || 'Untitled request'
+  if (draft.url.trim()) return draft.url.trim()
+  return draft.protocol ? PROTOCOLS[draft.protocol.kind].name : 'Untitled request'
 }
 
 interface WorkspaceState {
   tabs: RequestDraft[]
   activeTabId: string | undefined
   newTab: () => void
+  newConnection: (kind: ProtocolKind) => void
   openDraft: (draft: RequestDraft) => void
   closeTab: (id: string) => void
   selectTab: (id: string) => void
@@ -128,6 +165,11 @@ export const useWorkspaceStore = create<WorkspaceState>()((set) => ({
   newTab: () =>
     set((state) => {
       const draft = createDraft()
+      return { tabs: [...state.tabs, draft], activeTabId: draft.id }
+    }),
+  newConnection: (kind) =>
+    set((state) => {
+      const draft = createProtocolDraft(kind)
       return { tabs: [...state.tabs, draft], activeTabId: draft.id }
     }),
   openDraft: (draft) => set((state) => ({ tabs: [...state.tabs, draft], activeTabId: draft.id })),

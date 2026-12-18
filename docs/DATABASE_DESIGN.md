@@ -14,7 +14,7 @@ Logical design. Exact DDL and migrations are written in the phase that first nee
 
 File `flitzer.db` in the user data folder, opened through `node:sqlite` in the main process (`packages/storage`). WAL mode, full synchronous writes, foreign keys on.
 
-### Implemented (schema version 1)
+### Implemented (schema version 2)
 
 | Table | Columns | Holds |
 |---|---|---|
@@ -23,12 +23,15 @@ File `flitzer.db` in the user data folder, opened through `node:sqlite` in the m
 | `history` | id, at, method, status, error_code, duration_ms, size_bytes, node_id, content | One row per send; newest 1,000 kept. No response bodies |
 | `settings` | key, content | Interface preferences, open tabs, active environment, globals |
 | `files` | id, content | Paths of files chosen for upload |
+| `connections` | id, connected_at, protocol, outcome, duration_ms, sent, received, content | One row per WebSocket, Socket.IO, SSE or gRPC connection; newest 500 kept. `content` is what was typed. No messages |
 
 - Every `content` column is encrypted (BLOB). Names, methods, times, status and sizes are readable.
 - Deleting a node or environment sets `deleted_at`; children are hidden with their parent. There is no restore interface yet.
 - Siblings are ordered by an integer `position`, renumbered on each move.
 - History search decrypts in memory, so there is no FTS index; with 1,000 entries this is fast enough.
 - The database is checked on open. Before a migration it is copied to `flitzer.db.backup-vN`. A damaged file, or one from a newer version, is left untouched and the app says so.
+
+Schema version 2 (Phase 8) adds `connections`. A GraphQL request needs no migration: its query and variables are part of the request body.
 
 Phase 7 added no migration: descriptions, examples, imported details and mock settings are optional fields inside the encrypted `content` of a node. History entries store the request without its examples.
 

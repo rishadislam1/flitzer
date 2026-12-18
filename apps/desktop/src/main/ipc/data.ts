@@ -32,7 +32,7 @@ function importFile(storage: Storage, text: string) {
 }
 
 export function createDataHandlers(storage: Storage, dialogs: FileDialogs, mocks: MockHost) {
-  const { nodes, environments, history, settings } = storage
+  const { nodes, environments, history, settings, connections } = storage
   const tree = () => ({ nodes: nodes.list() })
   const globals = () => settings.get<DataResponse<'getVariables'>>('globals') ?? []
 
@@ -113,6 +113,12 @@ export function createDataHandlers(storage: Storage, dialogs: FileDialogs, mocks
     getDocs: ({ id }) => ({ tree: storage.readTree(id), mock: nodes.content(id).mock ?? null }),
     saveDescription: ({ id, description }) => void nodes.saveDescription(id, description),
     saveMockConfig: ({ id, config }) => void nodes.saveMockConfig(id, config),
+
+    addConnection: (content) => ({ id: connections.add(content) }),
+    finishConnection: (end) => void connections.finish(end),
+    listConnections: (query) => connections.list(query),
+    getConnection: ({ id }) => connections.get(id),
+    deleteConnection: ({ id }) => void connections.remove(id),
 
     isTrusted: ({ id }) => !nodes.content(id).untrusted,
     trustScripts: ({ id }) => void nodes.trust(id),

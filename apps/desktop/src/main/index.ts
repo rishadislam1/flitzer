@@ -4,6 +4,7 @@ import type { Storage } from '@flitzer/storage'
 import { app, dialog, type BrowserWindow } from 'electron'
 import path from 'node:path'
 import { loadConfig } from './config'
+import { createConnectionHost } from './connections'
 import { hardenApp, hardenSession } from './hardening'
 import { fileDialogs } from './dialogs'
 import { createHandlers } from './ipc/handlers'
@@ -35,8 +36,13 @@ function start(): void {
   const logger = createLogger(app.getPath('logs'), config.logLevel)
   let mainWindow: BrowserWindow | undefined
 
+  let connections: ReturnType<typeof createConnectionHost> | undefined
+
   const openWindow = () => {
     mainWindow = createMainWindow(config, logger)
+    // A reloaded or closed window can no longer show or stop its connections.
+    mainWindow.webContents.on('did-navigate', () => connections?.closeAll())
+    mainWindow.on('closed', () => connections?.closeAll())
     mainWindow.on('closed', () => (mainWindow = undefined))
   }
 
@@ -84,11 +90,18 @@ function start(): void {
       })
       void engine.dispose()
       const mocks = createMockHost(storage)
+      const host = createConnectionHost(storage, (events) => {
+        if (mainWindow && !mainWindow.isDestroyed()) {
+          mainWindow.webContents.send(IPC_EVENTS.connectionEvents, events)
+        }
+      })
+      connections = host
       let disposed = false
       app.on('will-quit', (event) => {
         if (disposed) return
         event.preventDefault()
         disposed = true
+        host.closeAll()
         Promise.all([engine.dispose(), mocks.dispose()])
           .catch((error) => logger.error('Could not clean up on exit', error))
           .finally(() => {
@@ -106,6 +119,7 @@ function start(): void {
           dialogs: fileDialogs(() => mainWindow),
           scripts: createScriptHost(engine),
           mocks,
+          connections: host,
           sendProgress: (progress) =>
             mainWindow?.webContents.send(IPC_EVENTS.requestProgress, progress),
         }),

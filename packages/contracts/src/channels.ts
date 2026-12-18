@@ -14,6 +14,11 @@ export const IPC_CHANNELS = {
   startMock: 'mock:start',
   stopMock: 'mock:stop',
   listMocks: 'mock:list',
+  openConnection: 'connection:open',
+  sendConnection: 'connection:send',
+  endConnection: 'connection:end',
+  closeConnection: 'connection:close',
+  describeGrpc: 'grpc:describe',
 } as const
 
 /** Local storage operations, each exposed on its own channel. A fixed list, never open-ended. */
@@ -44,6 +49,11 @@ export const DATA_OPERATIONS = [
   'getDocs',
   'saveDescription',
   'saveMockConfig',
+  'addConnection',
+  'finishConnection',
+  'listConnections',
+  'getConnection',
+  'deleteConnection',
 ] as const
 export type DataOperation = (typeof DATA_OPERATIONS)[number]
 export const dataChannel = <K extends DataOperation>(operation: K) => `data:${operation}` as const
@@ -51,6 +61,7 @@ export const dataChannel = <K extends DataOperation>(operation: K) => `data:${op
 /** Messages sent from the main process to the page. */
 export const IPC_EVENTS = {
   requestProgress: 'http:progress',
+  connectionEvents: 'connection:events',
 } as const
 
 export type IpcChannel = (typeof IPC_CHANNELS)[keyof typeof IPC_CHANNELS]

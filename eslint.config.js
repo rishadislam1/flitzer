@@ -91,5 +91,13 @@ export default defineConfig([
       'The mock server is given its routes by the caller.',
     ),
   },
+  {
+    files: ['packages/protocols/src/**/*.ts'],
+    ignores: ['**/*.test.ts'],
+    rules: restrict(
+      ['electron', 'react', '**/apps/**', '@flitzer/desktop*', '@flitzer/storage*'],
+      'The protocol clients are given what to open by the caller.',
+    ),
+  },
   prettier,
 ])

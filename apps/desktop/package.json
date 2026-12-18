@@ -20,6 +20,7 @@
     "@flitzer/engine": "*",
     "@flitzer/interchange": "*",
     "@flitzer/mock": "*",
+    "@flitzer/protocols": "*",
     "@flitzer/sandbox": "*",
     "@flitzer/storage": "*",
     "@fontsource-variable/exo-2": "^5.3.1",

@@ -262,6 +262,30 @@ describe('Postman collections', () => {
   })
 })
 
+describe('GraphQL in Postman collections', () => {
+  it('imports the query and variables as such, and writes them back', () => {
+    const graphql = { query: 'query Q { a }', variables: '{"n":1}' }
+    const { tree } = importText(
+      JSON.stringify({
+        info: postman.info,
+        item: [
+          {
+            name: 'Ask',
+            request: { method: 'POST', url: 'https://g.test', body: { mode: 'graphql', graphql } },
+          },
+        ],
+      }),
+    )
+    expect(named(tree, 'Ask').body).toMatchObject({
+      type: 'graphql',
+      text: graphql.query,
+      variables: graphql.variables,
+    })
+    const written = JSON.parse(exportTree(tree, 'postman').text)
+    expect(written.item[0].request.body).toMatchObject({ mode: 'graphql', graphql })
+  })
+})
+
 describe('invalid files', () => {
   it.each([
     ['not: [closed', /not valid JSON or YAML/],

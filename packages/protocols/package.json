@@ -1,0 +1,22 @@
+{
+  "name": "@flitzer/protocols",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@flitzer/contracts": "*",
+    "@grpc/grpc-js": "^1.14.7",
+    "@grpc/proto-loader": "^0.8.1",
+    "protobufjs": "^7.6.6",
+    "socket.io-client": "^4.8.4",
+    "ws": "^8.23.3"
+  },
+  "devDependencies": {
+    "@grpc/reflection": "^1.0.4",
+    "@types/ws": "^8.18.2",
+    "socket.io": "^4.8.4"
+  }
+}

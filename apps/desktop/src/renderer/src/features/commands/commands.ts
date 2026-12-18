@@ -4,7 +4,7 @@
  */
 import { requestCloseTab, saveRequest } from '@/features/collections/actions'
 import { useUiStore, type ThemePreference } from '@/store/ui'
-import { useWorkspaceStore } from '@/store/workspace'
+import { PROTOCOLS, useWorkspaceStore } from '@/store/workspace'
 
 export interface Command {
   id: string
@@ -33,6 +33,25 @@ export const COMMANDS: Command[] = [
     run: () => ui().setPaletteOpen(!ui().paletteOpen),
   },
   { id: 'tab.new', title: 'New request', shortcut: 'mod+t', run: () => workspace().newTab() },
+  {
+    id: 'tab.new.graphql',
+    title: 'New GraphQL request',
+    run: () => {
+      workspace().newTab()
+      const { activeTabId, updateTab } = workspace()
+      const tab = workspace().tabs.find((item) => item.id === activeTabId)!
+      updateTab(tab.id, {
+        method: 'POST',
+        section: 'body',
+        body: { ...tab.body, type: 'graphql' },
+      })
+    },
+  },
+  ...Object.entries(PROTOCOLS).map(([kind, protocol]) => ({
+    id: `tab.new.${kind}`,
+    title: `New ${protocol.name} connection`,
+    run: () => workspace().newConnection(kind as keyof typeof PROTOCOLS),
+  })),
   {
     id: 'tab.close',
     title: 'Close tab',
@@ -68,7 +87,8 @@ export const COMMANDS: Command[] = [
     run: () => {
       const { tabs, activeTabId } = workspace()
       const draft = tabs.find((tab) => tab.id === activeTabId)
-      if (draft) void saveRequest(draft)
+      // Connections are kept in history, not in collections.
+      if (draft && !draft.protocol) void saveRequest(draft)
     },
   },
   {

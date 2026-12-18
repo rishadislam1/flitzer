@@ -40,6 +40,8 @@ Phase 18 can be pulled forward to release a smaller 1.0 once Phase 7 or later is
 
 The project owner's Phase 07 delivered row 12, the documentation half of row 13 and row 14. Versioning (IO-04) and Postman environment files were not part of it.
 
+The project owner's Phase 08 delivered rows 15 and 16. The clients live in one package, `packages/protocols`; GraphQL is a body type of the HTTP request. GraphQL subscriptions and schema browsing were not part of it.
+
 ## 2. Testing strategy
 
 | Level | Tool | Covers |

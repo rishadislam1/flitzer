@@ -86,3 +86,43 @@ describe('buildRequest', () => {
     expect(() => body({ type: 'formdata', parts: [row('f', '', { kind: 'file' })] })).toThrow('"f"')
   })
 })
+
+describe('GraphQL requests', () => {
+  const draft = (variables: string, method: 'GET' | 'POST' = 'POST') => {
+    const base = createDraft()
+    return {
+      ...base,
+      method,
+      url: 'https://api.test/graphql',
+      body: {
+        ...base.body,
+        type: 'graphql' as const,
+        text: 'query Q($id: ID) { item(id: $id) { name } }',
+        variables,
+        operationName: 'Q',
+      },
+    }
+  }
+  const scope = [{ id: '1', key: 'id', value: '7', enabled: true, secret: false }]
+
+  it('posts the query, variables and operation name as JSON', () => {
+    const request = buildRequest(draft('{"id":"{{id}}"}'), 'x', scope)
+    expect(request.body).toMatchObject({ type: 'text', contentType: 'application/json' })
+    expect(JSON.parse((request.body as { content: string }).content)).toEqual({
+      query: 'query Q($id: ID) { item(id: $id) { name } }',
+      variables: { id: '7' },
+      operationName: 'Q',
+    })
+  })
+
+  it('travels in the query string over GET', () => {
+    const request = buildRequest(draft('', 'GET'), 'x')
+    expect(request.body).toEqual({ type: 'none' })
+    expect(request.query.map((pair) => pair.name)).toEqual(['query', 'operationName'])
+  })
+
+  it('refuses variables that are not a JSON object', () => {
+    expect(() => buildRequest(draft('{'), 'x')).toThrow('not valid JSON')
+    expect(() => buildRequest(draft('[1]'), 'x')).toThrow('JSON object')
+  })
+})

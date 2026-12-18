@@ -39,11 +39,11 @@ Requirement text is in [PROJECT_SPECIFICATION.md](PROJECT_SPECIFICATION.md); pha
 | IO-05 | Git integration | main, interchange | D | No | 17 | Planned |
 | IO-06 | CI/CD CLI | cli | D | No | 17 | Planned |
 | MOCK-01 | Local mock server | mock | D | No | 14 | Done |
-| PROTO-01 | GraphQL | engine | D | No | 15 | Planned |
-| PROTO-02 | WebSocket | engine | D | No | 15 | Planned |
-| PROTO-03 | Server-Sent Events | engine | D | No | 15 | Planned |
-| PROTO-04 | Socket.IO | engine | D | No | 15 | Planned |
-| PROTO-05 | gRPC | engine | D | No | 16 | Planned |
+| PROTO-01 | GraphQL | engine | D | No | 15 | Done |
+| PROTO-02 | WebSocket | engine | D | No | 15 | Done |
+| PROTO-03 | Server-Sent Events | engine | D | No | 15 | Done |
+| PROTO-04 | Socket.IO | engine | D | No | 15 | Done |
+| PROTO-05 | gRPC | engine | D | No | 16 | Done |
 | CLD-01 | Accounts and sessions | backend Identity | D+C | Yes | 19 | Planned |
 | CLD-02 | Team workspaces, invitations, max 5 | backend Workspaces | D+C | Yes | 20 | Planned |
 | CLD-03 | Roles and permissions | backend Workspaces | D+C | Yes | 20 | Planned |

@@ -44,6 +44,18 @@ export const MIGRATIONS: string[] = [
   CREATE TABLE settings (key TEXT PRIMARY KEY, content BLOB NOT NULL);
   CREATE TABLE files (id TEXT PRIMARY KEY, content BLOB NOT NULL);
   `,
+  `
+  CREATE TABLE connections (
+    id           TEXT PRIMARY KEY,
+    connected_at TEXT NOT NULL,
+    protocol     TEXT NOT NULL,
+    outcome      TEXT,
+    duration_ms  REAL,
+    sent         INTEGER NOT NULL DEFAULT 0,
+    received     INTEGER NOT NULL DEFAULT 0,
+    content      BLOB NOT NULL
+  );
+  `,
 ]
 
 export function transaction<T>(db: DatabaseSync, work: () => T): T {

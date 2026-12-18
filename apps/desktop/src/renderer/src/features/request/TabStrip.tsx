@@ -1,13 +1,19 @@
-import { Plus, X } from 'lucide-react'
+import { Plug, Plus, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/utils'
 import { requestCloseTab } from '@/features/collections/actions'
 import { useLibrary } from '@/store/library'
-import { isDirty, tabTitle, useWorkspaceStore } from '@/store/workspace'
+import { isDirty, PROTOCOLS, tabTitle, useWorkspaceStore } from '@/store/workspace'
 import { METHOD_COLOR } from './method'
 
 export function TabStrip() {
-  const { tabs, activeTabId, selectTab, newTab } = useWorkspaceStore()
+  const { tabs, activeTabId, selectTab, newTab, newConnection } = useWorkspaceStore()
   const nodes = useLibrary((state) => state.nodes)
 
   return (
@@ -32,8 +38,13 @@ export function TabStrip() {
                 className="flex h-full min-w-0 flex-1 items-center gap-2 pl-3 text-xs"
                 onClick={() => selectTab(tab.id)}
               >
-                <span className={cn('font-mono text-[10px] font-bold', METHOD_COLOR[tab.method])}>
-                  {tab.method}
+                <span
+                  className={cn(
+                    'font-mono text-[10px] font-bold',
+                    tab.protocol ? 'text-accent' : METHOD_COLOR[tab.method],
+                  )}
+                >
+                  {tab.protocol ? PROTOCOLS[tab.protocol.kind].badge : tab.method}
                 </span>
                 <span className="truncate">{title}</span>
                 {isDirty(tab) && (
@@ -71,6 +82,29 @@ export function TabStrip() {
       >
         <Plus />
       </Button>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="New connection"
+            title="New WebSocket, Socket.IO, SSE or gRPC connection"
+            className="my-1 mr-1 self-center"
+          >
+            <Plug />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent>
+          {Object.entries(PROTOCOLS).map(([kind, protocol]) => (
+            <DropdownMenuItem
+              key={kind}
+              onSelect={() => newConnection(kind as keyof typeof PROTOCOLS)}
+            >
+              {protocol.name}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
     </div>
   )
 }

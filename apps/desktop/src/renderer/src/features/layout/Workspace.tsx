@@ -9,9 +9,11 @@ import { RequestBar } from '@/features/request/RequestBar'
 import { RequestEditor } from '@/features/request/RequestEditor'
 import { TabStrip } from '@/features/request/TabStrip'
 import { ResponsePanel } from '@/features/response/ResponsePanel'
+import { ProtocolView } from '@/features/protocols/ProtocolView'
 import { DocsView } from '@/features/docs/DocsView'
 import { addExample } from '@/features/docs/examples'
 import { MockView } from '@/features/mock/MockView'
+import { listenForEvents } from '@/store/connections'
 import { useExecutionStore } from '@/store/execution'
 import { useUiStore } from '@/store/ui'
 import { useWorkspaceStore } from '@/store/workspace'
@@ -30,6 +32,7 @@ export function Workspace() {
   const runnerTarget = useRunner((state) => state.targetId)
 
   useEffect(() => window.flitzer.http.onProgress(progress), [progress])
+  useEffect(listenForEvents, [])
 
   const view = useViews((state) => state.view)
 
@@ -53,7 +56,9 @@ export function Workspace() {
   return (
     <main className="flex h-full min-w-0 flex-col">
       <TabStrip />
-      {draft ? (
+      {draft?.protocol ? (
+        <ProtocolView key={draft.id} draft={draft} config={draft.protocol} />
+      ) : draft ? (
         <>
           <RequestBar
             draft={draft}
@@ -69,6 +74,7 @@ export function Workspace() {
             <Panel id="response" minSize="20%">
               <ResponsePanel
                 key={draft.id}
+                graphql={draft.body.type === 'graphql'}
                 execution={execution}
                 onCancel={() => cancel(draft.id)}
                 onRetry={() => void send(draft)}

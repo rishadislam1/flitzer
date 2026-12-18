@@ -24,7 +24,13 @@ function stubFlitzer(getInfo: FlitzerApi['app']['getInfo']) {
     cancel: async () => ({ ok: true, data: { cancelled: true } }),
   }
   const scripts = { cancel: async () => ({ ok: true, data: undefined }) }
-  window.flitzer = { app: { getInfo, reportError }, http, scripts } as unknown as FlitzerApi
+  const connections = { onEvents: () => () => {} }
+  window.flitzer = {
+    app: { getInfo, reportError },
+    http,
+    scripts,
+    connections,
+  } as unknown as FlitzerApi
   return reportError
 }
 

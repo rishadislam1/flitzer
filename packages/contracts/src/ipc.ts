@@ -26,6 +26,18 @@ import {
   type ScriptRun,
 } from './scripts'
 import type { MockConfig } from './data'
+import {
+  connectionIdSchema,
+  connectRequestSchema,
+  describeRequestSchema,
+  grpcDescriptionSchema,
+  sendRequestSchema,
+  type ConnectionEvent,
+  type ConnectRequest,
+  type DescribeRequest,
+  type GrpcDescription,
+  type SendRequest,
+} from './protocols'
 import { mockStartSchema, mockStatusSchema, mockStopSchema, type MockStatus } from './mocks'
 
 export const appInfoSchema = z.strictObject({
@@ -68,6 +80,11 @@ export const ipcContract = {
   [IPC_CHANNELS.startMock]: { request: mockStartSchema, response: mockStatusSchema },
   [IPC_CHANNELS.stopMock]: { request: mockStopSchema, response: z.undefined() },
   [IPC_CHANNELS.listMocks]: { request: z.undefined(), response: z.array(mockStatusSchema) },
+  [IPC_CHANNELS.openConnection]: { request: connectRequestSchema, response: z.undefined() },
+  [IPC_CHANNELS.sendConnection]: { request: sendRequestSchema, response: z.undefined() },
+  [IPC_CHANNELS.endConnection]: { request: connectionIdSchema, response: z.undefined() },
+  [IPC_CHANNELS.closeConnection]: { request: connectionIdSchema, response: z.undefined() },
+  [IPC_CHANNELS.describeGrpc]: { request: describeRequestSchema, response: grpcDescriptionSchema },
 } as const
 
 export type IpcContract = typeof ipcContract
@@ -119,6 +136,16 @@ export interface FlitzerApi {
     start(collectionId: string, config: MockConfig): Promise<IpcResult<MockStatus>>
     stop(collectionId: string): Promise<IpcResult<undefined>>
     list(): Promise<IpcResult<MockStatus[]>>
+  }
+  /** WebSocket, Socket.IO, Server-Sent Events and gRPC. */
+  connections: {
+    open(request: ConnectRequest): Promise<IpcResult<undefined>>
+    send(request: SendRequest): Promise<IpcResult<undefined>>
+    end(connectionId: string): Promise<IpcResult<undefined>>
+    close(connectionId: string): Promise<IpcResult<undefined>>
+    describeGrpc(request: DescribeRequest): Promise<IpcResult<GrpcDescription>>
+    /** What open connections report, in batches. Returns a function that unsubscribes. */
+    onEvents(listener: (events: ConnectionEvent[]) => void): () => void
   }
   /** Local storage. */
   data: { [K in DataOperation]: (request: DataRequest<K>) => Promise<IpcResult<DataResponse<K>>> }

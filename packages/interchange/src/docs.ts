@@ -55,7 +55,9 @@ export function documentation(tree: CollectionTree): DocNode {
             .join('\n')
         : body.type === 'binary'
           ? '(file)'
-          : body.text
+          : body.type === 'graphql' && body.variables
+            ? `${body.text}\n\nVariables:\n${body.variables}`
+            : body.text
     const authLabels = {
       none: undefined,
       bearer: 'Bearer token',
