@@ -1,8 +1,9 @@
 import { IPC_EVENTS } from '@flitzer/contracts'
 import { HttpEngine } from '@flitzer/engine'
 import type { Storage } from '@flitzer/storage'
-import { app, dialog, type BrowserWindow } from 'electron'
+import { app, dialog, net, type BrowserWindow } from 'electron'
 import path from 'node:path'
+import { createCloudService } from './cloud/service'
 import { loadConfig } from './config'
 import { createConnectionHost } from './connections'
 import { hardenApp, hardenSession } from './hardening'
@@ -96,12 +97,24 @@ function start(): void {
         }
       })
       connections = host
+      const cloud = createCloudService({
+        storage,
+        publish: (state) => {
+          if (mainWindow && !mainWindow.isDestroyed()) {
+            mainWindow.webContents.send(IPC_EVENTS.cloudState, state)
+          }
+        },
+        logError: (message, error) => logger.error(message, error),
+        // Chromium's stack, so the system's certificates and proxy apply.
+        fetch: (input, init) => net.fetch(input as string, init),
+      })
       let disposed = false
       app.on('will-quit', (event) => {
         if (disposed) return
         event.preventDefault()
         disposed = true
         host.closeAll()
+        cloud.dispose()
         Promise.all([engine.dispose(), mocks.dispose()])
           .catch((error) => logger.error('Could not clean up on exit', error))
           .finally(() => {
@@ -120,6 +133,7 @@ function start(): void {
           scripts: createScriptHost(engine),
           mocks,
           connections: host,
+          cloud,
           sendProgress: (progress) =>
             mainWindow?.webContents.send(IPC_EVENTS.requestProgress, progress),
         }),
@@ -128,6 +142,7 @@ function start(): void {
         logger,
       })
       openWindow()
+      cloud.start()
       app.on('activate', () => {
         if (!mainWindow) openWindow()
       })

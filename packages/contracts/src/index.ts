@@ -1,4 +1,5 @@
 export * from './channels'
+export * from './cloud'
 export * from './data'
 export * from './scripts'
 export * from './mocks'

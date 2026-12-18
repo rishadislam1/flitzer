@@ -163,6 +163,12 @@ export class Nodes {
     this.touch(id, 'content = ?', this.vault.seal(content))
   }
 
+  /** Stops a collection's scripts from running until the user has looked at them. */
+  distrust(id: string): void {
+    const content: NodeContent = { ...this.content(id), untrusted: true }
+    this.touch(id, 'content = ?', this.vault.seal(content))
+  }
+
   /** Call inside a transaction. */
   insert({ parentId, kind, name, ...data }: NewNode): string {
     const { definition } = data

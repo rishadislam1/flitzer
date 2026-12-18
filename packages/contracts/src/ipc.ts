@@ -1,5 +1,20 @@
 import { z } from 'zod'
-import { DATA_OPERATIONS, dataChannel, IPC_CHANNELS, type DataOperation } from './channels'
+import {
+  CLOUD_OPERATIONS,
+  cloudChannel,
+  DATA_OPERATIONS,
+  dataChannel,
+  IPC_CHANNELS,
+  type DataOperation,
+} from './channels'
+import {
+  cloudContract,
+  type CloudContract,
+  type CloudOperation,
+  type CloudRequest,
+  type CloudResponse,
+  type CloudState,
+} from './cloud'
 import { dataContract, type DataContract, type DataRequest, type DataResponse } from './data'
 import {
   cancelRequestSchema,
@@ -58,9 +73,15 @@ const dataChannels = Object.fromEntries(
   DATA_OPERATIONS.map((operation) => [dataChannel(operation), dataContract[operation]]),
 ) as DataChannels
 
+type CloudChannels = { [K in CloudOperation as `cloud:${K}`]: CloudContract[K] }
+const cloudChannels = Object.fromEntries(
+  CLOUD_OPERATIONS.map((operation) => [cloudChannel(operation), cloudContract[operation]]),
+) as CloudChannels
+
 /** The single source of truth for every IPC operation: what goes in and what comes out. */
 export const ipcContract = {
   ...dataChannels,
+  ...cloudChannels,
   [IPC_CHANNELS.getAppInfo]: { request: z.undefined(), response: appInfoSchema },
   [IPC_CHANNELS.reportRendererError]: { request: rendererErrorSchema, response: z.undefined() },
   [IPC_CHANNELS.executeRequest]: { request: httpRequestSchema, response: executionResultSchema },
@@ -146,6 +167,13 @@ export interface FlitzerApi {
     describeGrpc(request: DescribeRequest): Promise<IpcResult<GrpcDescription>>
     /** What open connections report, in batches. Returns a function that unsubscribes. */
     onEvents(listener: (events: ConnectionEvent[]) => void): () => void
+  }
+  /** The optional account: team workspaces and synchronization. */
+  cloud: {
+    [K in CloudOperation]: (request: CloudRequest<K>) => Promise<IpcResult<CloudResponse<K>>>
+  } & {
+    /** Returns a function that unsubscribes. */
+    onState(listener: (state: CloudState) => void): () => void
   }
   /** Local storage. */
   data: { [K in DataOperation]: (request: DataRequest<K>) => Promise<IpcResult<DataResponse<K>>> }

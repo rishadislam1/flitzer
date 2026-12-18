@@ -6,12 +6,14 @@ import { Environments } from './environments'
 import { History } from './history'
 import { Nodes } from './nodes'
 import { Settings } from './settings'
+import { Sync } from './sync'
 import { exportCollection, exportTree, importCollection, importTree, readTree } from './transfer'
 import { Vault, type Cipher } from './vault'
 
 export { StorageError } from './errors'
 export { MAX_IMPORT_BYTES } from './transfer'
 export type { Cipher } from './vault'
+export type { Link, ServerCopy, SharedCopy, SharedWorkspace, SyncKind, SyncRecord } from './sync'
 
 export interface StoredFile {
   path: string
@@ -29,6 +31,7 @@ export function openStorage(file: string, cipher: Cipher, historyLimit?: number)
     history: new History(db, vault, historyLimit),
     connections: new Connections(db, vault),
     settings: new Settings(db, vault),
+    sync: new Sync(db, vault),
     /** Remembers chosen upload files, so saved requests still find them after a restart. */
     files: {
       add(upload: StoredFile): void {

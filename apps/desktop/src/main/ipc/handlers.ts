@@ -1,8 +1,16 @@
 import { app } from 'electron'
-import { IPC_CHANNELS, type Progress } from '@flitzer/contracts'
+import {
+  CLOUD_OPERATIONS,
+  cloudChannel,
+  DATA_OPERATIONS,
+  dataChannel,
+  IPC_CHANNELS,
+  type Progress,
+} from '@flitzer/contracts'
 import type { HttpEngine } from '@flitzer/engine'
 import type { Storage } from '@flitzer/storage'
 import { writeFile } from 'node:fs/promises'
+import type { CloudService } from '../cloud/service'
 import type { AppConfig } from '../config'
 import type { ConnectionHost } from '../connections'
 import type { FileDialogs } from '../dialogs'
@@ -22,12 +30,39 @@ export function createHandlers(options: {
   scripts: ScriptHost
   mocks: MockHost
   connections: ConnectionHost
+  cloud: CloudService
 }): IpcHandlers {
   const { config, logger, engine, sendProgress, storage, dialogs, scripts, mocks, connections } =
     options
 
+  const cloudHandlers = Object.fromEntries(
+    CLOUD_OPERATIONS.map((operation) => [
+      cloudChannel(operation),
+      options.cloud.handlers[operation],
+    ]),
+  ) as unknown as Pick<
+    IpcHandlers,
+    ReturnType<typeof cloudChannel<(typeof CLOUD_OPERATIONS)[number]>>
+  >
+
+  // After anything that may have changed shared data, synchronize shortly.
+  const data = createDataHandlers(storage, dialogs, mocks)
+  const reading =
+    /^(load|get|list|export|isTrusted|addHistory|addConnection|finishConnection|deleteHistory|deleteConnection|setSetting)/
+  for (const operation of DATA_OPERATIONS) {
+    if (reading.test(operation)) continue
+    const channel = dataChannel(operation)
+    const run = data[channel] as (request: unknown) => unknown
+    ;(data as Record<string, unknown>)[channel] = async (request: unknown) => {
+      const response = await run(request)
+      options.cloud.schedule()
+      return response
+    }
+  }
+
   return {
-    ...createDataHandlers(storage, dialogs, mocks),
+    ...data,
+    ...cloudHandlers,
     [IPC_CHANNELS.startMock]: ({ collectionId, config }) => mocks.start(collectionId, config),
     [IPC_CHANNELS.stopMock]: async ({ collectionId }) => {
       await mocks.stop(collectionId)
