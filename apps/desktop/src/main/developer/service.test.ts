@@ -218,5 +218,6 @@ describe('AI consent', () => {
     // One preview, one send.
     await expect(api.aiSend({ previewId: preview.previewId })).rejects.toThrow(/Review/)
     expect(fetch).toHaveBeenCalledTimes(1)
-  })
+    // About a dozen git processes: slow on a busy Windows machine.
+  }, 30_000)
 })

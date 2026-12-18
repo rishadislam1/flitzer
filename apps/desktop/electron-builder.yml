@@ -1,5 +1,7 @@
 appId: com.flitzer.desktop
 productName: Flitzer
+# Building never uploads anything.
+publish: null
 directories:
   output: release
   buildResources: build

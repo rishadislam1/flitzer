@@ -1,5 +1,6 @@
 /** The open connections, and the batched delivery of what they report to the window. */
 import type { ConnectionEvent, ConnectRequest } from '@flitzer/contracts'
+import { tunnelAgent } from '@flitzer/engine'
 import { createConnectionManager, describeGrpc } from '@flitzer/protocols'
 import type { DescribeRequest } from '@flitzer/contracts'
 import type { Storage } from '@flitzer/storage'
@@ -11,6 +12,7 @@ const MAX_PENDING = 2_000
 export function createConnectionHost(
   storage: Storage,
   deliver: (events: ConnectionEvent[]) => void,
+  proxyFor: (url: URL) => Promise<string | null> = async () => null,
 ) {
   let pending: ConnectionEvent[] = []
   let dropped = 0
@@ -47,7 +49,16 @@ export function createConnectionHost(
   })
 
   return {
-    open: (request: ConnectRequest) => manager.open(request, deps(request.protoFileId)),
+    open: async (request: ConnectRequest) => {
+      let agent
+      // gRPC addresses have no scheme and are left to its own proxy settings.
+      if (request.kind !== 'grpc' && URL.canParse(request.url)) {
+        const url = new URL(request.url.replace(/^ws/i, 'http'))
+        const proxy = await proxyFor(url)
+        if (proxy) agent = tunnelAgent(proxy, url.protocol === 'https:', request.verifyTls)
+      }
+      manager.open(request, { ...deps(request.protoFileId), agent })
+    },
     send: manager.send,
     end: manager.end,
     close: manager.close,

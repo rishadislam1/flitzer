@@ -50,8 +50,22 @@ export const cloudStateSchema = z.strictObject({
   issues: z.array(issue),
   /** Goes up when synchronization changed local data, so the page reloads it. */
   revision: z.int(),
+  /** Team notifications not yet read. */
+  unread: z.int(),
 })
 const state = cloudStateSchema
+
+const notification = z.object({
+  id: z.string(),
+  at: z.string(),
+  text: z.string(),
+  workspace: z.string(),
+  read: z.boolean(),
+})
+const notificationSettings = { enabled: z.boolean(), desktop: z.boolean() }
+const notifications = z.object({ ...notificationSettings, items: z.array(notification) })
+export type TeamNotification = z.infer<typeof notification>
+export type TeamNotifications = z.infer<typeof notifications>
 
 const call = <Q extends z.ZodType, S extends z.ZodType>(request: Q, response: S) => ({
   request,
@@ -67,6 +81,12 @@ export const cloudContract = {
     state,
   ),
   signOut: call(nothing, state),
+  signInWithGoogle: call(z.strictObject({ serverUrl }), state),
+  /** Lets the signed-in account also be opened with Google. */
+  connectGoogle: call(nothing, state),
+  notifications: call(nothing, notifications),
+  saveNotificationSettings: call(z.strictObject(notificationSettings), notifications),
+  readNotifications: call(nothing, state),
   sync: call(nothing, state),
   createWorkspace: call(z.strictObject({ name: z.string().trim().min(1).max(100) }), state),
   invite: call(

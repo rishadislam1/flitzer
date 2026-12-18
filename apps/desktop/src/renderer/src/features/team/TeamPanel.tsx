@@ -15,6 +15,7 @@ import { Input } from '@/components/ui/input'
 import { askName, notify } from '@/features/dialogs/prompts'
 import { cn } from '@/lib/utils'
 import { applyCloudState, cloud, useCloud } from '@/store/cloud'
+import { GoogleButton } from './GoogleButton'
 import { unwrap } from '@/store/library'
 import { showActivity, showConflicts, showMembers, showMonitors } from './open'
 
@@ -97,6 +98,7 @@ function SignIn() {
       <Button variant="ghost" className="w-full" onClick={() => setCreating(!creating)}>
         {creating ? 'I already have an account' : 'Create an account'}
       </Button>
+      <GoogleButton serverUrl={serverUrl} />
       {message && <p className="text-xs text-danger">{message}</p>}
     </form>
   )

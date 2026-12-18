@@ -61,7 +61,7 @@ export function createSseParser(
   }
 }
 
-export const openSse: OpenSession = (request, emit) => {
+export const openSse: OpenSession = (request, emit, { agent }) => {
   const url = webUrl(request.url, request.query, ['http:', 'https:'])
   const headers = { accept: 'text/event-stream', ...headerRecord(request.headers) }
   let current: ClientRequest | undefined
@@ -104,7 +104,7 @@ export const openSse: OpenSession = (request, emit) => {
       current = client.get(url, {
         headers: lastId ? { ...headers, 'last-event-id': lastId } : headers,
         rejectUnauthorized: request.verifyTls,
-        agent: false,
+        agent: agent ?? false,
       })
     } catch (error) {
       emit({ type: 'error', data: errorText(error) })

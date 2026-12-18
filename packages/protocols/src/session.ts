@@ -1,5 +1,6 @@
 /** What every protocol client looks like to the rest of the app. */
 import type { ConnectionEvent, ConnectRequest } from '@flitzer/contracts'
+import type { Agent } from 'node:http'
 
 export type EventInput = Pick<ConnectionEvent, 'type' | 'data'> &
   Partial<Pick<ConnectionEvent, 'direction' | 'label' | 'size' | 'truncated'>>
@@ -24,6 +25,8 @@ export interface Session {
 export interface SessionDeps {
   /** Where a chosen .proto file is on disk. */
   protoPath?: string
+  /** Routes the connection through a proxy. gRPC reads the https_proxy variable instead. */
+  agent?: Agent
 }
 
 export type OpenSession = (request: ConnectRequest, emit: Emit, deps: SessionDeps) => Session

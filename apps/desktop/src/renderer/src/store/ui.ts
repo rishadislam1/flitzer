@@ -6,6 +6,12 @@ import { settingsStorage } from './settingsStorage'
 export type ThemePreference = 'system' | 'light' | 'dark'
 export type SidebarView = 'collections' | 'environments' | 'history' | 'team'
 export type Orientation = 'vertical' | 'horizontal'
+/** The settings a new request starts with. */
+export interface RequestDefaults {
+  timeoutMs: number
+  followRedirects: boolean
+  verifyTls: boolean
+}
 
 interface UiState {
   theme: ThemePreference
@@ -13,6 +19,8 @@ interface UiState {
   sidebarOpen: boolean
   orientation: Orientation
   paletteOpen: boolean
+  requestDefaults: RequestDefaults
+  setRequestDefaults: (patch: Partial<RequestDefaults>) => void
   /** Ids of the open collections and folders. */
   expanded: string[]
   toggleExpanded: (id: string) => void
@@ -31,6 +39,9 @@ export const useUiStore = create<UiState>()(
       sidebarOpen: true,
       orientation: 'vertical',
       paletteOpen: false,
+      requestDefaults: { timeoutMs: 30_000, followRedirects: true, verifyTls: true },
+      setRequestDefaults: (patch) =>
+        set((state) => ({ requestDefaults: { ...state.requestDefaults, ...patch } })),
       expanded: [],
       toggleExpanded: (id) =>
         set((state) => ({
@@ -58,7 +69,15 @@ export const useUiStore = create<UiState>()(
       // `bootstrap` loads them before the first paint.
       skipHydration: true,
       version: 1,
-      partialize: ({ theme, sidebarView, sidebarOpen, orientation, expanded }) => ({
+      partialize: ({
+        theme,
+        sidebarView,
+        sidebarOpen,
+        orientation,
+        expanded,
+        requestDefaults,
+      }) => ({
+        requestDefaults,
         expanded,
         theme,
         sidebarView,

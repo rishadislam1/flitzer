@@ -1,7 +1,7 @@
 import { IPC_EVENTS } from '@flitzer/contracts'
 import { HttpEngine } from '@flitzer/engine'
 import type { Storage } from '@flitzer/storage'
-import { app, dialog, net, type BrowserWindow } from 'electron'
+import { app, dialog, net, Notification, session, shell, type BrowserWindow } from 'electron'
 import path from 'node:path'
 import { createCloudService } from './cloud/service'
 import { loadConfig } from './config'
@@ -14,6 +14,7 @@ import { registerIpc } from './ipc/register'
 import { createLogger } from './logger'
 import { createMockHost } from './mocks'
 import { installMenu } from './menu'
+import { createNetwork } from './network'
 import { openAppStorage } from './storage'
 import { createScriptHost } from './scripts/host'
 import { registerAppScheme, serveRenderer } from './protocol'
@@ -26,6 +27,8 @@ const config = loadConfig({
 })
 
 app.enableSandbox()
+// Windows attributes notifications by this id.
+app.setAppUserModelId('com.flitzer.desktop')
 registerAppScheme()
 
 if (!app.requestSingleInstanceLock()) {
@@ -84,19 +87,28 @@ function start(): void {
         app.exit(1)
         return
       }
+      const network = createNetwork(storage, session.defaultSession)
+      // A bad saved proxy must not stop the app: it can be corrected in Settings.
+      network.apply().catch((error) => logger.error('Could not apply the proxy settings', error))
+      const proxyFor = (url: URL) => network.proxyFor(url)
       // Response bodies are temporary: clear leftovers now and again on exit.
       const engine = new HttpEngine({
         bodyDirectory: path.join(app.getPath('userData'), 'response-bodies'),
         userAgent: `Flitzer/${app.getVersion()}`,
         files: storage.files,
+        proxyFor,
       })
       void engine.dispose()
       const mocks = createMockHost(storage)
-      const host = createConnectionHost(storage, (events) => {
-        if (mainWindow && !mainWindow.isDestroyed()) {
-          mainWindow.webContents.send(IPC_EVENTS.connectionEvents, events)
-        }
-      })
+      const host = createConnectionHost(
+        storage,
+        (events) => {
+          if (mainWindow && !mainWindow.isDestroyed()) {
+            mainWindow.webContents.send(IPC_EVENTS.connectionEvents, events)
+          }
+        },
+        proxyFor,
+      )
       connections = host
       const cloud = createCloudService({
         storage,
@@ -108,6 +120,14 @@ function start(): void {
         logError: (message, error) => logger.error(message, error),
         // Chromium's stack, so the system's certificates and proxy apply.
         fetch: (input, init) => net.fetch(input as string, init),
+        proxyFor,
+        openExternal: (url) => shell.openExternal(url),
+        notify: (title, body) => {
+          if (!Notification.isSupported()) return
+          const shown = new Notification({ title, body })
+          shown.on('click', () => mainWindow?.focus())
+          shown.show()
+        },
       })
       let disposed = false
       app.on('will-quit', (event) => {
@@ -133,6 +153,7 @@ function start(): void {
           dialogs: fileDialogs(() => mainWindow),
           developer: createDeveloperService({
             storage,
+            network,
             dialogs: fileDialogs(() => mainWindow),
             fetch: (input, init) => net.fetch(input as string, init),
           }),

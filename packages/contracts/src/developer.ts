@@ -51,6 +51,22 @@ const point = z.discriminatedUnion('type', [
 ])
 
 const model = z.enum(['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5'])
+const networkMode = z.enum(['system', 'manual', 'off'])
+const proxyFields = {
+  mode: networkMode,
+  url: z.string().trim().max(500),
+  bypass: z.string().trim().max(2_000),
+  username: z.string().max(200),
+}
+const networkSettings = z.object({ ...proxyFields, hasPassword: z.boolean() })
+/** A password of null removes it; leaving it out keeps it. */
+const networkInput = z.strictObject({
+  ...proxyFields,
+  password: z.string().max(500).nullable().optional(),
+})
+export type NetworkSettings = z.infer<typeof networkSettings>
+export type NetworkSettingsInput = z.infer<typeof networkInput>
+
 const aiSettings = z.object({ enabled: z.boolean(), hasKey: z.boolean(), model })
 
 const prepare = z.discriminatedUnion('task', [
@@ -123,6 +139,9 @@ export const developerContract = {
   /** Adds the repository's copy as a new collection, which takes over the link. */
   gitLoad: call(inCollection, z.object({ collectionId: id })),
 
+  networkSettings: call(nothing, networkSettings),
+  saveNetworkSettings: call(networkInput, networkSettings),
+  testProxy: call(z.strictObject({ url: z.string().trim().min(1).max(2_000) }), z.string()),
   aiSettings: call(nothing, aiSettings),
   /** A key of null removes it; leaving it out keeps it. */
   aiConfigure: call(

@@ -4,12 +4,13 @@ import { errorText, headerRecord, ProtocolError, webUrl, type OpenSession } from
 
 const MAX_PAYLOAD = 16 * 1024 * 1024
 
-export const openWebSocket: OpenSession = (request, emit) => {
+export const openWebSocket: OpenSession = (request, emit, { agent }) => {
   const url = webUrl(request.url, request.query, ['ws:', 'wss:', 'http:', 'https:'])
   let socket: WebSocket
   try {
     socket = new WebSocket(url, request.subprotocols, {
       headers: headerRecord(request.headers),
+      agent,
       rejectUnauthorized: request.verifyTls,
       handshakeTimeout: request.timeoutMs || undefined,
       maxPayload: MAX_PAYLOAD,
