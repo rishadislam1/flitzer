@@ -3,7 +3,7 @@ import path from 'node:path'
 import taskbarIcon from '../../build/icon.ico?asset'
 import icon from '../../build/icon.png?asset'
 import type { AppConfig } from './config'
-import { APP_ID } from './identity'
+import { appId } from './identity'
 import type { Logger } from './logger'
 import { APP_ORIGIN } from './security'
 
@@ -33,7 +33,7 @@ export function createMainWindow(config: AppConfig, logger: Logger): BrowserWind
 
   // A development run is Electron's own program: tell the taskbar which icon is ours.
   if (process.platform === 'win32' && !app.isPackaged) {
-    window.setAppDetails({ appId: APP_ID, appIconPath: taskbarIcon })
+    window.setAppDetails({ appId: appId(false), appIconPath: taskbarIcon })
   }
 
   window.once('ready-to-show', () => window.show())

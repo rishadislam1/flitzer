@@ -8,7 +8,7 @@ import { loadConfig } from './config'
 import { createConnectionHost } from './connections'
 import { createDeveloperService } from './developer/service'
 import { hardenApp, hardenSession } from './hardening'
-import { APP_ID, registerIdentity } from './identity'
+import { appId, registerIdentity } from './identity'
 import iconFile from '../../build/icon.png?asset'
 import { fileDialogs } from './dialogs'
 import { createHandlers } from './ipc/handlers'
@@ -30,7 +30,7 @@ const config = loadConfig({
 
 app.enableSandbox()
 // Windows attributes notifications by this id.
-app.setAppUserModelId(APP_ID)
+app.setAppUserModelId(appId(app.isPackaged))
 registerAppScheme()
 
 if (!app.requestSingleInstanceLock()) {
@@ -78,7 +78,7 @@ function start(): void {
       installMenu()
       // Not for a throwaway profile, whose copy of the icon would not last.
       if (process.platform === 'win32' && !app.commandLine.hasSwitch('user-data-dir')) {
-        registerIdentity(app.getPath('userData'), iconFile).catch((error) =>
+        registerIdentity(app.getPath('userData'), iconFile, appId(app.isPackaged)).catch((error) =>
           logger.error('Could not register the notification name', error),
         )
       }
