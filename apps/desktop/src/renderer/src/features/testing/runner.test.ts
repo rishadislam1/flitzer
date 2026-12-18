@@ -4,7 +4,7 @@ import { runScript } from '@flitzer/sandbox'
 import { response as fakeResponse } from '@/test-fixtures'
 import { createDraft, type RequestDraft } from '@/store/workspace'
 import type { StepDeps } from '@flitzer/runner'
-import { formatReport, summarize } from './report'
+import { formatReport, summarize } from '@flitzer/runner'
 import {
   runCollection,
   type RequestReport,

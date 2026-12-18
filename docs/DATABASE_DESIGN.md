@@ -35,6 +35,8 @@ Schema version 2 (Phase 8) adds `connections`. A GraphQL request needs no migrat
 
 Phase 7 added no migration: descriptions, examples, imported details and mock settings are optional fields inside the encrypted `content` of a node. History entries store the request without its examples.
 
+`collection_versions` (added in Phase 12): a labelled, encrypted snapshot of a collection, at most 100 per collection. Git folder links and AI settings are rows in `settings`.
+
 ### Planned
 
 | Table | Purpose | Phase |

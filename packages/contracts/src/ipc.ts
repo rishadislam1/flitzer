@@ -4,6 +4,8 @@ import {
   cloudChannel,
   DATA_OPERATIONS,
   dataChannel,
+  DEVELOPER_OPERATIONS,
+  developerChannel,
   IPC_CHANNELS,
   type DataOperation,
 } from './channels'
@@ -15,6 +17,13 @@ import {
   type CloudResponse,
   type CloudState,
 } from './cloud'
+import {
+  developerContract,
+  type DeveloperContract,
+  type DeveloperOperation,
+  type DeveloperRequest,
+  type DeveloperResponse,
+} from './developer'
 import { dataContract, type DataContract, type DataRequest, type DataResponse } from './data'
 import {
   cancelRequestSchema,
@@ -73,6 +82,16 @@ const dataChannels = Object.fromEntries(
   DATA_OPERATIONS.map((operation) => [dataChannel(operation), dataContract[operation]]),
 ) as DataChannels
 
+type DeveloperChannels = {
+  [K in DeveloperOperation as `developer:${K}`]: DeveloperContract[K]
+}
+const developerChannels = Object.fromEntries(
+  DEVELOPER_OPERATIONS.map((operation) => [
+    developerChannel(operation),
+    developerContract[operation],
+  ]),
+) as DeveloperChannels
+
 type CloudChannels = { [K in CloudOperation as `cloud:${K}`]: CloudContract[K] }
 const cloudChannels = Object.fromEntries(
   CLOUD_OPERATIONS.map((operation) => [cloudChannel(operation), cloudContract[operation]]),
@@ -82,6 +101,7 @@ const cloudChannels = Object.fromEntries(
 export const ipcContract = {
   ...dataChannels,
   ...cloudChannels,
+  ...developerChannels,
   [IPC_CHANNELS.getAppInfo]: { request: z.undefined(), response: appInfoSchema },
   [IPC_CHANNELS.reportRendererError]: { request: rendererErrorSchema, response: z.undefined() },
   [IPC_CHANNELS.executeRequest]: { request: httpRequestSchema, response: executionResultSchema },
@@ -169,6 +189,11 @@ export interface FlitzerApi {
     onEvents(listener: (events: ConnectionEvent[]) => void): () => void
   }
   /** The optional account: team workspaces and synchronization. */
+  developer: {
+    [K in DeveloperOperation]: (
+      request: DeveloperRequest<K>,
+    ) => Promise<IpcResult<DeveloperResponse<K>>>
+  }
   cloud: {
     [K in CloudOperation]: (request: CloudRequest<K>) => Promise<IpcResult<CloudResponse<K>>>
   } & {

@@ -1,4 +1,4 @@
-import type { HttpError, HttpResponse, Progress } from '@flitzer/contracts'
+import type { HttpError, HttpResponse, Progress, RequestDefinition } from '@flitzer/contracts'
 import { Ban, BookmarkPlus, Send } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/states'
@@ -11,6 +11,9 @@ import { formatSize, formatTime } from './format'
 import { GraphqlView } from './GraphqlView'
 import { parseJson } from './json'
 import { Table } from './Table'
+import { openDialog } from '@/store/dialogs'
+import { toBaseline, useBaseline } from './baseline'
+import { CompareDialog, DebugView, ExportDialog } from './tools'
 import { LogList, TestList } from './TestsView'
 import type { ScriptReport } from '@/store/execution'
 
@@ -34,7 +37,10 @@ export function ResponsePanel({
   onRetry,
   onSaveExample,
   graphql,
+  definition,
 }: {
+  /** The request, for exporting what was sent. */
+  definition?: RequestDefinition
   /** The request is a GraphQL one, so its answer gets a view of its own. */
   graphql?: boolean
   execution: Execution | undefined
@@ -59,6 +65,7 @@ export function ResponsePanel({
                 Save as example
               </Button>
             )}
+            {definition && <Tools definition={definition} response={response} />}
             <Summary response={response} />
           </div>
         )}
@@ -105,6 +112,43 @@ export function ResponsePanel({
         )}
       </div>
     </section>
+  )
+}
+
+function Tools({
+  definition,
+  response,
+}: {
+  definition: RequestDefinition
+  response: HttpResponse
+}) {
+  const baseline = useBaseline((state) => state.baseline)
+  return (
+    <>
+      <Button
+        variant="ghost"
+        onClick={() => useBaseline.setState({ baseline: toBaseline(response) })}
+      >
+        Set baseline
+      </Button>
+      <Button
+        variant="ghost"
+        disabled={!baseline}
+        onClick={() => openDialog((close) => <CompareDialog response={response} close={close} />)}
+      >
+        Compare
+      </Button>
+      <Button
+        variant="ghost"
+        onClick={() =>
+          openDialog((close) => (
+            <ExportDialog definition={definition} response={response} close={close} />
+          ))
+        }
+      >
+        Export
+      </Button>
+    </>
   )
 }
 
@@ -182,6 +226,7 @@ function Details({
         {answer && <TabsTrigger value="graphql">GraphQL</TabsTrigger>}
         <TabsTrigger value="body">Body</TabsTrigger>
         <TabsTrigger value="headers">Headers ({response.headers.length})</TabsTrigger>
+        <TabsTrigger value="debug">Debug</TabsTrigger>
         <TabsTrigger value="cookies">Cookies{cookies > 0 && ` (${cookies})`}</TabsTrigger>
         {scripts && (
           <TabsTrigger value="tests">
@@ -208,6 +253,9 @@ function Details({
           <GraphqlView body={answer.value} />
         </TabsContent>
       )}
+      <TabsContent value="debug">
+        <DebugView response={response} />
+      </TabsContent>
       <TabsContent value="body">
         <BodyView response={response} />
       </TabsContent>

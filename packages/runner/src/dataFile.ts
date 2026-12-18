@@ -2,7 +2,7 @@
 export const MAX_DATA_BYTES = 5 * 1024 * 1024
 export const MAX_ROWS = 10_000
 
-export type DataRow = Record<string, string>
+import type { DataRow } from './runner'
 
 /** RFC 4180: quoted fields may hold commas, quotes (doubled) and line breaks. */
 function parseCsv(text: string): string[][] {

@@ -6,6 +6,7 @@ import path from 'node:path'
 import { createCloudService } from './cloud/service'
 import { loadConfig } from './config'
 import { createConnectionHost } from './connections'
+import { createDeveloperService } from './developer/service'
 import { hardenApp, hardenSession } from './hardening'
 import { fileDialogs } from './dialogs'
 import { createHandlers } from './ipc/handlers'
@@ -130,6 +131,11 @@ function start(): void {
           engine,
           storage,
           dialogs: fileDialogs(() => mainWindow),
+          developer: createDeveloperService({
+            storage,
+            dialogs: fileDialogs(() => mainWindow),
+            fetch: (input, init) => net.fetch(input as string, init),
+          }),
           scripts: createScriptHost(engine),
           mocks,
           connections: host,

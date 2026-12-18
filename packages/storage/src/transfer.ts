@@ -200,10 +200,8 @@ export function readTree(nodes: Nodes, id: string): CollectionTree {
   return build(root)
 }
 
-/** A collection ready to be written to a file: credentials removed. */
-export function exportTree(nodes: Nodes, id: string) {
-  const tree = readTree(nodes, id)
-  if (tree.kind !== 'collection') throw new StorageError('That collection no longer exists.')
+/** A copy without credentials, and how many values were removed. */
+export function cleanTree(tree: CollectionTree) {
   const counter = { removed: 0 }
 
   const clean = (node: CollectionTree): CollectionTree => {
@@ -228,6 +226,13 @@ export function exportTree(nodes: Nodes, id: string) {
     }
   }
   return { tree: clean(tree), removedSecrets: counter.removed }
+}
+
+/** A collection ready to be written to a file: credentials removed. */
+export function exportTree(nodes: Nodes, id: string) {
+  const tree = readTree(nodes, id)
+  if (tree.kind !== 'collection') throw new StorageError('That collection no longer exists.')
+  return cleanTree(tree)
 }
 
 export function exportCollection(nodes: Nodes, id: string) {

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { LazyCodeEditor } from '@/components/editor/LazyCodeEditor'
 import { Button } from '@/components/ui/button'
+import { writeTestsWithAi } from '@/features/developer/ai'
 import { SNIPPETS } from '@/features/testing/snippets'
 import { useWorkspaceStore, type RequestDraft } from '@/store/workspace'
 import { Choice } from './Choice'
@@ -36,6 +37,15 @@ export function ScriptsPanel({ draft }: { draft: RequestDraft }) {
         </div>
         <aside aria-label="Snippets" className="w-40 shrink-0 overflow-auto">
           <p className="px-2 pb-1 text-[11px] text-muted">Snippets</p>
+          {field === 'postResponse' && (
+            <Button
+              variant="ghost"
+              className="w-full justify-start"
+              onClick={() => writeTestsWithAi(draft.id)}
+            >
+              Write tests with AI
+            </Button>
+          )}
           {SNIPPETS[field].map(([label, code]) => (
             <Button
               key={label}

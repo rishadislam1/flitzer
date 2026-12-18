@@ -1,4 +1,8 @@
-import { CLOUD_OPERATIONS, DATA_OPERATIONS } from '../../../packages/contracts/src/channels'
+import {
+  CLOUD_OPERATIONS,
+  DEVELOPER_OPERATIONS,
+  DATA_OPERATIONS,
+} from '../../../packages/contracts/src/channels'
 import { _electron, expect, test, type ElectronApplication, type Page } from '@playwright/test'
 import { mkdtempSync, rmSync } from 'node:fs'
 import os from 'node:os'
@@ -36,13 +40,14 @@ test('gives the renderer no Node.js access and only the typed bridge', async () 
       process: typeof (window as unknown as { process?: unknown }).process,
       bridge: Object.keys(window.flitzer),
       functions: Object.entries(window.flitzer)
-        .filter(([group]) => group !== 'cloud')
+        .filter(([group]) => group !== 'cloud' && group !== 'developer')
         .flatMap(([, group]) => Object.keys(group))
         // Storage has one function per operation, compared separately.
         .filter((name) => !dataOperations.includes(name))
         .sort(),
       data: Object.keys(window.flitzer.data),
       cloud: Object.keys(window.flitzer.cloud),
+      developer: Object.keys(window.flitzer.developer),
     }),
     [...DATA_OPERATIONS] as string[],
   )
@@ -59,6 +64,7 @@ test('gives the renderer no Node.js access and only the typed bridge', async () 
       'connections',
       'data',
       'cloud',
+      'developer',
       'cookies',
     ],
     functions: [
@@ -86,6 +92,7 @@ test('gives the renderer no Node.js access and only the typed bridge', async () 
     ],
     data: [...DATA_OPERATIONS],
     cloud: [...CLOUD_OPERATIONS, 'onState'],
+    developer: [...DEVELOPER_OPERATIONS],
   })
 })
 

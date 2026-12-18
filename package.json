@@ -13,9 +13,9 @@
   "scripts": {
     "postinstall": "install-electron",
     "dev": "npm run dev -w @flitzer/desktop",
-    "build": "npm run typecheck && npm run build -w @flitzer/desktop && npm run build -w @flitzer/cloud-runner",
+    "build": "npm run typecheck && npm run build -w @flitzer/desktop && npm run build -w @flitzer/cloud-runner && npm run build -w @flitzer/cli",
     "start": "npm run start -w @flitzer/desktop",
-    "typecheck": "tsc -p packages/contracts && tsc -p packages/engine && tsc -p packages/storage && tsc -p packages/sandbox && tsc -p packages/interchange && tsc -p packages/mock && tsc -p packages/protocols && tsc -p packages/runner && tsc -p apps/runner && tsc -p apps/desktop/tsconfig.node.json && tsc -p apps/desktop/tsconfig.web.json",
+    "typecheck": "tsc -p packages/contracts && tsc -p packages/engine && tsc -p packages/storage && tsc -p packages/sandbox && tsc -p packages/interchange && tsc -p packages/mock && tsc -p packages/protocols && tsc -p packages/runner && tsc -p packages/versioning && tsc -p packages/ai && tsc -p apps/cli && tsc -p apps/runner && tsc -p apps/desktop/tsconfig.node.json && tsc -p apps/desktop/tsconfig.web.json",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

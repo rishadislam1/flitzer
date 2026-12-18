@@ -5,6 +5,8 @@ import {
   cloudChannel,
   DATA_OPERATIONS,
   dataChannel,
+  DEVELOPER_OPERATIONS,
+  developerChannel,
   IPC_CHANNELS,
   IPC_EVENTS,
 } from '@flitzer/contracts/channels'
@@ -16,6 +18,13 @@ const data = Object.fromEntries(
     (request: unknown) => ipcRenderer.invoke(dataChannel(operation), request),
   ]),
 ) as FlitzerApi['data']
+
+const developer = Object.fromEntries(
+  DEVELOPER_OPERATIONS.map((operation) => [
+    operation,
+    (request: unknown) => ipcRenderer.invoke(developerChannel(operation), request),
+  ]),
+) as FlitzerApi['developer']
 
 const cloud = {
   ...Object.fromEntries(
@@ -86,6 +95,7 @@ const api: FlitzerApi = {
   },
   data,
   cloud,
+  developer,
   cookies: {
     list: () => ipcRenderer.invoke(IPC_CHANNELS.listCookies),
     clear: () => ipcRenderer.invoke(IPC_CHANNELS.clearCookies),

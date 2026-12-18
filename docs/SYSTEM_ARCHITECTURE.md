@@ -101,7 +101,7 @@ Leaving or being removed from a cloud workspace stops sync. The user is asked wh
 
 ## 8. Folder structure
 
-Target layout. It keeps the two existing folders as two repositories. Created phase by phase: so far `apps/desktop` and the packages `contracts`, `engine`, `storage`, `sandbox`, `interchange`, `mock` and `protocols` exist. The protocol clients are one package, `packages/protocols`, not folders of the engine; they run in the main process.
+Target layout. It keeps the two existing folders as two repositories. Created phase by phase: so far `apps/desktop` and the packages `contracts`, `engine`, `storage`, `sandbox`, `interchange`, `mock`, `protocols`, `runner`, `versioning` and `ai` exist, with `apps/runner` and `apps/cli`. The protocol clients are one package, `packages/protocols`, not folders of the engine; they run in the main process.
 
 ```
 Flitzer (Postman)/

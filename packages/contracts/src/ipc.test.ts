@@ -4,6 +4,8 @@ import {
   cloudChannel,
   DATA_OPERATIONS,
   dataChannel,
+  DEVELOPER_OPERATIONS,
+  developerChannel,
   IPC_CHANNELS,
 } from './channels'
 import { ipcContract, rendererErrorSchema } from './ipc'
@@ -15,6 +17,7 @@ describe('IPC contract', () => {
         ...Object.values(IPC_CHANNELS),
         ...DATA_OPERATIONS.map(dataChannel),
         ...CLOUD_OPERATIONS.map(cloudChannel),
+        ...DEVELOPER_OPERATIONS.map(developerChannel),
       ].sort(),
     )
   })

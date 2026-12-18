@@ -18,7 +18,7 @@ Requirement text is in [PROJECT_SPECIFICATION.md](PROJECT_SPECIFICATION.md); pha
 | REQ-08 | Cookies | engine, persistence | D | No | 8 | Partial |
 | REQ-09 | Request history | persistence | D | No | 6 | Done |
 | REQ-10 | Request debugging and timings | engine, renderer | D | No | 8 | Partial |
-| REQ-11 | Response comparison | renderer | D | No | 11 | Planned |
+| REQ-11 | Response comparison | renderer | D | No | 11 | Done |
 | ORG-01 | Collections and folders | persistence, renderer | D | No | 6 | Done |
 | ORG-02 | Local environments | persistence, renderer | D | No | 7 | Done |
 | ORG-03 | Global and collection variables | engine | D | No | 7 | Done |
@@ -36,8 +36,8 @@ Requirement text is in [PROJECT_SPECIFICATION.md](PROJECT_SPECIFICATION.md); pha
 | IO-02 | Postman compatibility | interchange | D | No | 12 | Partial |
 | IO-03 | API documentation | interchange | D | No | 13 | Done |
 | IO-04 | API versioning | persistence | D | No | 13 | Planned |
-| IO-05 | Git integration | main, interchange | D | No | 17 | Planned |
-| IO-06 | CI/CD CLI | cli | D | No | 17 | Planned |
+| IO-05 | Git integration | main, interchange | D | No | 17 | Done |
+| IO-06 | CI/CD CLI | cli | D | No | 17 | Done |
 | MOCK-01 | Local mock server | mock | D | No | 14 | Done |
 | PROTO-01 | GraphQL | engine | D | No | 15 | Done |
 | PROTO-02 | WebSocket | engine | D | No | 15 | Done |
@@ -54,8 +54,8 @@ Requirement text is in [PROJECT_SPECIFICATION.md](PROJECT_SPECIFICATION.md); pha
 | CLD-08 | Scheduled tests | backend queue, cloud runner | C | Yes | 23 | Done |
 | CLD-09 | Cloud monitoring and alerts | backend Monitoring | C | Yes | 23 | Done; email alerts only |
 | MOCK-02 | Cloud mock server | backend Mocks | C | Yes | 23 | Planned |
-| AI-01 | AI request generation | ai | D | No* | 24 | Planned |
-| AI-02 | AI test writing | ai | D | No* | 24 | Planned |
+| AI-01 | AI request generation | ai | D | No* | 24 | Done |
+| AI-02 | AI test writing | ai | D | No* | 24 | Done |
 | UI-01 | Dark and light themes | renderer | D | No | 2 | Done |
 | UI-02 | Layout: sidebar, tabs, panels | renderer | D | No | 2 | Done |
 | UI-03 | Request editor tabs, Monaco | renderer | D | No | 5 | Done |

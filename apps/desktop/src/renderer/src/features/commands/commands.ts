@@ -3,6 +3,7 @@
  * so a new feature adds one entry here to get a shortcut and a palette item.
  */
 import { requestCloseTab, saveRequest } from '@/features/collections/actions'
+import { draftRequestWithAi, showAiSettings } from '@/features/developer/ai'
 import { useUiStore, type ThemePreference } from '@/store/ui'
 import { PROTOCOLS, useWorkspaceStore } from '@/store/workspace'
 
@@ -103,6 +104,8 @@ export const COMMANDS: Command[] = [
     shortcut: 'mod+\\',
     run: () => ui().toggleOrientation(),
   },
+  { id: 'ai.request', title: 'Draft a request with AI', run: draftRequestWithAi },
+  { id: 'ai.settings', title: 'AI settings', run: showAiSettings },
   {
     id: 'view.theme',
     title: 'Switch theme',

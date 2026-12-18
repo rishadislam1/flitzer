@@ -16,6 +16,7 @@
   },
   "devDependencies": {
     "@babel/core": "^7.29.19",
+    "@flitzer/ai": "*",
     "@flitzer/contracts": "*",
     "@flitzer/engine": "*",
     "@flitzer/interchange": "*",
@@ -24,6 +25,7 @@
     "@flitzer/runner": "*",
     "@flitzer/sandbox": "*",
     "@flitzer/storage": "*",
+    "@flitzer/versioning": "*",
     "@fontsource-variable/exo-2": "^5.3.1",
     "@rolldown/plugin-babel": "^0.3.2",
     "@tailwindcss/vite": "^4.3.5",
