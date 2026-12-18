@@ -1,5 +1,6 @@
 import { app, BrowserWindow, dialog } from 'electron'
 import path from 'node:path'
+import icon from '../../build/icon.png?asset'
 import type { AppConfig } from './config'
 import type { Logger } from './logger'
 import { APP_ORIGIN } from './security'
@@ -11,7 +12,9 @@ export function createMainWindow(config: AppConfig, logger: Logger): BrowserWind
     minWidth: 900,
     minHeight: 600,
     show: false,
-    title: 'APIForge',
+    title: 'Flitzer',
+    // Packaged builds take the icon from the executable; this covers development and Linux.
+    icon,
     backgroundColor: '#0b0d12',
     autoHideMenuBar: true,
     webPreferences: {
@@ -38,7 +41,7 @@ export function createMainWindow(config: AppConfig, logger: Logger): BrowserWind
     if (details.reason === 'clean-exit' || window.isDestroyed()) return
     const choice = dialog.showMessageBoxSync(window, {
       type: 'error',
-      message: 'The APIForge window stopped working.',
+      message: 'The Flitzer window stopped working.',
       buttons: ['Reload', 'Quit'],
       defaultId: 0,
       cancelId: 1,

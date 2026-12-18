@@ -1,6 +1,6 @@
 /** Validation and error envelope shared by every IPC handler. Free of Electron imports. */
-import { ipcContract, type IpcContract, type IpcResult } from '@apiforge/contracts'
-import type { IpcRequest, IpcResponse } from '@apiforge/contracts'
+import { ipcContract, type IpcContract, type IpcResult } from '@flitzer/contracts'
+import type { IpcRequest, IpcResponse } from '@flitzer/contracts'
 import type { Logger } from '../logger'
 
 export type IpcHandlers = {

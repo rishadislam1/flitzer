@@ -19,6 +19,6 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run test:e2e
-      - run: npm run package:dir -w @apiforge/desktop
+      - run: npm run package:dir -w @flitzer/desktop
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'

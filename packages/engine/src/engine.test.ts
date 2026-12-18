@@ -5,7 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import tls from 'node:tls'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import type { HttpRequest, HttpResponse, RequestSettings } from '@apiforge/contracts'
+import type { HttpRequest, HttpResponse, RequestSettings } from '@flitzer/contracts'
 import { closedPort, startHttp, startHttps, startProxy, type Echo } from '../test/server'
 import { HttpEngine } from './engine'
 
@@ -17,14 +17,14 @@ let directory: string
 beforeAll(async () => {
   server = await startHttp()
   secure = await startHttps()
-  directory = mkdtempSync(path.join(os.tmpdir(), 'apiforge-engine-'))
+  directory = mkdtempSync(path.join(os.tmpdir(), 'flitzer-engine-'))
 })
 
 beforeEach(async () => {
   await engine?.dispose()
   engine = new HttpEngine({
     bodyDirectory: path.join(directory, 'bodies'),
-    userAgent: 'APIForge/test',
+    userAgent: 'Flitzer/test',
     ca: [...tls.rootCertificates],
   })
 })
@@ -103,7 +103,7 @@ describe('requests', () => {
     const sent = echo(response)
     expect(sent.url).toBe('/echo?a=1&q=a%20b%26c')
     expect(sent.rawHeaders.filter((value) => value === 'X-Tag')).toHaveLength(2)
-    expect(sent.headers['user-agent']).toBe('APIForge/test')
+    expect(sent.headers['user-agent']).toBe('Flitzer/test')
     expect(sent.headers.host).toBe(`127.0.0.1:${server.port}`)
   })
 

@@ -2,24 +2,24 @@
 import './test-setup'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { ForgeApi } from '@apiforge/contracts'
+import type { FlitzerApi } from '@flitzer/contracts'
 import App from './App'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { useUiStore } from './store/ui'
 import { useWorkspaceStore } from './store/workspace'
 
 const info = {
-  name: 'APIForge',
+  name: 'Flitzer',
   version: '9.9.9',
   environment: 'production' as const,
   platform: 'win32',
   versions: { electron: '1', chrome: '2', node: '3' },
 }
 
-function stubForge(getInfo: ForgeApi['app']['getInfo']) {
+function stubFlitzer(getInfo: FlitzerApi['app']['getInfo']) {
   const reportError = vi.fn(async () => ({ ok: true as const, data: undefined }))
   // The shell uses only the app section of the bridge.
-  window.forge = { app: { getInfo, reportError } } as Partial<ForgeApi> as ForgeApi
+  window.flitzer = { app: { getInfo, reportError } } as Partial<FlitzerApi> as FlitzerApi
   return reportError
 }
 
@@ -31,7 +31,7 @@ const press = (key: string, init: KeyboardEventInit = { ctrlKey: true }) =>
 beforeEach(() => {
   useWorkspaceStore.setState({ tabs: [], activeTabId: undefined })
   useUiStore.setState({ theme: 'light', sidebarOpen: true, paletteOpen: false })
-  stubForge(async () => ({ ok: true, data: info }))
+  stubFlitzer(async () => ({ ok: true, data: info }))
 })
 
 afterEach(() => {
@@ -42,12 +42,12 @@ afterEach(() => {
 describe('application shell', () => {
   it('shows the empty workspace and the application version', async () => {
     render(<App />)
-    expect(screen.getByText('Forge a request')).toBeDefined()
-    expect(await screen.findByText(/APIForge 9\.9\.9/)).toBeDefined()
+    expect(screen.getByText('Send your first request')).toBeDefined()
+    expect(await screen.findByText(/Flitzer 9\.9\.9/)).toBeDefined()
   })
 
   it('shows the error returned by the main process', async () => {
-    stubForge(async () => ({ ok: false, error: { code: 'INTERNAL', message: 'Nope' } }))
+    stubFlitzer(async () => ({ ok: false, error: { code: 'INTERNAL', message: 'Nope' } }))
     render(<App />)
     expect((await screen.findByRole('alert')).textContent).toBe('Nope')
   })
@@ -62,7 +62,7 @@ describe('application shell', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Send' }))
     expect(screen.getByText('Sending is not available yet')).toBeDefined()
     press('w')
-    expect(screen.getByText('Forge a request')).toBeDefined()
+    expect(screen.getByText('Send your first request')).toBeDefined()
   })
 
   it('counts enabled headers on the Headers tab', () => {
@@ -96,7 +96,7 @@ describe('application shell', () => {
 
 describe('ErrorBoundary', () => {
   it('replaces a crashed tree and reports the error', () => {
-    const reportError = stubForge(vi.fn())
+    const reportError = stubFlitzer(vi.fn())
     vi.spyOn(console, 'error').mockImplementation(() => {})
     const Broken = () => {
       throw new Error('boom')

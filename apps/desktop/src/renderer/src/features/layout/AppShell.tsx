@@ -1,5 +1,6 @@
-import { Command, Hexagon } from 'lucide-react'
+import { Command } from 'lucide-react'
 import { Group, Panel } from 'react-resizable-panels'
+import logo from '@/assets/logo.png'
 import { Button } from '@/components/ui/button'
 import { CommandPalette } from '@/features/commands/CommandPalette'
 import { useShortcuts } from '@/features/commands/useShortcuts'
@@ -23,8 +24,8 @@ export function AppShell() {
     <div className="flex h-full flex-col">
       <header className="flex h-11 shrink-0 items-center justify-between border-b bg-surface px-3">
         <h1 className="flex items-center gap-2 text-sm font-semibold">
-          <Hexagon className="size-4.5 text-accent" aria-hidden />
-          APIForge
+          <img src={logo} alt="" className="size-6" />
+          Flitzer
         </h1>
         <div className="flex items-center gap-2">
           <Button

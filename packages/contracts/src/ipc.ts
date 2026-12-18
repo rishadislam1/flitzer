@@ -54,8 +54,8 @@ export type IpcErrorCode = 'FORBIDDEN' | 'INVALID_REQUEST' | 'INTERNAL'
 export type IpcResult<T> =
   { ok: true; data: T } | { ok: false; error: { code: IpcErrorCode; message: string } }
 
-/** The API the preload script exposes on `window.forge`. */
-export interface ForgeApi {
+/** The API the preload script exposes on `window.flitzer`. */
+export interface FlitzerApi {
   app: {
     getInfo(): Promise<IpcResult<AppInfo>>
     reportError(error: RendererError): Promise<IpcResult<undefined>>

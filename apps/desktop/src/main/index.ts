@@ -1,5 +1,5 @@
-import { IPC_EVENTS } from '@apiforge/contracts'
-import { HttpEngine } from '@apiforge/engine'
+import { IPC_EVENTS } from '@flitzer/contracts'
+import { HttpEngine } from '@flitzer/engine'
 import { app, dialog, type BrowserWindow } from 'electron'
 import path from 'node:path'
 import { loadConfig } from './config'
@@ -38,7 +38,7 @@ function start(): void {
   // State may be corrupt after an uncaught exception, so report it and exit.
   process.on('uncaughtException', (error) => {
     logger.error('Uncaught exception', error)
-    dialog.showErrorBox('APIForge has to close', 'An unexpected error occurred.')
+    dialog.showErrorBox('Flitzer has to close', 'An unexpected error occurred.')
     app.exit(1)
   })
   process.on('unhandledRejection', (reason) => logger.error('Unhandled rejection', reason))
@@ -61,7 +61,7 @@ function start(): void {
       // Response bodies are temporary: clear leftovers now and again on exit.
       const engine = new HttpEngine({
         bodyDirectory: path.join(app.getPath('userData'), 'response-bodies'),
-        userAgent: `APIForge/${app.getVersion()}`,
+        userAgent: `Flitzer/${app.getVersion()}`,
       })
       void engine.dispose()
       let disposed = false
@@ -91,11 +91,11 @@ function start(): void {
       app.on('activate', () => {
         if (!mainWindow) openWindow()
       })
-      logger.info(`APIForge ${app.getVersion()} started (${config.environment})`)
+      logger.info(`Flitzer ${app.getVersion()} started (${config.environment})`)
     })
     .catch((error) => {
       logger.error('Startup failed', error)
-      dialog.showErrorBox('APIForge could not start', 'See the log file for details.')
+      dialog.showErrorBox('Flitzer could not start', 'See the log file for details.')
       app.exit(1)
     })
 }

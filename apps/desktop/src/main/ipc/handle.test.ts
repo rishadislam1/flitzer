@@ -1,4 +1,4 @@
-import { IPC_CHANNELS } from '@apiforge/contracts'
+import { IPC_CHANNELS } from '@flitzer/contracts'
 import { describe, expect, it, vi } from 'vitest'
 import { createInvoker, type IpcHandlers } from './handle'
 

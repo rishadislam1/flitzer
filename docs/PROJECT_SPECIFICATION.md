@@ -1,4 +1,4 @@
-# APIForge — Project Specification
+# Flitzer — Project Specification
 
 Status: Phases 1 to 3 are complete (shell, interface, execution engine). The feature matrix shows what each requirement can do today.
 
@@ -8,7 +8,7 @@ The master instructions (`CLAUDE.md`) win over this document if they disagree.
 
 ## 1. Product
 
-APIForge is a local-first desktop application for building, running, debugging, testing and documenting APIs, with optional cloud collaboration.
+Flitzer is a local-first desktop application for building, running, debugging, testing and documenting APIs, with optional cloud collaboration.
 
 **Users:** backend and frontend developers, QA engineers, and small teams of up to 5.
 

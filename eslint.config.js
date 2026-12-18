@@ -23,21 +23,21 @@ export default defineConfig([
     languageOptions: { globals: globals.browser },
     rules: restrict(
       ['electron', 'node:*', '**/main/**', '**/preload/**'],
-      'The renderer has no privileged access. Go through window.forge.',
+      'The renderer has no privileged access. Go through window.flitzer.',
     ),
   },
   {
     files: ['packages/contracts/src/**/*.ts'],
     ignores: ['**/*.test.ts'],
     rules: restrict(
-      ['electron', 'node:*', 'react', '**/apps/**', '@apiforge/desktop*'],
+      ['electron', 'node:*', 'react', '**/apps/**', '@flitzer/desktop*'],
       'Contracts must stay independent of any runtime or app.',
     ),
   },
   {
     files: ['packages/engine/src/**/*.ts'],
     rules: restrict(
-      ['electron', 'react', '**/apps/**', '@apiforge/desktop*'],
+      ['electron', 'react', '**/apps/**', '@flitzer/desktop*'],
       'The engine must run the same in the desktop, a CLI and a server.',
     ),
   },

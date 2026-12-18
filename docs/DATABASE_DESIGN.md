@@ -1,4 +1,4 @@
-# APIForge — Database Design
+# Flitzer — Database Design
 
 Logical design. Exact DDL and migrations are written in the phase that first needs each table.
 

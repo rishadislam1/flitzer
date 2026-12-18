@@ -1,7 +1,8 @@
-appId: com.apiforge.desktop
-productName: APIForge
+appId: com.flitzer.desktop
+productName: Flitzer
 directories:
   output: release
+  buildResources: build
 files:
   - out/**
   - package.json
@@ -16,10 +17,11 @@ electronFuses:
   onlyLoadAppFromAsar: true
   grantFileProtocolExtraPrivileges: false
 win:
+  icon: build/icon.ico
   target:
     - target: nsis
       arch: [x64]
-  artifactName: APIForge-Setup-${version}-${arch}.${ext}
+  artifactName: Flitzer-Setup-${version}-${arch}.${ext}
 nsis:
   oneClick: false
   perMachine: false

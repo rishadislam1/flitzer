@@ -22,7 +22,7 @@ export function StatusBar() {
       )}
       {appInfo.status === 'ready' && (
         <span aria-label="Application information">
-          APIForge {appInfo.info.version}
+          Flitzer {appInfo.info.version}
           {appInfo.info.environment === 'development' && ' · development'}
         </span>
       )}

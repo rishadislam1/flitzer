@@ -1,4 +1,4 @@
-# APIForge — Security Architecture
+# Flitzer — Security Architecture
 
 ## 1. Threat model
 
@@ -11,7 +11,7 @@
 | Cloud clients | Broken access control, exceeding the seat limit, abuse |
 | Stolen device or copied database | Credential disclosure |
 
-APIForge is allowed to call localhost and private addresses from the desktop: that is its job. The same freedom is forbidden in the cloud runner.
+Flitzer is allowed to call localhost and private addresses from the desktop: that is its job. The same freedom is forbidden in the cloud runner.
 
 **Not protected against:** malware already running as the same OS user.
 
@@ -55,7 +55,7 @@ APIForge is allowed to call localhost and private addresses from the desktop: th
 ## 5. Credential storage
 
 - Electron `safeStorage` (DPAPI on Windows, Keychain on macOS, libsecret/KWallet on Linux) encrypts each secret before it is stored in SQLite.
-- On Linux, if the backend is `basic_text`, APIForge warns and keeps secrets in memory only until the user accepts the risk.
+- On Linux, if the backend is `basic_text`, Flitzer warns and keeps secrets in memory only until the user accepts the risk.
 - DPAPI protects against other users and offline copies, not other programs run by the same user. State this in user documentation.
 - A copied database cannot be decrypted on another machine; export of secrets, if ever offered, needs a passphrase.
 - Secrets are redacted from history, logs, console, reports, crash data, Git export and sync payloads. Redaction is best-effort for values a script or server transforms or echoes; reports warn before export.

@@ -1,6 +1,6 @@
 import { app } from 'electron'
-import { IPC_CHANNELS, type Progress } from '@apiforge/contracts'
-import type { HttpEngine } from '@apiforge/engine'
+import { IPC_CHANNELS, type Progress } from '@flitzer/contracts'
+import type { HttpEngine } from '@flitzer/engine'
 import type { AppConfig } from '../config'
 import type { Logger } from '../logger'
 import type { IpcHandlers } from './handle'

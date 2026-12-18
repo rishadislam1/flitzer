@@ -1,4 +1,4 @@
-# APIForge — Feature Matrix
+# Flitzer — Feature Matrix
 
 Requirement text is in [PROJECT_SPECIFICATION.md](PROJECT_SPECIFICATION.md); phases are defined in [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md).
 
