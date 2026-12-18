@@ -27,7 +27,7 @@ APIForge is allowed to call localhost and private addresses from the desktop: th
 
 - `contextIsolation: true`, `sandbox: true`, `nodeIntegration: false` (also in workers and subframes), `webSecurity: true`, no `remote` module.
 - Renderer loaded from a custom `app://` protocol, not `file://`.
-- Strict CSP: `default-src 'self'`; no `unsafe-eval`; no remote scripts. Monaco is bundled locally.
+- Strict CSP in packaged builds: `default-src 'none'` with `'self'` for scripts, styles and connections; no `unsafe-inline` or `unsafe-eval`; no remote scripts. The development server gets a looser policy for hot reload. Monaco is bundled locally.
 - Block navigation and new windows; open external links in the system browser after allowing only `https`/`http`.
 - Deny all permission requests (camera, geolocation and so on).
 - Electron fuses: disable `RunAsNode`, Node CLI inspect arguments; enable ASAR integrity.

@@ -1,22 +1,38 @@
 import js from '@eslint/js'
-import globals from 'globals'
+import prettier from 'eslint-config-prettier'
 import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
-import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
+import globals from 'globals'
+import tseslint from 'typescript-eslint'
+
+const restrict = (group, message) => ({
+  'no-restricted-imports': ['error', { patterns: [{ group, message }] }],
+})
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  globalIgnores(['**/out/', '**/release/', '**/dist/', '**/test-results/']),
   {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      js.configs.recommended,
-      tseslint.configs.recommended,
-      reactHooks.configs.flat.recommended,
-      reactRefresh.configs.vite,
-    ],
-    languageOptions: {
-      globals: globals.browser,
-    },
+    files: ['**/*.{js,ts,tsx}'],
+    extends: [js.configs.recommended, tseslint.configs.recommended],
+    languageOptions: { globals: globals.node },
   },
+  {
+    files: ['apps/desktop/src/renderer/**/*.{ts,tsx}'],
+    extends: [reactHooks.configs.flat.recommended, reactRefresh.configs.vite],
+    languageOptions: { globals: globals.browser },
+    rules: restrict(
+      ['electron', 'node:*', '**/main/**', '**/preload/**'],
+      'The renderer has no privileged access. Go through window.forge.',
+    ),
+  },
+  {
+    files: ['packages/contracts/src/**/*.ts'],
+    ignores: ['**/*.test.ts'],
+    rules: restrict(
+      ['electron', 'node:*', 'react', '**/apps/**', '@apiforge/desktop*'],
+      'Contracts must stay independent of any runtime or app.',
+    ),
+  },
+  prettier,
 ])
