@@ -1,0 +1,141 @@
+# APIForge — System Architecture
+
+Decision numbers (D-xx) refer to the register in [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md).
+
+## 1. Overview
+
+```
+┌──────────────────────── Desktop (Electron) ─────────────────────────┐
+│ Renderer (sandboxed)          React · Redux Toolkit · Monaco        │
+│        │ window.forge (typed, validated)                            │
+│ Preload (contextBridge)                                             │
+│        │ IPC                                                        │
+│ Main: windows · IPC router · persistence · secrets · sync client    │
+│        │ MessagePort                                                │
+│ Engine host (utilityProcess): engine · script sandbox · runner ·    │
+│                               mock server                           │
+└──────────┬──────────────────────────────────────────┬───────────────┘
+           │ user's requests, direct                  │ optional HTTPS / WSS
+           ▼                                          ▼
+      Target APIs                       ASP.NET Core API + SignalR
+           ▲                                  │            │
+           │                             PostgreSQL     Hangfire
+           └──────────── Cloud runner (Node, same engine) ◄┘   (Phase 23)
+```
+
+The user's interactive requests never pass through the APIForge backend.
+
+## 2. Responsibilities
+
+| Component | Owns | Must not |
+|---|---|---|
+| Renderer | UI, view state, editor buffers | Use Node, open sockets, touch files or the database, hold cloud tokens |
+| Preload | A fixed, typed list of functions | Expose `ipcRenderer` or generic channels |
+| Main process | Window lifecycle, IPC validation, SQLite, secret storage, file dialogs, OAuth browser flow, Git, sync client, updates | Run user scripts; do long CPU work |
+| Engine host | Variable resolution, auth signing, protocol transports, script sandbox, runner, mock server | Read the database or secret store directly; it receives a resolved execution plan |
+| Persistence package | Schema, migrations, repositories | Know about IPC, React or the cloud |
+| Backend | Accounts, workspaces, membership, sync, real-time, schedules, monitoring | Be required for local use; execute interactive requests |
+| Cloud runner | Scheduled and monitor execution | Reach private networks; hold secrets the user did not opt to upload |
+
+## 3. API execution engine
+
+A plain TypeScript package with no Electron or React imports, so the desktop, CLI and cloud runner behave identically.
+
+**Input:** an `ExecutionPlan` (request, resolved auth inheritance, variables with needed secrets, settings, cookie snapshot).
+**Output:** a stream of events: `started`, `log`, `redirect`, `responseHeaders`, `bodyChunk`, `scriptResult`, `completed`, `failed`, `cancelled`.
+
+Pipeline: load variables → pre-request script → substitute → apply auth → serialize body → send → collect response and timings → post-response script and assertions → emit result and state changes (variables, cookies). The main process persists those changes; the engine never writes.
+
+- **Transport:** one adapter interface per protocol. HTTP uses Node `http`/`https`/`http2` for control over raw headers, timings and TLS; confirm with a spike in Phase 4 (D-05).
+- **Sandbox:** QuickJS compiled to WebAssembly, with CPU, memory and time limits and an explicit API (`forge.*`, plus a documented `pm.*` subset). Node's `vm` module is not a security boundary and is not used (D-03).
+- **Large bodies:** streamed to temporary files; the renderer receives a bounded preview and pages the rest.
+
+## 4. Persistence
+
+SQLite through `better-sqlite3`, plain SQL in repositories, numbered migrations tracked with `PRAGMA user_version` (D-04). WAL mode, foreign keys on. Large response bodies are files referenced from rows. Access runs in the main process; if profiling shows input lag, move the package to its own utility process (its interface stays the same). See [DATABASE_DESIGN.md](DATABASE_DESIGN.md).
+
+## 5. Backend
+
+A modular monolith with one project per concern:
+
+| Project | Contents |
+|---|---|
+| Api | Controllers, SignalR hubs, auth setup, middleware, OpenAPI |
+| Application | Use cases, authorization policies, validation |
+| Domain | Entities and rules, including the 5-seat rule |
+| Infrastructure | EF Core, Identity stores, email, Hangfire |
+
+Modules: Identity, Workspaces, Sync, Realtime, Monitoring, Mocks. REST is versioned under `/api/v1`, errors use RFC 9457 problem details, and TypeScript client types are generated from the OpenAPI document so both sides share one contract.
+
+## 6. Data ownership
+
+| Data | Local workspace | Cloud workspace | Never leaves the device |
+|---|---|---|---|
+| Collections, folders, requests | Device is authoritative | Server is authoritative; device holds a replica and pending changes | |
+| Environment names, variable keys, initial values | Device | Server, replicated | |
+| Current values, secret values | Device | Device | Yes (D-06) |
+| Credentials, OAuth tokens, client certificates | Device | Device | Yes |
+| Cookies, history, response bodies | Device | Device | Yes |
+| UI preferences, open tabs, drafts | Device | Device | Yes |
+| Accounts, membership, roles, invitations | — | Server | |
+| Monitor definitions and results | — | Server; secrets only by explicit opt-in | |
+| Git export files | User's repository | User's repository | Secrets excluded |
+
+Leaving or being removed from a cloud workspace stops sync. The user is asked whether to delete the local replica; data already copied or exported cannot be recalled.
+
+## 7. Sync model (Phase 21)
+
+- Local entities carry a UUIDv7 id, `version` and `deleted_at` from Phase 3, so sync needs no schema rewrite.
+- Local edits to a cloud workspace are written with an outbox row in one transaction.
+- Push sends operations with a base version and an operation id (idempotent). A stale base version is rejected, never overwritten.
+- Pull reads changes after the last server sequence number for the workspace.
+- Conflicts are shown to the user: keep mine, keep theirs, or keep both.
+- SignalR only announces that new changes exist and carries presence; the REST pull is the source of truth, so missed messages are harmless.
+- No CRDT or keystroke-level co-editing in this design (D-08).
+
+## 8. Folder structure
+
+Target layout. It keeps the two existing folders as two repositories. Created phase by phase, not now.
+
+```
+Flitzer (Postman)/
+├── flitzer/                        # desktop repository (npm workspaces)
+│   ├── CLAUDE.md
+│   ├── docs/
+│   ├── package.json
+│   ├── apps/
+│   │   ├── desktop/
+│   │   │   ├── electron-builder.yml
+│   │   │   └── src/
+│   │   │       ├── main/           # windows/ ipc/ secrets/ oauth/ git/ sync/ updater/
+│   │   │       ├── preload/
+│   │   │       ├── engine-host/    # utilityProcess entry
+│   │   │       └── renderer/       # app/ features/<feature>/ components/ui/ store/ styles/
+│   │   └── cli/                    # Phase 17
+│   ├── packages/
+│   │   ├── contracts/              # IPC schemas, domain types, generated API types
+│   │   ├── engine/                 # core/ http/ graphql/ websocket/ sse/ socketio/ grpc/
+│   │   ├── sandbox/
+│   │   ├── runner/
+│   │   ├── persistence/            # migrations/ repositories/
+│   │   ├── interchange/            # openapi/ postman/ docs/
+│   │   └── mock-server/
+│   └── tests/                      # integration/ e2e/ fixtures/test-server/
+└── flitzerAPI/                     # backend repository
+    ├── APIForge.slnx               # today: PostManAPI.slnx (D-01)
+    ├── src/
+    │   ├── APIForge.Api/           # today: PostManAPI/
+    │   ├── APIForge.Application/
+    │   ├── APIForge.Domain/
+    │   └── APIForge.Infrastructure/
+    ├── runner/                     # Node cloud runner, Phase 23 (D-12)
+    └── tests/
+        ├── APIForge.UnitTests/
+        └── APIForge.IntegrationTests/
+```
+
+Dependency rules: `contracts` depends on nothing; `engine` and `persistence` depend only on `contracts`; the renderer imports only `contracts`; nothing imports from `apps/`. These are enforced by lint rules from Phase 1.
+
+## 9. Cross-platform
+
+Use Electron and Node path APIs, `Ctrl`/`Cmd` abstraction in shortcuts, per-platform secret-storage checks, and no Windows-only native code. Build macOS and Linux packages on their own CI runners (Phase 26).
