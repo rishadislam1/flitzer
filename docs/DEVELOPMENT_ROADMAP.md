@@ -10,7 +10,7 @@ Each phase starts only when the project owner asks for it. Listing a phase does 
 |---|---|---|---|---|
 | 0 | Foundation documentation | — | These six documents | Cross-references consistent |
 | 1 | Repository and secure desktop shell | 0; D-01, D-15 | npm workspaces, Electron around existing Vite app, hardening, typed IPC skeleton, Vitest, Playwright, CI | Window opens; security tests pass (**done**) |
-| 2 | Design system and layout | 1 | Tailwind, shadcn/ui, Redux Toolkit, themes, panels, tabs, shortcuts, UI states | Layout works by keyboard in both themes |
+| 2 | Design system and layout | 1 | Tailwind, shadcn/ui, Zustand, themes, panels, tabs, shortcuts, UI states | Layout works by keyboard in both themes (**done**) |
 | 3 | Local persistence | 1 | SQLite, migrations, repositories, settings | Migration and CRUD tests |
 | 4 | Execution engine core | 1 | Engine package, engine host, HTTP, cancel, local test server | Integration tests over HTTP and HTTPS |
 | 5 | Request builder and response viewer | 2, 4 | First usable client, Monaco, params, headers, text bodies | End-to-end: send and read a response |
@@ -42,7 +42,7 @@ Phase 18 can be pulled forward to release a smaller 1.0 once Phase 7 or later is
 
 | Level | Tool | Covers |
 |---|---|---|
-| Unit (TS) | Vitest | Engine, variables, auth signing, parsers, reducers, redaction |
+| Unit (TS) | Vitest | Engine, variables, auth signing, parsers, stores, redaction |
 | Component | React Testing Library | Editors, viewers, tree, keyboard behavior |
 | Integration (desktop) | Vitest | Engine against a local HTTP/TLS/proxy test server; repositories and migrations on real SQLite; IPC handlers with invalid input |
 | End-to-end | Playwright (Electron) | Send, save, restart, environments, runner, two-client sync |
@@ -95,3 +95,4 @@ Rules: no tests depend on public internet services; every bug fix adds a test; t
 | D-16 | Backend hosting, database hosting, email provider | Open | Decide at Phase 19 | 19 |
 | D-17 | Product licence (open or closed source) | Open | Owner's choice | 18 |
 | D-18 | Repository visibility: both are currently public | Open | Confirm this is intended | Now |
+| D-19 | UI state library | Decided | Zustand (owner, Phase 2); replaces Redux named in `CLAUDE.md` | — |

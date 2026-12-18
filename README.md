@@ -2,13 +2,13 @@
 
 A local-first desktop app for building, testing, debugging and documenting APIs, with optional collaboration for teams of up to 5. All features are free.
 
-> **Status: Phase 1 (desktop application setup) is complete.** The app opens a secure window showing version information. No API client features exist yet.
+> **Status: Phase 2 (desktop UI shell) is complete.** You can draft requests in tabs, but nothing is sent or saved yet.
 
 Backend: [flitzerAPI](https://github.com/rishadislam1/flitzerAPI)
 
 ## Stack
 
-In use: Electron, React (with the React Compiler), TypeScript, Vite via electron-vite, Zod, Electron Builder, Vitest, React Testing Library, Playwright, ESLint, Prettier. Planned: Tailwind CSS, shadcn/ui, Redux, Monaco Editor, SQLite.
+In use: Electron, React (with the React Compiler), TypeScript, Vite via electron-vite, Tailwind CSS, shadcn/ui-style components on Radix, Zustand, react-resizable-panels, Zod, Electron Builder, Vitest, React Testing Library, Playwright, ESLint, Prettier. Planned: Monaco Editor, SQLite.
 
 ## Getting started
 
@@ -41,9 +41,34 @@ CI runs all of these on Windows.
 apps/desktop/src/main       window, hardening, app:// protocol, IPC, logging, config
 apps/desktop/src/preload    the window.forge bridge
 apps/desktop/src/renderer   React UI
+  components/ui             reusable components
+  features/<name>           layout, request, response, collections, commands, theme
+  store                     Zustand stores
+  index.css                 design tokens
 apps/desktop/e2e            Playwright tests
 packages/contracts          IPC channels, schemas and types
 ```
+
+## Keyboard shortcuts
+
+On macOS, Cmd replaces Ctrl.
+
+| Keys | Action |
+|---|---|
+| Ctrl+K | Command palette |
+| Ctrl+T / Ctrl+W | New tab / close tab |
+| Ctrl+Tab / Ctrl+Shift+Tab | Next / previous tab |
+| Ctrl+L | Focus URL |
+| Ctrl+Enter | Send (not functional yet) |
+| Ctrl+B | Toggle sidebar |
+| Ctrl+\\ | Response below or beside |
+| Ctrl+Shift+L | Switch theme |
+
+Add an action in `features/commands/commands.ts`; it gets the shortcut and a palette entry.
+
+## UI rules
+
+Use the color tokens from `index.css`, not raw colors. The packaged CSP forbids injected `<style>` tags, so keep Radix menus non-modal and use the native `<dialog>` for modals.
 
 ## Adding an IPC operation
 

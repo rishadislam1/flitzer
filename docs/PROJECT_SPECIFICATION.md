@@ -1,6 +1,6 @@
 # APIForge — Project Specification
 
-Status: Phase 1 (desktop shell) is complete. No requirement below is implemented yet.
+Status: Phase 2 (UI shell) is complete. Only the interface requirements marked in the feature matrix are implemented.
 
 Related: [Architecture](SYSTEM_ARCHITECTURE.md) · [Database](DATABASE_DESIGN.md) · [Security](SECURITY_ARCHITECTURE.md) · [Roadmap](DEVELOPMENT_ROADMAP.md) · [Feature matrix](FEATURE_MATRIX.md)
 
@@ -27,7 +27,7 @@ Operational protections (rate limiting, maximum payload size, retention windows 
 
 | Folder | Contents | Git |
 |---|---|---|
-| `flitzer/` | npm workspaces: hardened Electron shell (`apps/desktop`), IPC contracts (`packages/contracts`), tests and Windows packaging. No Tailwind, shadcn/ui, Redux, Monaco or SQLite yet. Holds these documents in `docs/`. | `github.com/rishadislam1/flitzer` (public) |
+| `flitzer/` | npm workspaces: hardened Electron shell (`apps/desktop`), IPC contracts (`packages/contracts`), tests and Windows packaging. Tailwind UI shell with Zustand state. No Monaco or SQLite yet. Holds these documents in `docs/`. | `github.com/rishadislam1/flitzer` (public) |
 | `flitzerAPI/` | ASP.NET Core `net10.0` template (`PostManAPI`, weather forecast sample). | `github.com/rishadislam1/flitzerAPI` (public) |
 
 No `AGENTS.md` exists, although the master workflow refers to it.

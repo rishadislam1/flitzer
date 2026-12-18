@@ -6,7 +6,7 @@ Decision numbers (D-xx) refer to the register in [DEVELOPMENT_ROADMAP.md](DEVELO
 
 ```
 ┌──────────────────────── Desktop (Electron) ─────────────────────────┐
-│ Renderer (sandboxed)          React · Redux Toolkit · Monaco        │
+│ Renderer (sandboxed)          React · Zustand · Monaco        │
 │        │ window.forge (typed, validated)                            │
 │ Preload (contextBridge)                                             │
 │        │ IPC                                                        │

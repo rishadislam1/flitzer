@@ -5,6 +5,7 @@ import { hardenApp, hardenSession } from './hardening'
 import { createHandlers } from './ipc/handlers'
 import { registerIpc } from './ipc/register'
 import { createLogger } from './logger'
+import { installMenu } from './menu'
 import { registerAppScheme, serveRenderer } from './protocol'
 import { createMainWindow } from './window'
 
@@ -54,6 +55,7 @@ function start(): void {
     .whenReady()
     .then(() => {
       hardenSession(config)
+      installMenu()
       if (!config.devServerUrl) serveRenderer(path.join(import.meta.dirname, '../renderer'))
       registerIpc({
         handlers: createHandlers(config, logger),

@@ -1,0 +1,81 @@
+/**
+ * Every app action in one registry. The keyboard handler and the command palette both read it,
+ * so a new feature adds one entry here to get a shortcut and a palette item.
+ */
+import { useUiStore, type ThemePreference } from '@/store/ui'
+import { useWorkspaceStore } from '@/store/workspace'
+
+export interface Command {
+  id: string
+  title: string
+  shortcut?: string
+  run: () => void
+}
+
+export const URL_INPUT_ID = 'request-url'
+export const SEND_BUTTON_ID = 'request-send'
+
+const ui = () => useUiStore.getState()
+const workspace = () => useWorkspaceStore.getState()
+
+const nextTheme: Record<ThemePreference, ThemePreference> = {
+  system: 'light',
+  light: 'dark',
+  dark: 'system',
+}
+
+export const COMMANDS: Command[] = [
+  {
+    id: 'palette.open',
+    title: 'Show command palette',
+    shortcut: 'mod+k',
+    run: () => ui().setPaletteOpen(!ui().paletteOpen),
+  },
+  { id: 'tab.new', title: 'New request', shortcut: 'mod+t', run: () => workspace().newTab() },
+  {
+    id: 'tab.close',
+    title: 'Close tab',
+    shortcut: 'mod+w',
+    run: () => {
+      const { activeTabId, closeTab } = workspace()
+      if (activeTabId) closeTab(activeTabId)
+    },
+  },
+  { id: 'tab.next', title: 'Next tab', shortcut: 'ctrl+tab', run: () => workspace().cycleTab(1) },
+  {
+    id: 'tab.previous',
+    title: 'Previous tab',
+    shortcut: 'ctrl+shift+tab',
+    run: () => workspace().cycleTab(-1),
+  },
+  {
+    id: 'request.focusUrl',
+    title: 'Focus URL',
+    shortcut: 'mod+l',
+    run: () => document.getElementById(URL_INPUT_ID)?.focus(),
+  },
+  {
+    id: 'request.send',
+    title: 'Send request',
+    shortcut: 'mod+enter',
+    run: () => document.getElementById(SEND_BUTTON_ID)?.click(),
+  },
+  {
+    id: 'view.sidebar',
+    title: 'Toggle sidebar',
+    shortcut: 'mod+b',
+    run: () => ui().toggleSidebar(),
+  },
+  {
+    id: 'view.orientation',
+    title: 'Toggle response position',
+    shortcut: 'mod+\\',
+    run: () => ui().toggleOrientation(),
+  },
+  {
+    id: 'view.theme',
+    title: 'Switch theme',
+    shortcut: 'mod+shift+l',
+    run: () => ui().setTheme(nextTheme[ui().theme]),
+  },
+]
