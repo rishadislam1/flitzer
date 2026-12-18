@@ -65,6 +65,8 @@ test.beforeAll(async () => {
     path.join(profile, 'upload.txt'),
   )
   page = await app.firstWindow()
+  // Shortcuts work only once the page has mounted, which takes longer on a slow machine.
+  await expect(page.getByText('Send your first request')).toBeVisible({ timeout: 20_000 })
   page.on('console', (message) => {
     // The sandboxed preview reports each script it blocks; that is the point of it.
     if (message.type() === 'error' && !message.text().includes('sandboxed')) {
