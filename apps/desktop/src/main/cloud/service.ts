@@ -328,14 +328,19 @@ export function createCloudService(options: {
         return synced()
       }),
     invite: async ({ workspaceId, email, role }) => {
-      const made = await client.request<{ token: string; invitation: { expiresAt: string } }>(
-        'POST',
-        `${workspacePath(workspaceId)}/invitations`,
-        { email, role },
-      )
+      const made = await client.request<{
+        token: string
+        invitation: { expiresAt: string }
+        // Servers before email invitations do not send it.
+        emailSent?: boolean
+      }>('POST', `${workspacePath(workspaceId)}/invitations`, { email, role })
       // The invitation took a seat.
       schedule(0)
-      return { token: made.token, expiresAt: made.invitation.expiresAt }
+      return {
+        token: made.token,
+        expiresAt: made.invitation.expiresAt,
+        emailSent: made.emailSent ?? false,
+      }
     },
     accept: ({ token }) =>
       exclusive(async () => {

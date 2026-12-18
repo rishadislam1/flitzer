@@ -91,7 +91,7 @@ export const cloudContract = {
   createWorkspace: call(z.strictObject({ name: z.string().trim().min(1).max(100) }), state),
   invite: call(
     z.strictObject({ workspaceId: id, email, role: z.enum(['viewer', 'editor']) }),
-    z.strictObject({ token: z.string(), expiresAt: z.string() }),
+    z.strictObject({ token: z.string(), expiresAt: z.string(), emailSent: z.boolean() }),
   ),
   accept: call(z.strictObject({ token: z.string().trim().min(1).max(200) }), state),
   members: call(

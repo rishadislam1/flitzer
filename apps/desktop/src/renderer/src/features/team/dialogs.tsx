@@ -42,6 +42,7 @@ export function Members({ workspace, close }: { workspace: CloudWorkspace; close
   const [email, setEmail] = useState('')
   const [role, setRole] = useState<'editor' | 'viewer'>('editor')
   const [token, setToken] = useState('')
+  const [sentTo, setSentTo] = useState('')
   const [failed, setFailed] = useState('')
   const owner = workspace.role === 'owner'
 
@@ -139,6 +140,7 @@ export function Members({ workspace, close }: { workspace: CloudWorkspace; close
             void run(async () => {
               const made = await unwrap(cloud().invite({ workspaceId, email, role }))
               setToken(made.token)
+              setSentTo(made.emailSent ? email : '')
               setEmail('')
             })
           }}
@@ -168,8 +170,11 @@ export function Members({ workspace, close }: { workspace: CloudWorkspace; close
       {token && (
         <div className="space-y-1 rounded-md border p-2">
           <Note>
-            No email is sent. Give this code to the person yourself. It is shown only now, and works
-            only for an account with the invited address.
+            {`${
+              sentTo
+                ? `The code was emailed to ${sentTo}. Ask them to check spam too. A copy is below.`
+                : 'No email was sent. Give this code to the person yourself.'
+            } It is shown only now, and works only for an account with the invited address.`}
           </Note>
           <Input readOnly aria-label="Invitation code" value={token} />
         </div>
