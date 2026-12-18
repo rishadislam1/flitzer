@@ -46,6 +46,8 @@ The project owner's Phase 09 delivered rows 19 and 20 in `flitzerAPI`, without i
 
 The project owner's Phase 10 delivered row 21 and the live change notifications of row 22, with the desktop sign-in and team screens. Presence was not part of it.
 
+The project owner's Phase 11 delivered row 23 without cloud mocks: monitors, the worker (`apps/runner`), run history and email alerts, with desktop screens. The collection runner moved to `packages/runner`, shared by both.
+
 ## 2. Testing strategy
 
 | Level | Tool | Covers |
@@ -96,7 +98,7 @@ Rules: no tests depend on public internet services; every bug fix adds a test; t
 | D-09 | Cloud rate, size and retention limits | Open | Generous uniform limits; 90-day change history | 21 |
 | D-10 | OAuth password and implicit grants | Proposed | Exclude | 9 |
 | D-11 | Telemetry and crash reporting | Open | Opt-in only, or none | 18 |
-| D-12 | Cloud execution runtime | Proposed | Node service reusing the engine, dispatched by Hangfire | 23 |
+| D-12 | Cloud execution runtime | Decided | Node worker reusing the engine, taking runs from a PostgreSQL queue filled by a .NET background service (no Hangfire) | 23 |
 | D-13 | Two-factor authentication | Open | Add in Phase 19 | 19 |
 | D-14 | Code-signing certificates and update hosting | Open | GitHub Releases for updates; certificates purchased by owner | 18 |
 | D-15 | Git layout | Decided | Two repositories (`flitzer`, `flitzerAPI`); `docs/` lives in `flitzer` | — |

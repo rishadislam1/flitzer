@@ -1,0 +1,18 @@
+{
+  "name": "@flitzer/cloud-runner",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Runs scheduled checks for flitzerAPI monitors.",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "start": "node dist/main.js"
+  },
+  "dependencies": {
+    "@flitzer/contracts": "*",
+    "@flitzer/engine": "*",
+    "@flitzer/runner": "*",
+    "@flitzer/sandbox": "*",
+    "zod": "^4.6.7"
+  }
+}

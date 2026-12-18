@@ -134,6 +134,8 @@ Viewers may run requests with their own local values; they cannot push changes.
 - Secrets reach the cloud only when the user opts in per monitor; encrypted at rest with versioned keys held outside the database.
 - Cloud mocks use a separate domain from the API and require an access key unless made public deliberately.
 
+Built in the owner's Phase 11 (mocks were not): the guard checks the URL and every resolved address, the socket connects to the checked answer (no rebinding), proxies are refused and TLS verification cannot be disabled. Each run has its own thread with a time and memory limit and no environment. The worker holds only the runner key: no database, no signing key, no secret key. Secrets are AES-256-GCM, bound to their monitor, write-only, and only sent to the monitor's listed hosts; changing those hosts requires entering them again. Reports redact secret values, but a script or server that transforms one can still reveal it to members who can read reports.
+
 ## 11. AI
 
 Off by default. Before the first send, show the provider and exactly what will be sent. Strip secrets and auth headers. Treat model output as untrusted text: never auto-execute requests or scripts.

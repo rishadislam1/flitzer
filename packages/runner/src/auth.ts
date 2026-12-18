@@ -1,6 +1,5 @@
 /** Turns the Authorization tab into a header or a query parameter. */
-import type { NameValue } from '@flitzer/contracts'
-import type { RequestDraft } from '@/store/workspace'
+import type { NameValue, RequestDefinition } from '@flitzer/contracts'
 
 /** btoa handles Latin-1 only, so encode as UTF-8 first. */
 function toBase64(text: string): string {
@@ -9,7 +8,7 @@ function toBase64(text: string): string {
 
 /** The tab wins over a header of the same name typed by hand. `query` is added to. */
 export function applyAuth(
-  auth: RequestDraft['auth'],
+  auth: RequestDefinition['auth'],
   resolve: (text: string) => string,
   headers: NameValue[],
   query: NameValue[],

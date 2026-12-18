@@ -4,9 +4,13 @@ import { notify } from '@/features/dialogs/prompts'
 import { useCloud } from '@/store/cloud'
 import { openDialog } from '@/store/dialogs'
 import { Activity, Conflicts, History, Members, ShareDialog } from './dialogs'
+import { Monitors } from './monitors'
 
 export const showMembers = (workspace: CloudWorkspace) =>
   openDialog((close) => <Members workspace={workspace} close={close} />)
+
+export const showMonitors = (workspace: CloudWorkspace) =>
+  openDialog((close) => <Monitors workspace={workspace} close={close} />)
 
 export const showActivity = (workspace: CloudWorkspace) =>
   openDialog((close) => <Activity workspace={workspace} close={close} />)

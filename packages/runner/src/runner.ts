@@ -1,15 +1,23 @@
 /** Runs requests one after another, once per iteration, and records what happened. */
-import type { ScriptLog, TestResult, Variable, VariableChange } from '@flitzer/contracts'
-import type { RequestDraft } from '@/store/workspace'
-import type { DataRow } from './dataFile'
+import type {
+  ScriptLog,
+  TestResult,
+  Variable,
+  VariableChange,
+  RequestDefinition,
+} from '@flitzer/contracts'
 import { executeStep, hasFailed, type StepDeps, type StepOutcome } from './pipeline'
 import type { VariableSession } from './variables'
+
+/** A row of a data file. */
+export type DataRow = Record<string, string>
 
 export const MAX_RUN_REQUESTS = 10_000
 const BODY_EXCERPT = 2_000
 
 export interface RunItem {
-  draft: RequestDraft
+  /** The desktop also keeps the id of the saved request here. */
+  draft: RequestDefinition & { savedId?: string }
   /** Folder path and request name. */
   name: string
 }

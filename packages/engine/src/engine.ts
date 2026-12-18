@@ -25,7 +25,7 @@ import {
 } from './headers'
 import { parseProxy } from './proxy'
 import { BodyStore } from './store'
-import { sendHop, type Hop } from './transport'
+import { sendHop, type Hop, type NetworkGuard } from './transport'
 import { systemTrust } from './trust'
 import { buildUrl } from './url'
 
@@ -39,6 +39,8 @@ export interface EngineOptions {
   /** Remembers chosen upload files. In memory unless given. */
   files?: FileStore
   maxBodyBytes?: number
+  /** Where requests may connect. Anywhere unless given. */
+  guard?: NetworkGuard
 }
 
 export type ProgressListener = (progress: Omit<Progress, 'executionId'>) => void
@@ -84,7 +86,7 @@ export class HttpEngine {
   private readonly files: FileRegistry
   private readonly bodies: BodyStore
   private readonly running = new Map<string, AbortController>()
-  private readonly options: Required<EngineOptions>
+  private readonly options: Required<Omit<EngineOptions, 'guard'>> & Pick<EngineOptions, 'guard'>
 
   constructor(options: EngineOptions) {
     this.options = {
@@ -201,6 +203,7 @@ export class HttpEngine {
         verifyTls: settings.verifyTls,
         ca: this.options.ca,
         proxy,
+        guard: this.options.guard,
         signal,
         onPhase: (phase) => {
           onPhase(phase)

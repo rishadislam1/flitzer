@@ -3,10 +3,15 @@ import type { ExecutionResult, HttpRequest, VariableChange } from '@flitzer/cont
 import { runScript } from '@flitzer/sandbox'
 import { response as fakeResponse } from '@/test-fixtures'
 import { createDraft, type RequestDraft } from '@/store/workspace'
-import type { StepDeps } from './pipeline'
+import type { StepDeps } from '@flitzer/runner'
 import { formatReport, summarize } from './report'
-import { runCollection, type RequestReport, type RunControl, type RunOptions } from './runner'
-import { fromValues, type VariableSession } from './variables'
+import {
+  runCollection,
+  type RequestReport,
+  type RunControl,
+  type RunOptions,
+} from '@flitzer/runner'
+import { fromValues, type VariableSession } from '@flitzer/runner'
 
 type Server = (request: HttpRequest) => { status: number; body: string }
 

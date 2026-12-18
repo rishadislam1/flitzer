@@ -71,6 +71,8 @@ ASP.NET Core Identity provides `AspNetUsers` and related tables (with `uuid` key
 
 Hangfire keeps its own schema.
 
+Monitoring (migration `Monitoring`) is `monitors` (schedule, definition, state, encrypted secrets), `monitor_runs` (the queue and the history; a worker claims a row with `FOR UPDATE SKIP LOCKED`) and `alert_deliveries` (the email outbox). It replaces the `monitor_secrets` sketch above; there is no Hangfire schema.
+
 ## 4. The 5-member rule in the database
 
 ```sql

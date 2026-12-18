@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { Variable } from '@flitzer/contracts'
-import { buildRequest } from '@/features/request/buildRequest'
+import { buildRequest } from '@flitzer/runner'
 import { createDraft } from '@/store/workspace'
-import { createResolver } from './resolve'
+import { createResolver } from '@flitzer/runner'
 
 const vars = (values: Record<string, string>, enabled = true): Variable[] =>
   Object.entries(values).map(([key, value]) => ({ id: key, enabled, key, value, secret: false }))
