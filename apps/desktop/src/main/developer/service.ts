@@ -13,6 +13,7 @@ import { changelog, diffLines, diffTrees, suggestVersion } from '@flitzer/versio
 import { createHash, randomUUID } from 'node:crypto'
 import { readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
+import type { Network } from '../network'
 import * as git from './git'
 
 export type DeveloperHandlers = {
@@ -52,6 +53,7 @@ export function createDeveloperService(options: {
   storage: Storage
   dialogs: DeveloperDialogs
   fetch?: typeof fetch
+  network?: Network
 }): DeveloperHandlers {
   const { storage, dialogs } = options
   const { settings, versions, nodes } = storage
@@ -253,6 +255,10 @@ export function createDeveloperService(options: {
       saveLinks({ ...all, [loaded]: { ...link, seen: digest(text) } })
       return { collectionId: loaded }
     },
+
+    networkSettings: () => options.network!.view(),
+    saveNetworkSettings: (input) => options.network!.save(input),
+    testProxy: ({ url }) => options.network!.describe(url),
 
     aiSettings: () => aiView(),
     aiConfigure: ({ enabled, model, apiKey }) => {

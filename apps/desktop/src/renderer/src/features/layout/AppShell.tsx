@@ -10,6 +10,7 @@ import { ThemeSwitcher } from '@/features/theme/ThemeSwitcher'
 import { useTheme } from '@/features/theme/useTheme'
 import { useUiStore } from '@/store/ui'
 import { ActivityBar } from './ActivityBar'
+import { HeaderActions } from './HeaderActions'
 import { ResizeHandle } from './ResizeHandle'
 import { Sidebar } from './Sidebar'
 import { StatusBar } from './StatusBar'
@@ -38,6 +39,7 @@ export function AppShell() {
             <Command />
           </Button>
           <EnvironmentSelector />
+          <HeaderActions />
           <ThemeSwitcher />
         </div>
       </header>

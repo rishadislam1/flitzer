@@ -6,6 +6,7 @@ import type {
   RequestDefinition,
 } from '@flitzer/contracts'
 import { create } from 'zustand'
+import { useUiStore } from './ui'
 
 export const HTTP_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'] as const
 export type HttpMethod = (typeof HTTP_METHODS)[number]
@@ -82,8 +83,14 @@ export const emptyDefinition = (): RequestDefinition => ({
   settings: { timeoutMs: 30_000, followRedirects: true, verifyTls: true },
 })
 
-export function createDraft(definition = emptyDefinition()): RequestDraft {
-  return { ...definition, id: crypto.randomUUID(), section: 'params' }
+export function createDraft(definition?: RequestDefinition): RequestDraft {
+  const own = { id: crypto.randomUUID(), section: 'params' as const }
+  if (definition) return { ...definition, ...own }
+  // A blank request starts from the preferences, and is not "changed" for having them.
+  const blank = emptyDefinition()
+  blank.settings = { ...blank.settings, ...useUiStore.getState().requestDefaults }
+  const text = snapshot(blank)
+  return { ...blank, ...own, ...(text === snapshot(emptyDefinition()) ? {} : { saved: text }) }
 }
 
 export function createProtocolDraft(kind: ProtocolKind): RequestDraft {

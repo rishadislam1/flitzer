@@ -138,6 +138,17 @@ test('a shared collection reaches the teammate without asking', async () => {
   await openRequest(ben.page)
   await expect(ben.page.getByLabel('Request URL')).toHaveValue('https://api.example.com/orders')
   await ben.page.screenshot({ path: path.join(shots, '2-shared-collection.png') })
+
+  // Ben is told, and an owner invites from the header.
+  await ben.page.getByRole('button', { name: /Notifications, \d+ unread/ }).click()
+  await expect(ben.page.getByRole('menu')).toContainText('Ada', { timeout: 15_000 })
+  await ben.page.screenshot({
+    path: path.resolve(shots, '../phase-13-release/7-team-notification.png'),
+  })
+  await ben.page.keyboard.press('Escape')
+  await ada.page.getByRole('button', { name: 'Invite to team' }).click()
+  await expect(dialog(ada.page, 'Members of Storefront')).toBeVisible()
+  await ada.page.keyboard.press('Escape')
 })
 
 test('an open request shows a teammate’s change without losing what was typed', async () => {

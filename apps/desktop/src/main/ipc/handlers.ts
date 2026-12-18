@@ -91,7 +91,10 @@ export function createHandlers(options: {
       return undefined
     },
     [IPC_CHANNELS.listMocks]: () => mocks.list(),
-    [IPC_CHANNELS.openConnection]: (request) => void connections.open(request),
+    [IPC_CHANNELS.openConnection]: async (request) => {
+      await connections.open(request)
+      return undefined
+    },
     [IPC_CHANNELS.sendConnection]: ({ connectionId, data, event, ack }) =>
       void connections.send(connectionId, { data, event, ack }),
     [IPC_CHANNELS.endConnection]: ({ connectionId }) => void connections.end(connectionId),

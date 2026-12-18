@@ -39,7 +39,7 @@ const show = (args: unknown[]) =>
         2,
       )
 
-export const openSocketIo: OpenSession = (request, emit) => {
+export const openSocketIo: OpenSession = (request, emit, { agent }) => {
   const url = webUrl(request.url, request.query, ['http:', 'https:', 'ws:', 'wss:'])
   // The path of the URL names the namespace.
   const socket = io(url.origin + url.pathname, {
@@ -50,6 +50,8 @@ export const openSocketIo: OpenSession = (request, emit) => {
     timeout: request.timeoutMs || 20_000,
     rejectUnauthorized: request.verifyTls,
     reconnection: false,
+    // Node only: the browser type of this option is a string or boolean.
+    ...(agent ? { agent: agent as unknown as string } : {}),
     forceNew: true,
   })
   let closed = false

@@ -78,6 +78,7 @@ On macOS, Cmd replaces Ctrl.
 | Ctrl+B | Toggle sidebar |
 | Ctrl+\\ | Response below or beside |
 | Ctrl+Shift+L | Switch theme |
+| Ctrl+, | Settings |
 
 Add an action in `features/commands/commands.ts`; it gets the shortcut and a palette entry.
 
@@ -157,7 +158,7 @@ What a round trip keeps:
 
 **History → Connections** lists past connections and opens them again. What was typed is stored encrypted; messages are never stored.
 
-Limits: connections cannot be saved into collections or run by the collection runner; they use global and environment variables; the proxy, cookie jar and redirects of the HTTP engine do not apply; client certificates, GraphQL subscriptions and schema browsing, binary sending and gRPC-Web are not supported. A log keeps 1,000 events and shows the first 256 KB of a message.
+Limits: connections cannot be saved into collections or run by the collection runner; they use global and environment variables; the cookie jar and redirects of the HTTP engine do not apply, and gRPC does not use the app's proxy; client certificates, GraphQL subscriptions and schema browsing, binary sending and gRPC-Web are not supported. A log keeps 1,000 events and shows the first 256 KB of a message.
 
 ## HTTP engine
 
@@ -178,7 +179,7 @@ const result = await window.flitzer.http.execute({
 
 `result.data` is either `{ status: 'completed', response }` or `{ status: 'failed', error }`. A 4xx or 5xx is a completed response with `httpError` set. Also available: `http.cancel`, `http.readBody`, `http.onProgress`, `cookies.list` and `cookies.clear`.
 
-Not supported yet: HTTP/2, client certificates, SOCKS proxies and automatic system proxy detection.
+Requests use this computer's proxy unless **Settings → Proxy** or the request says otherwise. Not supported yet: HTTP/2, client certificates and SOCKS proxies.
 
 ## Adding an IPC operation
 
@@ -260,6 +261,12 @@ Development screenshots are kept in [screenshot/](screenshot).
 
 | Document | Contents |
 |---|---|
+| [User guide](docs/USER_GUIDE.md) | Using the app, settings, proxy, teams |
+| [Installation](docs/INSTALLATION.md) | Install, update, uninstall, recover |
+| [Development](docs/DEVELOPMENT.md) | Setup, tests, release build |
+| [Security guide](docs/SECURITY_GUIDE.md) | Advice and the pre-release review |
+| [Known limitations](docs/KNOWN_LIMITATIONS.md) | What does not work yet |
+| [Release checklist](docs/RELEASE_CHECKLIST.md) | Steps before distributing |
 | [Project specification](docs/PROJECT_SPECIFICATION.md) | Requirements and UI direction |
 | [System architecture](docs/SYSTEM_ARCHITECTURE.md) | Modules, execution engine, data ownership, folder layout |
 | [Database design](docs/DATABASE_DESIGN.md) | SQLite and PostgreSQL schemas |

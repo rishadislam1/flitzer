@@ -41,6 +41,8 @@ export interface EngineOptions {
   maxBodyBytes?: number
   /** Where requests may connect. Anywhere unless given. */
   guard?: NetworkGuard
+  /** The app's proxy for an address, used when the request names none. */
+  proxyFor?: (url: URL) => Promise<string | null>
 }
 
 export type ProgressListener = (progress: Omit<Progress, 'executionId'>) => void
@@ -86,7 +88,8 @@ export class HttpEngine {
   private readonly files: FileRegistry
   private readonly bodies: BodyStore
   private readonly running = new Map<string, AbortController>()
-  private readonly options: Required<Omit<EngineOptions, 'guard'>> & Pick<EngineOptions, 'guard'>
+  private readonly options: Required<Omit<EngineOptions, 'guard' | 'proxyFor'>> &
+    Pick<EngineOptions, 'guard' | 'proxyFor'>
 
   constructor(options: EngineOptions) {
     this.options = {
@@ -178,7 +181,7 @@ export class HttpEngine {
   ): Promise<HttpResponse> {
     const { settings } = request
     const started = performance.now()
-    const proxy = parseProxy(settings.proxyUrl)
+    const own = parseProxy(settings.proxyUrl)
     let url = buildUrl(request.url, request.query)
     let method: string = request.method
     let body = await encodeBody(request.body, (id) => this.files.read(id))
@@ -195,6 +198,12 @@ export class HttpEngine {
     for (;;) {
       const headers = await this.headersFor(url, method, userHeaders, body, settings.useCookies)
       onProgress?.({ stage: redirects.length ? 'waiting' : 'sending', receivedBytes: 0 })
+      // Asked per address, so that bypass rules apply to each redirect.
+      const proxy =
+        own ??
+        (this.options.proxyFor && !this.options.guard
+          ? parseProxy(await this.options.proxyFor(url))
+          : null)
       const hop = await sendHop({
         method,
         url,

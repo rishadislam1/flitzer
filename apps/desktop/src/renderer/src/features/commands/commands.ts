@@ -4,6 +4,7 @@
  */
 import { requestCloseTab, saveRequest } from '@/features/collections/actions'
 import { draftRequestWithAi, showAiSettings } from '@/features/developer/ai'
+import { showSettings } from '@/features/settings/open'
 import { useUiStore, type ThemePreference } from '@/store/ui'
 import { PROTOCOLS, useWorkspaceStore } from '@/store/workspace'
 
@@ -104,6 +105,7 @@ export const COMMANDS: Command[] = [
     shortcut: 'mod+\\',
     run: () => ui().toggleOrientation(),
   },
+  { id: 'settings.open', title: 'Settings', shortcut: 'mod+,', run: () => showSettings() },
   { id: 'ai.request', title: 'Draft a request with AI', run: draftRequestWithAi },
   { id: 'ai.settings', title: 'AI settings', run: showAiSettings },
   {

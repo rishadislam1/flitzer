@@ -13,6 +13,8 @@ import type {
 } from '@flitzer/contracts'
 import type { Link, ServerCopy, SharedCopy, Storage } from '@flitzer/storage'
 import { CloudClient, CloudError, type Session } from './api'
+import { authorizeWithGoogle } from './google'
+import { createNotifications, type Activity } from './notifications'
 import { resolve, restore, share, syncWorkspace, type SyncApi } from './engine'
 import { toShared } from './shared'
 
@@ -36,6 +38,10 @@ export function createCloudService(options: {
   publish: (state: CloudState) => void
   logError: (message: string, error: unknown) => void
   fetch?: typeof fetch
+  proxyFor?: (url: URL) => Promise<string | null>
+  /** Opens a page in the system browser. */
+  openExternal?: (url: string) => Promise<void>
+  notify?: (title: string, body: string) => void
 }) {
   const { storage, publish, logError } = options
   const { sync, settings } = storage
@@ -43,7 +49,9 @@ export function createCloudService(options: {
     settings.get<Session>('cloudSession'),
     (session) => void settings.set('cloudSession', session),
     options.fetch,
+    options.proxyFor,
   )
+  const inbox = createNotifications({ storage, show: options.notify ?? (() => {}) })
 
   let status: CloudState['status'] = client.account ? 'idle' : 'signedOut'
   let message = ''
@@ -133,6 +141,7 @@ export function createCloudService(options: {
       ),
       issues: issues(links),
       revision,
+      unread: account ? inbox.unread() : 0,
     }
   }
 
@@ -176,6 +185,7 @@ export function createCloudService(options: {
         changed = (await syncWorkspace(storage, api, workspace.id)) || changed
       }
       if (changed) revision++
+      await checkActivity()
       status = 'idle'
       message = ''
       lastSyncAt = new Date().toISOString()
@@ -186,6 +196,22 @@ export function createCloudService(options: {
   }
 
   const request = () => void exclusive(syncNow)
+
+  async function checkActivity(): Promise<void> {
+    if (!inbox.enabled()) return
+    for (const workspace of sync.workspaces()) {
+      try {
+        const activity = await client.request<Activity[]>(
+          'GET',
+          `/workspaces/${workspace.id}/activity`,
+        )
+        inbox.add(client.account!.userId, workspace, activity)
+      } catch (error) {
+        // Notifications are a convenience: the data itself has synchronized.
+        logError('Could not read the activity', error)
+      }
+    }
+  }
 
   function connect() {
     disconnect()
@@ -218,10 +244,26 @@ export function createCloudService(options: {
 
   async function signIn(serverUrl: string, email: string, password: string) {
     const before = settings.get<string>('cloudOwner')
-    await client.signIn(serverUrl, email, password, os.hostname().slice(0, 100))
+    await client.signIn(serverUrl, email, password, deviceName())
+    return signedIn(before)
+  }
+
+  const deviceName = () => os.hostname().slice(0, 100)
+
+  async function googleGrant(serverUrl: string) {
+    const clientId = await client.googleClientId(serverUrl)
+    const open = options.openExternal
+    if (!open) throw new CloudError('Google sign-in is not available here.')
+    return authorizeWithGoogle({ clientId, open })
+  }
+
+  async function signedIn(before: string | null) {
     const owner = `${client.account!.serverUrl} ${client.account!.userId}`
     // What one account shared says nothing about another's: keep the data, drop the links.
-    if (before !== owner) sync.clear()
+    if (before !== owner) {
+      sync.clear()
+      inbox.clear()
+    }
     settings.set('cloudOwner', owner)
     connect()
     await syncNow()
@@ -253,6 +295,32 @@ export function createCloudService(options: {
         announce()
         return state()
       }),
+    // Waiting for the person is kept outside the queue, so nothing else waits with it.
+    signInWithGoogle: async ({ serverUrl }) => {
+      const grant = await googleGrant(serverUrl)
+      return exclusive(async () => {
+        const before = settings.get<string>('cloudOwner')
+        await client.signInWithGoogle(serverUrl, grant, deviceName())
+        return signedIn(before)
+      })
+    },
+    connectGoogle: async () => {
+      if (!client.account) throw new CloudError('Sign in first.')
+      const grant = await googleGrant(client.account.serverUrl)
+      await client.request('POST', '/auth/google/link', grant)
+      return state()
+    },
+    notifications: async () => inbox.view(),
+    saveNotificationSettings: async (preferences) => {
+      const view = inbox.configure(preferences)
+      announce()
+      return view
+    },
+    readNotifications: async () => {
+      inbox.markRead()
+      announce()
+      return state()
+    },
     sync: () => exclusive(synced),
     createWorkspace: ({ name }) =>
       exclusive(async () => {

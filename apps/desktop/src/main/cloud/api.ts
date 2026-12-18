@@ -3,8 +3,10 @@
  * notifications. The refresh token is handed to `remember`, which stores it encrypted; the access
  * token is only ever held in memory.
  */
+import { tunnelAgent } from '@flitzer/engine'
 import tls from 'node:tls'
 import WebSocket from 'ws'
+import type { GoogleGrant } from './google'
 
 export interface Session {
   serverUrl: string
@@ -55,12 +57,15 @@ export class CloudClient {
   private renewing: Promise<void> | null = null
   private readonly remember: (session: Session | null) => void
   private readonly fetch: typeof fetch
+  private readonly proxyFor: (url: URL) => Promise<string | null>
 
   constructor(
     session: Session | null,
     remember: (session: Session | null) => void,
     fetcher: typeof fetch = fetch,
+    proxyFor: (url: URL) => Promise<string | null> = async () => null,
   ) {
+    this.proxyFor = proxyFor
     this.session = session
     this.remember = remember
     this.fetch = fetcher
@@ -77,6 +82,27 @@ export class CloudClient {
       password,
       deviceName,
     })
+    await this.adopt(base, tokens)
+  }
+
+  /** The client id to send people to Google with, if the server offers it. */
+  async googleClientId(serverUrl: string): Promise<string> {
+    const { google } = await this.send<{ google: { clientId: string } | null }>(
+      serverAddress(serverUrl),
+      'GET',
+      '/auth/providers',
+    )
+    if (!google) throw new CloudError('This server does not offer Google sign-in.')
+    return google.clientId
+  }
+
+  async signInWithGoogle(serverUrl: string, grant: GoogleGrant, deviceName: string) {
+    const base = serverAddress(serverUrl)
+    const tokens = await this.send<Tokens>(base, 'POST', '/auth/google', { ...grant, deviceName })
+    await this.adopt(base, tokens)
+  }
+
+  private async adopt(base: string, tokens: Tokens) {
     const me = await this.send<{ id: string; email: string; displayName: string }>(
       base,
       'GET',
@@ -148,7 +174,10 @@ export class CloudClient {
         const url = `${this.signedIn().serverUrl.replace(/^http/, 'ws')}/hubs/workspaces`
         // SignalR's JSON protocol: records end with a separator character.
         const separator = '\u001e'
+        const server = new URL(url.replace(/^ws/, 'http'))
+        const proxy = await this.proxyFor(server)
         socket = new WebSocket(url, {
+          agent: proxy ? tunnelAgent(proxy, server.protocol === 'https:', true) : undefined,
           headers: { Authorization: `Bearer ${token}` },
           ca: [...tls.rootCertificates, ...tls.getCACertificates('system')],
           maxPayload: 64 * 1024,

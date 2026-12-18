@@ -14,6 +14,7 @@ export const useCloud = create<CloudState>()(() => ({
   shared: {},
   issues: [],
   revision: 0,
+  unread: 0,
 }))
 
 export const cloud = () => window.flitzer.cloud
